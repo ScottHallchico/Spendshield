@@ -1,0 +1,44 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "spendshield"
+version = "0.1.0"
+description = "Threat-aware multi-cloud serverless control plane with bounded-autonomy agents"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn>=0.30.0",
+    "pydantic>=2.8.0",
+    "pyyaml>=6.0.2",
+    "numpy>=2.0.0",
+    "scikit-learn>=1.5.0",
+    "httpx>=0.27.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.24.0",
+    "ruff>=0.6.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [
+    ".",
+    "services/shared-py",
+    "services/telemetry-collector",
+    "services/traffic-recorder",
+    "services/legitimacy-scorer",
+    "services/cloud-state-monitor",
+    "services/budget-controller",
+    "services/agents",
+    "services/invariant-gate",
+    "services/replay-simulator",
+    "services/commit-controller",
+    "services/decision-log",
+    "load-lab",
+    "experiments",
+]

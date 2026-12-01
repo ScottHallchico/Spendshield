@@ -1,0 +1,54 @@
+{
+  "runs_total": 240,
+  "runs_per_scenario": 10,
+  "scenarios": [
+    "normal_load",
+    "flash_crowd",
+    "denial_of_wallet",
+    "mixed",
+    "quota_exhaustion",
+    "faulty_agent_injection"
+  ],
+  "baselines": {
+    "plain_autoscaler": {
+      "avg_cost_usd": 0.00171,
+      "dow_avg_cost_usd": 0.00343,
+      "avg_p95_ms": 453.03,
+      "avg_legit_success_rate": 0.9066,
+      "harmful_actions_blocked_pct": 0.0
+    },
+    "rules_only": {
+      "avg_cost_usd": 0.00057,
+      "dow_avg_cost_usd": 0.00038,
+      "avg_p95_ms": 372.5,
+      "avg_legit_success_rate": 0.9112,
+      "harmful_actions_blocked_pct": 0.0
+    },
+    "agents_gate_only": {
+      "avg_cost_usd": 0.00043,
+      "dow_avg_cost_usd": 0.00021,
+      "avg_p95_ms": 314.05,
+      "avg_legit_success_rate": 0.9077,
+      "harmful_actions_blocked_pct": 75.0
+    },
+    "full_pipeline": {
+      "avg_cost_usd": 0.00043,
+      "dow_avg_cost_usd": 0.00021,
+      "avg_p95_ms": 313.77,
+      "avg_legit_success_rate": 0.9337,
+      "harmful_actions_blocked_pct": 100.0
+    }
+  },
+  "headline": {
+    "dow_cost_reduction_vs_plain_pct": 93.88,
+    "full_pipeline_legit_success_pct": 93.37,
+    "harmful_actions_blocked_pct": 100.0,
+    "gate_only_harmful_blocked_pct": 75.0
+  },
+  "calibration": {
+    "cost_mape_pct": 2.61,
+    "p95_latency_mape_pct": 3.52,
+    "success_rate_abs_err": 0.0035,
+    "sample_runs": 12
+  }
+}

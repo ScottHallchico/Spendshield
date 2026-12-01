@@ -1,0 +1,42 @@
+version: "1.0"
+
+invariants:
+  spend:
+    max_daily_usd_per_cloud: 2.00
+    max_projected_overrun_pct: 0.0
+    max_hourly_burn_usd_per_cloud: 0.35
+  availability:
+    min_legit_success_rate: 0.95
+    max_p95_latency_ms: 800.0
+  safety:
+    never_disable:
+      - auth
+      - rate_limits
+      - logging
+    max_weight_change_per_minute_pct: 20.0
+    quota_floor_pct_per_cloud: 10.0
+    allowed_actions:
+      - shift_weight
+      - throttle_tenant
+      - set_quarantine_threshold
+      - degrade_endpoint
+      - cap_concurrency
+      - restore_defaults
+  quarantine:
+    max_concurrency: 5
+    min_legitimacy_score_for_normal_route: 0.45
+    hard_block_score_threshold: 0.15
+
+staged_commit:
+  canary_traffic_pct: 10.0
+  observation_window_seconds: 30
+  rollback_thresholds:
+    max_legit_success_drop: 0.03
+    max_p95_latency_increase_ms: 150.0
+    max_cost_rate_increase_pct: 15.0
+
+arbiter:
+  weights:
+    availability: 0.45
+    cost: 0.35
+    risk: 0.20

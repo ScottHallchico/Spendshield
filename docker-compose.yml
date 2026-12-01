@@ -1,0 +1,81 @@
+services:
+  control-plane:
+    image: python:3.12-slim
+    working_dir: /app
+    volumes:
+      - .:/app
+    command: >
+      sh -c "pip install --no-cache-dir -r requirements.txt &&
+             uvicorn services.control_plane_app:app --host 0.0.0.0 --port 8000"
+    ports:
+      - "8000:8000"
+
+  edge-gateway:
+    image: node:22-alpine
+    working_dir: /app/services/edge-gateway
+    volumes:
+      - .:/app
+    environment:
+      PORT: "8001"
+      ROUTER_URL: "http://router:8002"
+      TELEMETRY_URL: "http://control-plane:8000/telemetry/ingest"
+    command: sh -c "npm run build && npm start"
+    ports:
+      - "8001:8001"
+    depends_on:
+      - router
+      - control-plane
+
+  router:
+    image: node:22-alpine
+    working_dir: /app/services/router
+    volumes:
+      - .:/app
+    environment:
+      PORT: "8002"
+      AWS_WORKER_URL: "http://worker-aws:8003"
+      GCP_WORKER_URL: "http://worker-gcp:8004"
+      QUARANTINE_URL: "http://quarantine-pool:8005"
+      CONTROL_PLANE_URL: "http://control-plane:8000"
+    command: sh -c "npm run build && npm start"
+    ports:
+      - "8002:8002"
+    depends_on:
+      - worker-aws
+      - worker-gcp
+      - quarantine-pool
+
+  worker-aws:
+    image: node:22-alpine
+    working_dir: /app/services/worker-aws
+    volumes:
+      - .:/app
+    environment:
+      PORT: "8003"
+    command: sh -c "npm run build && npm start"
+    ports:
+      - "8003:8003"
+
+  worker-gcp:
+    image: node:22-alpine
+    working_dir: /app/services/worker-gcp
+    volumes:
+      - .:/app
+    environment:
+      PORT: "8004"
+      GCP_REGION: "asia-south1"
+    command: sh -c "npm run build && npm start"
+    ports:
+      - "8004:8004"
+
+  quarantine-pool:
+    image: node:22-alpine
+    working_dir: /app/services/quarantine-pool
+    volumes:
+      - .:/app
+    environment:
+      PORT: "8005"
+      QUARANTINE_MAX_CONCURRENCY: "5"
+    command: sh -c "npm run build && npm start"
+    ports:
+      - "8005:8005"

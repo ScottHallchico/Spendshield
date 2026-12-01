@@ -1,0 +1,12 @@
+{
+  "name": "@spendshield/worker-aws",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "start": "node dist/src/server.js",
+    "test": "tsc && node --test dist/test/*.test.js"
+  }
+}

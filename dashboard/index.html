@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SpendShield — Multi-Cloud Threat-Aware Control Plane</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="shield-dot"></div>
+      <div>
+        <h1>SpendShield Control Plane</h1>
+        <p class="subtitle">Multi-Cloud Serverless EDoS Defense &amp; Bounded-Autonomy Safety Pipeline</p>
+      </div>
+    </div>
+    <div class="status-pill" id="connection-status">Connecting…</div>
+  </header>
+
+  <main class="container">
+    <section class="controls card">
+      <h2>Live Simulation &amp; Control-Plane Triggers</h2>
+      <div class="btn-row">
+        <button id="btn-flash" class="btn btn-primary">Send Flash Crowd Batch</button>
+        <button id="btn-dow" class="btn btn-warn">Send DoW Attack Batch</button>
+        <button id="btn-faulty" class="btn btn-danger">Run Cycle + Inject Faulty Agent</button>
+        <button id="btn-cycle" class="btn btn-accent">Run Safe Control Cycle</button>
+        <button id="btn-verify" class="btn btn-neutral">Verify Signed Log</button>
+      </div>
+      <div id="action-banner" class="banner hidden"></div>
+    </section>
+
+    <section class="grid-4">
+      <div class="card metric">
+        <span class="label">Traffic Regime</span>
+        <strong id="m-regime">—</strong>
+        <small id="m-events">0 recent features</small>
+      </div>
+      <div class="card metric">
+        <span class="label">AWS / GCP Split</span>
+        <strong id="m-weights">50% / 50%</strong>
+        <small id="m-quarantine-thr">Quarantine &lt; 0.45</small>
+      </div>
+      <div class="card metric">
+        <span class="label">AWS Daily Spend</span>
+        <strong id="m-aws-spend">$0.0000</strong>
+        <small id="m-aws-quota">Quota used: 0%</small>
+      </div>
+      <div class="card metric">
+        <span class="label">GCP Daily Spend</span>
+        <strong id="m-gcp-spend">$0.0000</strong>
+        <small id="m-gcp-quota">Quota used: 0%</small>
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <div class="card">
+        <h2>Cloud State &amp; Spend Invariants</h2>
+        <div id="cloud-bars" class="bars"></div>
+        <p class="note" id="log-integrity">Decision log integrity: pending check</p>
+      </div>
+      <div class="card">
+        <h2>Evaluation Baselines (240 Runs)</h2>
+        <div id="baseline-summary" class="table-wrap">Loading experiment summary…</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Signed Decision Log (Gate → Counterfactual Replay → Staged Commit)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Agent</th>
+              <th>Action</th>
+              <th>Gate</th>
+              <th>Replay (ΔCost / ΔSucc)</th>
+              <th>Stage</th>
+              <th>Outcome</th>
+              <th>Signature</th>
+            </tr>
+          </thead>
+          <tbody id="decisions-body">
+            <tr><td colspan="8" class="muted">No decisions recorded yet. Trigger a batch &amp; cycle above.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

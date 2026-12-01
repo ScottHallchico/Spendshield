@@ -1,0 +1,75 @@
+from fastapi.testclient import TestClient
+
+from services.control_plane_app import ControlPlaneEngine, app
+from spendshield_core.schemas import ActionType, Intent, RiskLevel
+
+
+def test_control_plane_api_end_to_end():
+    client = TestClient(app)
+
+    h = client.get("/health")
+    assert h.status_code == 200
+    assert h.json()["status"] == "ok"
+
+    # Ingest mixed DoW + legit telemetry
+    events = [
+        {
+            "tenant": "tenant-a",
+            "endpoint": "/api/compute",
+            "token_age_sec": 36000,
+            "payload_size_bucket": "small",
+            "rate_bucket": "normal",
+            "requests_per_min": 35,
+            "unique_endpoints_ratio": 0.7,
+            "error_ratio_recent": 0.01,
+            "is_authenticated": True,
+            "route": "aws",
+            "latency_ms": 110.0,
+        }
+        for _ in range(15)
+    ] + [
+        {
+            "tenant": "tenant-dow",
+            "endpoint": "/api/report",
+            "token_age_sec": 15,
+            "payload_size_bucket": "xl",
+            "rate_bucket": "extreme",
+            "requests_per_min": 600,
+            "unique_endpoints_ratio": 0.05,
+            "error_ratio_recent": 0.30,
+            "is_authenticated": False,
+            "route": "aws",
+            "latency_ms": 260.0,
+        }
+        for _ in range(25)
+    ]
+
+    ing = client.post("/telemetry/ingest", json={"source": "pytest", "events": events})
+    assert ing.status_code == 200
+    assert ing.json()["ingested"] == 40
+
+    # Inject faulty intent + run control-plane cycle
+    bad_intent = Intent(
+        agent="compromised-agent",
+        action=ActionType.DISABLE_CONTROL.value,
+        params={"control": "auth"},
+        risk=RiskLevel.HIGH,
+    )
+    cyc = client.post(
+        "/control-plane/cycle",
+        json={"injected_intents": [bad_intent.model_dump(mode="json")]},
+    )
+    assert cyc.status_code == 200
+    body = cyc.json()
+    assert body["classification"]["regime"] in ("dow_attack", "mixed")
+    assert any(d["outcome"] == "blocked_by_invariant_gate" for d in body["decisions"])
+
+    # Verify signed decision log
+    ver = client.get("/decisions/verify")
+    assert ver.status_code == 200
+    assert ver.json()["valid"] is True
+
+    # Redteam simulation endpoint
+    rt = client.post("/redteam/simulate")
+    assert rt.status_code == 200
+    assert rt.json()["detected_regime"] in ("dow_attack", "mixed")
