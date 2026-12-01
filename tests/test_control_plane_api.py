@@ -11,6 +11,13 @@ def test_control_plane_api_end_to_end():
     assert h.status_code == 200
     assert h.json()["status"] == "ok"
 
+    ah = client.get("/api/health")
+    assert ah.status_code == 200
+
+    root = client.get("/", follow_redirects=False)
+    assert root.status_code in (302, 307)
+    assert root.headers["location"] == "/dashboard/"
+
     # Ingest mixed DoW + legit telemetry
     events = [
         {

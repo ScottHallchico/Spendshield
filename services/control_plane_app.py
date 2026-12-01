@@ -24,8 +24,9 @@ for _sub in (
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Response
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
@@ -185,7 +186,18 @@ class CycleRequest(BaseModel):
     injected_intents: list[Intent] = []
 
 
+@app.get("/")
+def root_redirect() -> RedirectResponse:
+    return RedirectResponse(url="/dashboard/")
+
+
+@app.get("/favicon.ico", include_in_schema=False)
+def favicon() -> Response:
+    return Response(status_code=204)
+
+
 @app.get("/health")
+@app.get("/api/health")
 def health() -> dict:
     return {"status": "ok", "service": "spendshield-control-plane", "policy_version": engine.router_config.policy_version}
 
