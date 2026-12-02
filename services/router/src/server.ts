@@ -9,6 +9,17 @@ const CONTROL_PLANE_URL = process.env.CONTROL_PLANE_URL ?? "http://localhost:800
 
 const router = new WeightedRouter();
 
+function internalToken(): string | undefined {
+  return process.env.SPENDSHIELD_INTERNAL_TOKEN || undefined;
+}
+
+function isAuthorizedInternal(headers: http.IncomingHttpHeaders): boolean {
+  const expected = internalToken();
+  if (!expected) return true;
+  const actual = headers["x-internal-auth"];
+  return (Array.isArray(actual) ? actual[0] : actual) === expected;
+}
+
 async function scoreFeature(feature: Record<string, unknown>): Promise<number> {
   try {
     const res = await fetch(`${CONTROL_PLANE_URL}/score`, {
@@ -26,6 +37,43 @@ async function scoreFeature(feature: Record<string, unknown>): Promise<number> {
   return feature.is_authenticated ? 0.85 : 0.2;
 }
 
+async function emitCompletedTelemetry(
+  feature: Record<string, unknown>,
+  route: string,
+  latencyMs: number,
+  statusCode: number,
+  coldStart: boolean,
+  score: number
+): Promise<void> {
+  const headers: Record<string, string> = { "content-type": "application/json" };
+  const adminToken = process.env.SPENDSHIELD_ADMIN_TOKEN;
+  if (adminToken) headers["authorization"] = `Bearer ${adminToken}`;
+  const tok = internalToken();
+  if (tok) headers["x-internal-auth"] = tok;
+
+  try {
+    await fetch(`${CONTROL_PLANE_URL}/telemetry/ingest`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({
+        source: "router",
+        events: [
+          {
+            ...feature,
+            score,
+            route,
+            latency_ms: latencyMs,
+            status_code: statusCode,
+            cold_start: coldStart,
+          },
+        ],
+      }),
+    });
+  } catch {
+    // Best-effort async telemetry
+  }
+}
+
 export const server = http.createServer(async (req, res) => {
   if (req.method === "GET" && req.url === "/health") {
     res.writeHead(200, { "content-type": "application/json" });
@@ -39,6 +87,11 @@ export const server = http.createServer(async (req, res) => {
   const body = JSON.parse(bodyStr) as { feature?: Record<string, unknown>; config?: RouterConfig };
 
   if (req.method === "POST" && req.url === "/config") {
+    if (!isAuthorizedInternal(req.headers)) {
+      res.writeHead(403, { "content-type": "application/json" });
+      res.end(JSON.stringify({ error: "forbidden_internal_auth" }));
+      return;
+    }
     if (body.config) router.updateConfig(body.config);
     res.writeHead(200, { "content-type": "application/json" });
     res.end(JSON.stringify({ updated: true, config: router.getConfig() }));
@@ -48,14 +101,16 @@ export const server = http.createServer(async (req, res) => {
   if (req.method === "POST" && req.url === "/route") {
     const feature = body.feature ?? {};
     const score = await scoreFeature(feature);
+    const endpoint = String(feature.endpoint ?? "/api/compute");
     const decision = router.decide({
       requestId: String(feature.request_id ?? "unknown"),
-      endpoint: String(feature.endpoint ?? "/api/compute"),
+      endpoint,
       legitimacyScore: score,
       residencyTag: String(feature.residency_tag ?? "global"),
     });
 
     if (decision.target === "blocked") {
+      void emitCompletedTelemetry(feature, "blocked", 1, 403, false, score);
       res.writeHead(403, { "content-type": "application/json" });
       res.end(JSON.stringify({ error: "blocked_by_legitimacy_policy", decision }));
       return;
@@ -68,23 +123,36 @@ export const server = http.createServer(async (req, res) => {
         ? GCP_WORKER_URL
         : QUARANTINE_URL;
 
+    const targetUrl = `${baseUrl.replace(/\/+$/, "")}${endpoint.startsWith("/") ? endpoint : `/${endpoint}`}`;
+    const headers: Record<string, string> = {
+      "content-type": "application/json",
+      "x-degraded": decision.degraded ? "1" : "0",
+    };
+    const tok = internalToken();
+    if (tok) headers["x-internal-auth"] = tok;
+
+    const startedAt = Date.now();
     try {
-      const upstream = await fetch(`${baseUrl}${String(feature.endpoint ?? "/api/compute")}`, {
+      const upstream = await fetch(targetUrl, {
         method: "POST",
-        headers: {
-          "content-type": "application/json",
-          "x-degraded": decision.degraded ? "1" : "0",
-        },
+        headers,
         body: JSON.stringify({ request_id: feature.request_id }),
       });
+      const latencyMs = Math.max(1, Date.now() - startedAt);
+      const coldStart = upstream.headers.get("x-spendshield-cold-start") === "1";
       const payload = await upstream.text();
+      void emitCompletedTelemetry(feature, decision.target, latencyMs, upstream.status, coldStart, score);
+
       res.writeHead(upstream.status, {
         "content-type": "application/json",
         "x-spendshield-route": decision.target,
         "x-spendshield-score": score.toFixed(3),
+        "x-spendshield-latency-ms": String(latencyMs),
       });
       res.end(payload);
     } catch {
+      const latencyMs = Math.max(1, Date.now() - startedAt);
+      void emitCompletedTelemetry(feature, decision.target, latencyMs, 502, false, score);
       res.writeHead(502, { "content-type": "application/json" });
       res.end(JSON.stringify({ error: "upstream_worker_unavailable", target: decision.target }));
     }

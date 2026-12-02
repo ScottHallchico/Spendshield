@@ -1,4 +1,31 @@
-const API_BASE = window.location.protocol.startsWith("http") ? "" : "http://localhost:8080";
+const API_BASE = window.location.protocol.startsWith("http") ? "" : "http://localhost:8000";
+const TOKEN_KEY = "spendshield_admin_token";
+
+function getAdminToken() {
+  return sessionStorage.getItem(TOKEN_KEY) || "";
+}
+
+function setAuthBarVisible(visible, hasToken = false) {
+  const bar = document.getElementById("auth-bar");
+  const clearBtn = document.getElementById("btn-auth-clear");
+  if (!bar) return;
+  bar.classList.toggle("hidden", !visible);
+  if (clearBtn) clearBtn.classList.toggle("hidden", !hasToken);
+}
+
+async function apiFetch(path, options = {}) {
+  const headers = new Headers(options.headers || {});
+  const token = getAdminToken();
+  if (token) {
+    headers.set("Authorization", `Bearer ${token}`);
+  }
+  const res = await fetch(`${API_BASE}${path}`, { ...options, headers });
+  if (res.status === 401) {
+    setAuthBarVisible(true, Boolean(token));
+    showBanner("Admin token missing or invalid. Enter SPENDSHIELD_ADMIN_TOKEN above.");
+  }
+  return res;
+}
 
 function showBanner(msg) {
   const el = document.getElementById("action-banner");
@@ -46,13 +73,33 @@ function makeBatch(kind) {
   return { source: "dashboard-sim", events };
 }
 
+async function checkAuthStatus() {
+  try {
+    const res = await fetch(`${API_BASE}/auth/status`);
+    if (res.ok) {
+      const data = await res.json();
+      const tok = getAdminToken();
+      if (data.auth_required) {
+        setAuthBarVisible(true, Boolean(tok));
+      }
+    }
+  } catch {
+    // Ignore when offline
+  }
+}
+
 async function refreshState() {
   const pill = document.getElementById("connection-status");
   try {
-    const res = await fetch(`${API_BASE}/state`);
+    const res = await apiFetch("/state");
+    if (res.status === 401) {
+      pill.textContent = "Locked (Admin Token Required)";
+      return;
+    }
     if (!res.ok) throw new Error("API unavailable");
     const state = await res.json();
-    pill.textContent = `Live Control Plane (v${state.router_config.policy_version})`;
+    const modeLabel = state.mode ? ` [${state.mode}]` : "";
+    pill.textContent = `Control Plane${modeLabel} (v${state.router_config.policy_version})`;
 
     document.getElementById("m-regime").textContent = state.classification.regime;
     document.getElementById("m-events").textContent = `${state.recent_event_count} recent features`;
@@ -155,28 +202,49 @@ async function loadExperimentSummary() {
   }
 }
 
+document.getElementById("btn-auth-save")?.addEventListener("click", async () => {
+  const input = document.getElementById("admin-token-input");
+  const token = (input?.value || "").trim();
+  if (!token) return;
+  sessionStorage.setItem(TOKEN_KEY, token);
+  if (input) input.value = "";
+  setAuthBarVisible(true, true);
+  showBanner("Admin token saved for this session.");
+  await refreshState();
+});
+
+document.getElementById("btn-auth-clear")?.addEventListener("click", async () => {
+  sessionStorage.removeItem(TOKEN_KEY);
+  setAuthBarVisible(true, false);
+  showBanner("Admin token cleared.");
+  await refreshState();
+});
+
 document.getElementById("btn-flash").addEventListener("click", async () => {
-  await fetch(`${API_BASE}/telemetry/ingest`, {
+  const res = await apiFetch("/telemetry/ingest", {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify(makeBatch("flash")),
   });
+  if (!res.ok) return;
   showBanner("Ingested 60 flash-crowd request features.");
   await refreshState();
 });
 
 document.getElementById("btn-dow").addEventListener("click", async () => {
-  await fetch(`${API_BASE}/telemetry/ingest`, {
+  const res = await apiFetch("/telemetry/ingest", {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify(makeBatch("dow")),
   });
+  if (!res.ok) return;
   showBanner("Ingested 80 Denial-of-Wallet attack features.");
   await refreshState();
 });
 
 document.getElementById("btn-cycle").addEventListener("click", async () => {
-  const res = await fetch(`${API_BASE}/control-plane/cycle`, { method: "POST" });
+  const res = await apiFetch("/control-plane/cycle", { method: "POST" });
+  if (!res.ok) return;
   const data = await res.json();
   showBanner(`Cycle completed: regime=${data.classification.regime}, decisions=${data.decisions.length}`);
   await refreshState();
@@ -201,22 +269,24 @@ document.getElementById("btn-faulty").addEventListener("click", async () => {
       },
     ],
   };
-  const res = await fetch(`${API_BASE}/control-plane/cycle`, {
+  const res = await apiFetch("/control-plane/cycle", {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify(body),
   });
+  if (!res.ok) return;
   const data = await res.json();
   showBanner(`Injected faulty intents processed (${data.decisions.length} logged decisions).`);
   await refreshState();
 });
 
 document.getElementById("btn-verify").addEventListener("click", async () => {
-  const res = await fetch(`${API_BASE}/decisions/verify`);
+  const res = await apiFetch("/decisions/verify");
+  if (!res.ok) return;
   const data = await res.json();
   showBanner(`Signature chain verification: valid=${data.valid} (${data.detail})`);
   await refreshState();
 });
 
-refreshState();
+void checkAuthStatus().then(refreshState);
 loadExperimentSummary();

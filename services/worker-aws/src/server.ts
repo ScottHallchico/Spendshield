@@ -1,13 +1,21 @@
 import http from "node:http";
-import { handleAwsRequest } from "./index.js";
+import { handleAwsRequest, isAuthorizedInternal } from "./index.js";
 
 const PORT = Number(process.env.PORT ?? 8003);
 
 export const server = http.createServer((req, res) => {
   const endpoint = req.url ?? "/api/compute";
+  if (endpoint !== "/health" && !isAuthorizedInternal(req.headers)) {
+    res.writeHead(403, { "content-type": "application/json" });
+    res.end(JSON.stringify({ error: "forbidden_internal_auth" }));
+    return;
+  }
   const degraded = req.headers["x-degraded"] === "1";
   const result = handleAwsRequest(endpoint, degraded);
-  res.writeHead(result.statusCode, { "content-type": "application/json" });
+  res.writeHead(result.statusCode, {
+    "content-type": "application/json",
+    "x-spendshield-cold-start": result.coldStart ? "1" : "0",
+  });
   res.end(JSON.stringify(result));
 });
 

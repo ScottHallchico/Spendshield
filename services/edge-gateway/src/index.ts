@@ -1,5 +1,11 @@
 import crypto from "node:crypto";
 
+export interface ResolvedAuth {
+  tenant: string;
+  tokenAgeSec: number;
+  isAuthenticated: boolean;
+}
+
 export interface IncomingRequest {
   requestId?: string;
   tenant?: string;
@@ -9,6 +15,7 @@ export interface IncomingRequest {
   payloadBytes?: number;
   residencyTag?: string;
   nowMs?: number;
+  resolvedAuth?: ResolvedAuth;
 }
 
 export interface RequestFeature {
@@ -89,6 +96,10 @@ export class EdgeGateway {
     );
   }
 
+  public hasLocalApiKey(key: string): boolean {
+    return this.apiKeys.has(key);
+  }
+
   public updateTenantLimits(limits: Record<string, number>): void {
     this.tenantLimitsRpm.clear();
     for (const [tenant, rpm] of Object.entries(limits)) {
@@ -100,12 +111,16 @@ export class EdgeGateway {
     const nowMs = req.nowMs ?? Date.now();
     const requestId = req.requestId ?? crypto.randomUUID();
 
-    // Authenticate via API key or bearer token (no raw payload inspection or forwarding)
+    // Authenticate via external resolved auth, local API key, or bearer token
     let tenant = req.tenant ?? "anonymous";
     let tokenAgeSec = 0;
     let isAuthenticated = false;
 
-    if (req.apiKey && this.apiKeys.has(req.apiKey)) {
+    if (req.resolvedAuth && req.resolvedAuth.isAuthenticated) {
+      tenant = req.resolvedAuth.tenant;
+      tokenAgeSec = Math.max(0, req.resolvedAuth.tokenAgeSec);
+      isAuthenticated = true;
+    } else if (req.apiKey && this.apiKeys.has(req.apiKey)) {
       const rec = this.apiKeys.get(req.apiKey)!;
       if (rec.active) {
         tenant = rec.tenant;

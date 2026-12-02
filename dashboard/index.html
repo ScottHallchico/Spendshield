@@ -19,6 +19,20 @@
   </header>
 
   <main class="container">
+    <section id="auth-bar" class="card auth-bar hidden">
+      <div class="auth-row">
+        <div>
+          <strong>Operator Authentication Required</strong>
+          <span class="subtitle">Enter your <code>SPENDSHIELD_ADMIN_TOKEN</code> to unlock control-plane telemetry &amp; actions.</span>
+        </div>
+        <div class="auth-controls">
+          <input id="admin-token-input" type="password" placeholder="Admin token…" autocomplete="off" />
+          <button id="btn-auth-save" class="btn btn-primary">Unlock</button>
+          <button id="btn-auth-clear" class="btn btn-neutral hidden">Lock</button>
+        </div>
+      </div>
+    </section>
+
     <section class="controls card">
       <h2>Live Simulation &amp; Control-Plane Triggers</h2>
       <div class="btn-row">

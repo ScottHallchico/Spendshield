@@ -116,3 +116,13 @@ th { color: var(--muted); font-weight: 600; }
 .bar-fill { height: 100%; background: var(--accent); transition: width 0.25s ease; }
 .note { font-size: 0.82rem; color: var(--muted); margin-top: 12px; }
 code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.78rem; }
+.auth-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+.auth-controls { display: flex; gap: 8px; align-items: center; }
+.auth-controls input {
+  background: #0b1020;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 12px;
+  min-width: 240px;
+}

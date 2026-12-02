@@ -15,10 +15,22 @@ export function resetContainerState(): void {
   containerReady = false;
 }
 
+export function isAuthorizedInternal(headers?: Record<string, string | string[] | undefined>): boolean {
+  const expected = process.env.SPENDSHIELD_INTERNAL_TOKEN;
+  if (!expected) return true;
+  if (!headers) return false;
+  for (const [k, v] of Object.entries(headers)) {
+    if (k.toLowerCase() === "x-internal-auth") {
+      return (Array.isArray(v) ? v[0] : v) === expected;
+    }
+  }
+  return false;
+}
+
 export function handleGcpRequest(
   endpoint: string,
   degraded = false,
-  region = process.env.GCP_REGION ?? "asia-south1"
+  region = process.env.GCP_REGION ?? "us-central1"
 ): GcpWorkerResponse {
   const coldStart = !containerReady;
   containerReady = true;

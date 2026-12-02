@@ -14,6 +14,18 @@ export function resetWarmState(): void {
   isWarm = false;
 }
 
+export function isAuthorizedInternal(headers?: Record<string, string | string[] | undefined>): boolean {
+  const expected = process.env.SPENDSHIELD_INTERNAL_TOKEN;
+  if (!expected) return true;
+  if (!headers) return false;
+  for (const [k, v] of Object.entries(headers)) {
+    if (k.toLowerCase() === "x-internal-auth") {
+      return (Array.isArray(v) ? v[0] : v) === expected;
+    }
+  }
+  return false;
+}
+
 export function handleAwsRequest(endpoint: string, degraded = false): WorkerResponse {
   const coldStart = !isWarm;
   isWarm = true;
@@ -61,14 +73,28 @@ export function handleAwsRequest(endpoint: string, degraded = false): WorkerResp
   };
 }
 
-// AWS Lambda entrypoint adapter
-export async function handler(event: { rawPath?: string; headers?: Record<string, string> }) {
-  const path = event.rawPath ?? "/api/compute";
-  const degraded = event.headers?.["x-degraded"] === "1";
+// AWS Lambda / Function URL entrypoint adapter
+export async function handler(event: {
+  rawPath?: string;
+  requestContext?: { http?: { path?: string } };
+  headers?: Record<string, string>;
+}) {
+  const path = event.rawPath ?? event.requestContext?.http?.path ?? "/api/compute";
+  if (path !== "/health" && !isAuthorizedInternal(event.headers)) {
+    return {
+      statusCode: 403,
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ error: "forbidden_internal_auth" }),
+    };
+  }
+  const degraded = event.headers?.["x-degraded"] === "1" || event.headers?.["X-Degraded"] === "1";
   const result = handleAwsRequest(path, degraded);
   return {
     statusCode: result.statusCode,
-    headers: { "content-type": "application/json" },
+    headers: {
+      "content-type": "application/json",
+      "x-spendshield-cold-start": result.coldStart ? "1" : "0",
+    },
     body: JSON.stringify(result),
   };
 }
