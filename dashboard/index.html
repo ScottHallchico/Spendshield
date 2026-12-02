@@ -1,108 +1,468 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SpendShield — Multi-Cloud Threat-Aware Control Plane</title>
+  <title>SpendShield — Multi-Cloud Serverless Control Plane</title>
   <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js" defer></script>
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand">
-      <div class="shield-dot"></div>
-      <div>
-        <h1>SpendShield Control Plane</h1>
-        <p class="subtitle">Multi-Cloud Serverless EDoS Defense &amp; Bounded-Autonomy Safety Pipeline</p>
+  <div id="app-layout" class="app-layout">
+    <!-- Collapsible Left Sider (surmon.me.admin inspired) -->
+    <aside id="app-sider" class="app-sider">
+      <div class="sider-content">
+        <a href="#overview" class="sider-logo" data-route="overview">
+          <span class="logo-mark">&lt;/&gt;</span>
+          <span class="logo-text">SPENDSHIELD</span>
+        </a>
+
+        <div class="user-info" id="sider-profile">
+          <div class="avatar" title="SpendShield Bounded-Autonomy Engine">
+            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M12 2l7 3v6c0 5-3.5 9.2-7 11-3.5-1.8-7-6-7-11V5l7-3z"/>
+              <path d="M9 12l2 2 4-4"/>
+            </svg>
+          </div>
+          <div class="profile-name">Control Plane</div>
+          <div class="profile-slogan" id="sider-subtitle">Multi-Cloud EDoS Defense</div>
+        </div>
+
+        <nav class="sider-menu" aria-label="Primary Navigation">
+          <div class="menu-group-label">DASHBOARD</div>
+          <button class="menu-item active" data-route="overview">
+            <span class="menu-icon">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 14l4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg>
+            </span>
+            <span class="menu-label">Operations Overview</span>
+          </button>
+
+          <div class="menu-group-label">DATA PLANE</div>
+          <button class="menu-item" data-route="traffic">
+            <span class="menu-icon">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            </span>
+            <span class="menu-label">Traffic &amp; Tenants</span>
+          </button>
+
+          <div class="menu-group-label">SAFETY &amp; GOVERNANCE</div>
+          <button class="menu-item" data-route="decisions">
+            <span class="menu-icon">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </span>
+            <span class="menu-label">Safety Pipeline &amp; Log</span>
+          </button>
+          <button class="menu-item" data-route="clouds">
+            <span class="menu-icon">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
+            </span>
+            <span class="menu-label">Clouds &amp; Invariants</span>
+          </button>
+
+          <div class="menu-group-label">LAB &amp; BENCHMARKS</div>
+          <button class="menu-item" data-route="lab">
+            <span class="menu-icon">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6"/><path d="M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/></svg>
+            </span>
+            <span class="menu-label">Red-Team &amp; Lab</span>
+          </button>
+        </nav>
+
+        <a class="sider-footer" href="/docs" target="_blank" rel="noreferrer">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          <span class="menu-label">API Docs (/docs)</span>
+        </a>
       </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="app-main">
+      <!-- Sticky Top Header -->
+      <header class="app-header">
+        <div class="header-left">
+          <button id="btn-toggle-sider" class="icon-btn" title="Collapse / Expand Sidebar">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="15" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <button id="btn-toggle-theme" class="icon-btn" title="Toggle Dark / Light Theme">
+            <span id="theme-icon">☾</span>
+          </button>
+          <select id="poll-interval" class="header-select" title="Auto-Refresh Interval">
+            <option value="0">Auto: Off</option>
+            <option value="3000">Auto: 3s</option>
+            <option value="5000" selected>Auto: 5s</option>
+            <option value="15000">Auto: 15s</option>
+          </select>
+          <button id="btn-manual-refresh" class="icon-btn" title="Refresh Now">↻</button>
+        </div>
+
+        <div class="header-right">
+          <div class="quick-actions">
+            <button id="btn-flash" class="btn btn-sm btn-primary">+ Flash Crowd</button>
+            <button id="btn-dow" class="btn btn-sm btn-warn">+ DoW Attack</button>
+            <button id="btn-cycle" class="btn btn-sm btn-accent">Run Cycle</button>
+            <button id="btn-faulty" class="btn btn-sm btn-danger">Faulty Agent</button>
+            <button id="btn-verify" class="btn btn-sm btn-ghost">Verify Log</button>
+          </div>
+          <div class="status-pill" id="connection-status">Connecting…</div>
+        </div>
+      </header>
+
+      <!-- Page Header Strip -->
+      <div class="page-header">
+        <div class="page-title-wrap">
+          <span class="page-title-icon" id="page-icon">◈</span>
+          <h1 id="page-title">Operations Overview</h1>
+        </div>
+        <div class="page-breadcrumb" id="page-breadcrumb">SPENDSHIELD / OVERVIEW</div>
+      </div>
+
+      <!-- Content Canvas -->
+      <main class="page-content">
+        <!-- Admin Token Auth Bar (shown only when SPENDSHIELD_ADMIN_TOKEN is active) -->
+        <section id="auth-bar" class="card auth-bar hidden">
+          <div class="auth-row">
+            <div>
+              <strong>Operator Authentication Required</strong>
+              <span class="muted-inline">Enter <code>SPENDSHIELD_ADMIN_TOKEN</code> to unlock control-plane telemetry &amp; actions.</span>
+            </div>
+            <div class="auth-controls">
+              <input id="admin-token-input" type="password" placeholder="Admin token…" autocomplete="off" />
+              <button id="btn-auth-save" class="btn btn-primary">Unlock</button>
+              <button id="btn-auth-clear" class="btn btn-ghost hidden">Lock</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Action Notification Banner -->
+        <div id="action-banner" class="banner hidden"></div>
+
+        <!-- VIEW 1: OPERATIONS OVERVIEW -->
+        <section id="view-overview" class="view-section active">
+          <!-- 4 Statistic Cards -->
+          <div class="grid-4">
+            <div class="card stat-card">
+              <div class="stat-top">
+                <div>
+                  <div class="stat-title">Traffic Regime</div>
+                  <div class="stat-value" id="m-regime">—</div>
+                </div>
+                <div class="stat-icon blue">
+                  <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                </div>
+              </div>
+              <div class="stat-divider"></div>
+              <div class="stat-footer">
+                <span id="m-events">0 recent features</span>
+                <button class="link-btn" data-nav="traffic">Inspect Traffic →</button>
+              </div>
+            </div>
+
+            <div class="card stat-card">
+              <div class="stat-top">
+                <div>
+                  <div class="stat-title">AWS / GCP Split</div>
+                  <div class="stat-value" id="m-weights">50% / 50%</div>
+                </div>
+                <div class="stat-icon orange">
+                  <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7"/><line x1="6" y1="9" x2="6" y2="21"/></svg>
+                </div>
+              </div>
+              <div class="stat-divider"></div>
+              <div class="stat-footer">
+                <span id="m-quarantine-thr">Quarantine &lt; 0.45</span>
+                <button class="link-btn" data-nav="clouds">Routing Config →</button>
+              </div>
+            </div>
+
+            <div class="card stat-card">
+              <div class="stat-top">
+                <div>
+                  <div class="stat-title">Multi-Cloud Spend</div>
+                  <div class="stat-value" id="m-total-spend">$0.00000</div>
+                </div>
+                <div class="stat-icon green">
+                  <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                </div>
+              </div>
+              <div class="stat-divider"></div>
+              <div class="stat-footer">
+                <span id="m-cloud-spend-split">AWS $0.0000 · GCP $0.0000</span>
+                <span class="muted-inline" id="m-budget-cap">Cap $2.00/cloud</span>
+              </div>
+            </div>
+
+            <div class="card stat-card">
+              <div class="stat-top">
+                <div>
+                  <div class="stat-title">Safety &amp; Audit Log</div>
+                  <div class="stat-value" id="m-log-status">VALID</div>
+                </div>
+                <div class="stat-icon purple">
+                  <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+                </div>
+              </div>
+              <div class="stat-divider"></div>
+              <div class="stat-footer">
+                <span id="m-decisions-summary">0 promoted · 0 blocked</span>
+                <button class="link-btn" data-nav="decisions">Audit Trail →</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Timeline Dual-Bar Card (surmon Calendar Overview style) -->
+          <div class="card chart-card">
+            <div class="card-head">
+              <h2>Traffic &amp; Threat Timeline</h2>
+              <div class="card-tools">
+                <div class="btn-group" id="timeline-range">
+                  <button class="seg-btn" data-buckets="10">Last 10</button>
+                  <button class="seg-btn active" data-buckets="24">All Window</button>
+                </div>
+                <button class="btn btn-sm btn-ghost" id="btn-timeline-refresh">↻</button>
+              </div>
+            </div>
+            <div id="chart-timeline" class="chart-box" style="height:240px;"></div>
+          </div>
+
+          <!-- 9 / 15 Split (surmon GA Realtime + GA Overview style) -->
+          <div class="grid-realtime">
+            <div class="card chart-card">
+              <div class="card-head">
+                <h2>Realtime Route Distribution</h2>
+                <span class="badge-live" id="realtime-targets">Hybrid</span>
+              </div>
+              <div class="realtime-body">
+                <div id="chart-routes" class="chart-box" style="height:210px;flex:1.5;"></div>
+                <div class="realtime-side" id="realtime-side-list"></div>
+              </div>
+            </div>
+
+            <div class="card chart-card">
+              <div class="card-head">
+                <h2>Traffic &amp; Latency Overview</h2>
+                <span class="muted-inline" id="overview-policy-tag">policy v1</span>
+              </div>
+              <div class="overview-body">
+                <div id="chart-overview" class="chart-box" style="height:210px;flex:1;"></div>
+                <div class="overview-legend">
+                  <div class="legend-item">
+                    <div class="legend-title"><span>Legitimate</span><span class="dot blue"></span></div>
+                    <strong id="ov-legit">0</strong>
+                  </div>
+                  <div class="legend-item">
+                    <div class="legend-title"><span>Suspicious / Blocked</span><span class="dot orange"></span></div>
+                    <strong id="ov-susp">0</strong>
+                  </div>
+                  <div class="legend-item">
+                    <div class="legend-title"><span>Avg Latency (ms)</span><span class="dot green"></span></div>
+                    <strong id="ov-lat">0</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4-Column Operational Rank Cards -->
+          <div class="grid-4">
+            <div class="card rank-card">
+              <div class="card-head"><h3>Top Tenants (Spend)</h3></div>
+              <div id="rank-tenants" class="rank-list"></div>
+            </div>
+            <div class="card rank-card">
+              <div class="card-head"><h3>Top Endpoints</h3></div>
+              <div id="rank-endpoints" class="rank-list"></div>
+            </div>
+            <div class="card rank-card">
+              <div class="card-head"><h3>Route Targets</h3></div>
+              <div id="rank-routes" class="rank-list"></div>
+            </div>
+            <div class="card rank-card">
+              <div class="card-head"><h3>Cloud Health</h3></div>
+              <div id="rank-clouds" class="rank-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 2: TRAFFIC & TENANTS -->
+        <section id="view-traffic" class="view-section">
+          <div class="grid-2-uneven">
+            <div class="card">
+              <div class="card-head">
+                <h2>Live Request Feature Scorer (<code>POST /score</code>)</h2>
+              </div>
+              <form id="score-form" class="score-form">
+                <label>Tenant <input id="sc-tenant" value="tenant-a" /></label>
+                <label>Endpoint
+                  <select id="sc-endpoint">
+                    <option value="/api/compute">/api/compute</option>
+                    <option value="/api/report">/api/report</option>
+                    <option value="/health">/health</option>
+                  </select>
+                </label>
+                <label>Requests/min <input id="sc-rpm" type="number" value="420" min="0" /></label>
+                <label>Token age (s) <input id="sc-age" type="number" value="45" min="0" /></label>
+                <label>Payload
+                  <select id="sc-payload">
+                    <option value="small">small</option>
+                    <option value="medium">medium</option>
+                    <option value="large">large</option>
+                    <option value="xl" selected>xl</option>
+                  </select>
+                </label>
+                <label>Unique EP ratio <input id="sc-ep-ratio" type="number" step="0.05" min="0" max="1" value="0.05" /></label>
+                <label class="checkbox-label"><input id="sc-auth" type="checkbox" /> Authenticated</label>
+                <button type="submit" class="btn btn-primary">Score Request</button>
+              </form>
+              <div id="score-result" class="score-result hidden"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <h2>Tenant Spend &amp; Throttles</h2>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr><th>Tenant</th><th>Reqs</th><th>Max RPM</th><th>Avg Score</th><th>Spend</th><th>Limit</th></tr>
+                  </thead>
+                  <tbody id="tenants-table-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>Recent Request Features (Metadata-Only, Zero Payloads)</h2>
+              <div class="card-tools">
+                <input id="feature-filter" class="filter-input" placeholder="Filter by tenant, endpoint, or route…" />
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Time</th>
+                    <th>Tenant</th>
+                    <th>Endpoint</th>
+                    <th>Score</th>
+                    <th>Route</th>
+                    <th>RPM</th>
+                    <th>Payload</th>
+                    <th>Residency</th>
+                    <th>Latency</th>
+                  </tr>
+                </thead>
+                <tbody id="features-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 3: SAFETY PIPELINE & DECISION LOG -->
+        <section id="view-decisions" class="view-section">
+          <div class="card">
+            <div class="card-head">
+              <h2>5-Stage Bounded-Autonomy Safety Pipeline</h2>
+              <div class="card-tools">
+                <button id="btn-cycle-2" class="btn btn-sm btn-accent">Run Control Cycle</button>
+                <button id="btn-faulty-2" class="btn btn-sm btn-danger">Inject Faulty Agent</button>
+                <button id="btn-verify-2" class="btn btn-sm btn-ghost">Verify Chain</button>
+                <button id="btn-restore-defaults" class="btn btn-sm btn-ghost">Restore Defaults</button>
+              </div>
+            </div>
+            <div class="pipeline-strip" id="pipeline-strip">
+              <div class="pipe-node"><span>L3 Agents</span><strong id="pipe-regime">benign</strong><small>Propose-only Intents</small></div>
+              <div class="pipe-arrow">→</div>
+              <div class="pipe-node"><span>1. InvariantGate</span><strong id="pipe-gate-blocked">0 blocked</strong><small>Deterministic Policy</small></div>
+              <div class="pipe-arrow">→</div>
+              <div class="pipe-node"><span>2. ReplaySimulator</span><strong id="pipe-replay-blocked">0 rejected</strong><small>Counterfactual Check</small></div>
+              <div class="pipe-arrow">→</div>
+              <div class="pipe-node"><span>3. CommitController</span><strong id="pipe-promoted">0 promoted</strong><small>10% Canary Rollout</small></div>
+              <div class="pipe-arrow">→</div>
+              <div class="pipe-node"><span>4. DecisionLog</span><strong id="pipe-integrity">VALID</strong><small>SHA-256 + Signed</small></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>Signed Decision Ledger</h2>
+              <span class="muted-inline" id="log-integrity-detail">Checking…</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Agent</th>
+                    <th>Action</th>
+                    <th>Gate</th>
+                    <th>Replay (ΔCost / ΔSucc)</th>
+                    <th>Stage</th>
+                    <th>Outcome</th>
+                    <th>Signature</th>
+                    <th>Details</th>
+                  </tr>
+                </thead>
+                <tbody id="decisions-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 4: CLOUDS & INVARIANTS -->
+        <section id="view-clouds" class="view-section">
+          <div class="grid-2" id="cloud-detail-cards"></div>
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-head"><h2>Active <code>RouterConfig</code></h2></div>
+              <pre id="router-config-json" class="json-pre"></pre>
+            </div>
+            <div class="card">
+              <div class="card-head"><h2>Hard Guardrails (<code>policies/invariants.yaml</code>)</h2></div>
+              <pre id="policy-invariants-json" class="json-pre"></pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 5: RED-TEAM & BENCHMARKS -->
+        <section id="view-lab" class="view-section">
+          <div class="card">
+            <div class="card-head">
+              <h2>Red-Team Adversarial Sandbox Simulator (<code>POST /redteam/simulate</code>)</h2>
+              <div class="card-tools">
+                <button id="btn-rt-normal" class="btn btn-sm btn-warn">Simulate Standard DoW</button>
+                <button id="btn-rt-stealth" class="btn btn-sm btn-danger">Simulate Stealth Amplification</button>
+              </div>
+            </div>
+            <div id="redteam-output" class="muted-inline">Trigger a simulation to evaluate LegitimacyScorer + TrafficAnalystAgent detection.</div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h2>240-Run Evaluation Baselines (Cost &amp; Harmful Actions Blocked)</h2></div>
+            <div id="chart-baselines" class="chart-box" style="height:240px;"></div>
+            <div id="baseline-summary" class="table-wrap" style="margin-top:16px;">Loading experiment summary…</div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="app-footer">
+        SpendShield Control Plane · Bounded-Autonomy Multi-Cloud Serverless Defense
+      </footer>
     </div>
-    <div class="status-pill" id="connection-status">Connecting…</div>
-  </header>
+  </div>
 
-  <main class="container">
-    <section id="auth-bar" class="card auth-bar hidden">
-      <div class="auth-row">
-        <div>
-          <strong>Operator Authentication Required</strong>
-          <span class="subtitle">Enter your <code>SPENDSHIELD_ADMIN_TOKEN</code> to unlock control-plane telemetry &amp; actions.</span>
-        </div>
-        <div class="auth-controls">
-          <input id="admin-token-input" type="password" placeholder="Admin token…" autocomplete="off" />
-          <button id="btn-auth-save" class="btn btn-primary">Unlock</button>
-          <button id="btn-auth-clear" class="btn btn-neutral hidden">Lock</button>
-        </div>
+  <!-- Slide-Over Decision Detail Drawer -->
+  <div id="detail-drawer" class="drawer hidden" role="dialog" aria-modal="true">
+    <div class="drawer-backdrop" id="drawer-close-bg"></div>
+    <div class="drawer-panel">
+      <div class="drawer-head">
+        <h3 id="drawer-title">Decision Record</h3>
+        <button id="drawer-close" class="icon-btn">✕</button>
       </div>
-    </section>
-
-    <section class="controls card">
-      <h2>Live Simulation &amp; Control-Plane Triggers</h2>
-      <div class="btn-row">
-        <button id="btn-flash" class="btn btn-primary">Send Flash Crowd Batch</button>
-        <button id="btn-dow" class="btn btn-warn">Send DoW Attack Batch</button>
-        <button id="btn-faulty" class="btn btn-danger">Run Cycle + Inject Faulty Agent</button>
-        <button id="btn-cycle" class="btn btn-accent">Run Safe Control Cycle</button>
-        <button id="btn-verify" class="btn btn-neutral">Verify Signed Log</button>
-      </div>
-      <div id="action-banner" class="banner hidden"></div>
-    </section>
-
-    <section class="grid-4">
-      <div class="card metric">
-        <span class="label">Traffic Regime</span>
-        <strong id="m-regime">—</strong>
-        <small id="m-events">0 recent features</small>
-      </div>
-      <div class="card metric">
-        <span class="label">AWS / GCP Split</span>
-        <strong id="m-weights">50% / 50%</strong>
-        <small id="m-quarantine-thr">Quarantine &lt; 0.45</small>
-      </div>
-      <div class="card metric">
-        <span class="label">AWS Daily Spend</span>
-        <strong id="m-aws-spend">$0.0000</strong>
-        <small id="m-aws-quota">Quota used: 0%</small>
-      </div>
-      <div class="card metric">
-        <span class="label">GCP Daily Spend</span>
-        <strong id="m-gcp-spend">$0.0000</strong>
-        <small id="m-gcp-quota">Quota used: 0%</small>
-      </div>
-    </section>
-
-    <section class="grid-2">
-      <div class="card">
-        <h2>Cloud State &amp; Spend Invariants</h2>
-        <div id="cloud-bars" class="bars"></div>
-        <p class="note" id="log-integrity">Decision log integrity: pending check</p>
-      </div>
-      <div class="card">
-        <h2>Evaluation Baselines (240 Runs)</h2>
-        <div id="baseline-summary" class="table-wrap">Loading experiment summary…</div>
-      </div>
-    </section>
-
-    <section class="card">
-      <h2>Signed Decision Log (Gate → Counterfactual Replay → Staged Commit)</h2>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>Agent</th>
-              <th>Action</th>
-              <th>Gate</th>
-              <th>Replay (ΔCost / ΔSucc)</th>
-              <th>Stage</th>
-              <th>Outcome</th>
-              <th>Signature</th>
-            </tr>
-          </thead>
-          <tbody id="decisions-body">
-            <tr><td colspan="8" class="muted">No decisions recorded yet. Trigger a batch &amp; cycle above.</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-  </main>
+      <div id="drawer-body" class="drawer-body"></div>
+    </div>
+  </div>
 
   <script src="app.js"></script>
 </body>

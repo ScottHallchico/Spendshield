@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="sharp" data-ground="sky" data-buttons="pill" data-motion>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SpendShield: Multi-cloud DoW defense for AWS and GCP</title>
+<meta name="description" content="Threat-aware multi-cloud serverless control plane with bounded-autonomy agents, counterfactual replay, and capped quarantine pools.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="SpendShield: Multi-cloud DoW defense for AWS and GCP">
+<meta property="og:description" content="Isolate Denial-of-Wallet floods across AWS and GCP with deterministic invariants and staged canary rollouts.">
+<meta name="theme-color" content="#ffffff">
+<meta name="site-kind" content="software">
+<meta name="page-type" content="software">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400..700&family=JetBrains+Mono:wght@400..500&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="/landing/assets/system.css">
+<link rel="stylesheet" href="/landing/assets/ui/cards.css">
+<link rel="stylesheet" href="/landing/assets/motion/motion.css">
+<link rel="stylesheet" href="/landing/assets/backgrounds/backgrounds.css">
+<link rel="stylesheet" href="/landing/assets/layout/layout.css">
+<link rel="stylesheet" href="/landing/assets/layout/demo.css">
+<link rel="stylesheet" href="/landing/assets/icons/icon.css">
+<link rel="stylesheet" href="/landing/assets/ui/base.css">
+<link rel="stylesheet" href="/landing/assets/ui/pipeline-board/fragment.css">
+<link rel="stylesheet" href="/landing/assets/ui/notify/fragment.css">
+<link rel="stylesheet" href="/landing/assets/ui/terminal-run/fragment.css">
+<link rel="stylesheet" href="/landing/assets/ui/window/fragment.css">
+<link rel="stylesheet" href="/landing/assets/diagrams/diagram.css">
+<link rel="stylesheet" href="/landing/assets/moments/word-highlight/moment.css">
+
+<style>
+:root {
+  --p-bg: #ffffff; --p-surface: #f4f4f4; --p-ink: #111111; --p-muted: #6b6b6b;
+  --p-accent: #1a4be0; --p-accent-ink: #ffffff; --p-action: #1a4be0; --p-action-ink: #ffffff;
+  --p-inv-bg: #111111; --p-inv-surface: #1e1e1e; --p-inv-ink: #ffffff; --p-inv-muted: #9a9a9a;
+  --p-inv-accent: #ffffff; --p-inv-accent-ink: #111111; --p-inv-action: #ffffff; --p-inv-action-ink: #111111;
+  --font-display: "Host Grotesk", system-ui, sans-serif;
+  --font-text: "Host Grotesk", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 500;
+  --display-tracking: -0.035em;
+  --display-tracking-xl: -0.04em;
+  --ly-scale: 1;
+}
+
+.hero__art {
+  background:
+    radial-gradient(75% 65% at 18% 12%, color-mix(in oklab, var(--ground-surface) 82%, white), transparent 72%),
+    radial-gradient(60% 50% at 92% 100%, color-mix(in oklab, var(--ground-bg) 84%, var(--p-accent)), transparent 72%),
+    var(--ground-bg);
+}
+.hero__art > .ly-piece--note { left: var(--s-6); bottom: var(--s-6); width: 312px; z-index: 2; }
+.d-note__line { display: flex; align-items: center; gap: 10px; padding: 7px 0; font-size: 13px; color: #3d4247; border-top: 1px solid rgb(0 0 0 / .06); }
+.d-note__line:first-of-type { border-top: 0; }
+.d-note__line i { width: 18px; height: 18px; border-radius: 50%; flex: none; display: grid; place-items: center; background: #e8eefc; color: #1a4be0; font-style: normal; font-size: 12px; font-weight: 700; }
+.d-note__line i.warn { background: #fdf0dc; color: #8a5300; }
+.d-note__line i.bad { background: #fbe6e3; color: #a3271b; }
+.d-note__line b { font-weight: 500; color: #111111; }
+.hero__proof { font-size: var(--t-small); color: var(--muted); }
+.ly-piece--main .d-row { grid-template-columns: 36px minmax(0, 1fr) 48px auto; gap: 10px; }
+.ly-piece--main .d-main { padding-right: var(--ly-cut-room); }
+@media (max-width: 639px) { .ly-piece--main .d-row { grid-template-columns: 36px minmax(0, 1fr) auto; } }
+@media (max-width: 1023px) { .hero__art > .ly-piece--note { left: var(--s-4); bottom: var(--s-4); width: 274px; } }
+
+/* App Frame Recipe */
+.app.ui {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  margin-top: var(--s-7);
+  background: var(--u-bg);
+  border: 1px solid var(--u-border);
+  border-radius: var(--u-r);
+  box-shadow: var(--u-shadow);
+}
+.app > .app__pane { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+.app > .app__pane + .app__pane { border-left: 1px solid var(--u-line); }
+.app > .app__pane > .ui-panel { width: 100%; border: 0; border-radius: 0; box-shadow: none; }
+.app > .app__pane::after { content: ""; position: absolute; inset: auto 0 0 0; height: 64px; background: linear-gradient(transparent, var(--u-bg)); pointer-events: none; }
+@media (min-width: 1024px) and (max-width: 1279px) { .app.ui { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } }
+@media (max-width: 1023px) {
+  .app.ui { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  .app > .app__pane--list { max-height: 260px; }
+  .app > .app__pane--list::after { display: none; }
+  .app .ui-win__side { display: none; }
+  .app .ui-win__body { grid-template-columns: minmax(0, 1fr); }
+  .app > .app__pane + .app__pane { border-left: 0; border-top: 1px solid var(--u-line); }
+}
+@media (max-width: 639px) {
+  .app.ui { grid-template-rows: minmax(0, 1fr); }
+  .app > .app__pane--list { display: none; }
+  .app > .app__pane + .app__pane { border-top: 0; }
+}
+
+/* Feature Panels */
+#safety .panel { --p-h: 320px; }
+@media (max-width: 639px) { #safety .panel { --p-h: 220px; } }
+
+/* Statement Moment */
+#thesis {
+  --accent: #82abff;
+  --scrim: #060910;
+  --scrim-w: 66%;
+  min-height: clamp(420px, 44vw, 560px);
+}
+#thesis .mo-w { color: color-mix(in oklab, var(--ink) 68%, var(--bg)); }
+#thesis .mo-w.is-on { color: var(--ink); }
+#thesis strong .mo-w.is-on { color: var(--accent); }
+.thesis-wrap { padding-block: var(--s-7); }
+.mo-wh__text {
+  font: var(--display-weight) clamp(1.75rem, 3.2vw, 2.75rem)/1.18 var(--font-display);
+  letter-spacing: var(--display-tracking);
+  max-width: 24ch;
+  margin: 0;
+}
+
+/* Benchmark Table */
+.bench-table-wrap { overflow-x: auto; margin-top: var(--s-6); background: var(--bg); border: 1px solid var(--line); border-radius: var(--r-md); }
+.bench-table { width: 100%; border-collapse: collapse; font-size: 15px; text-align: left; }
+.bench-table th, .bench-table td { padding: 14px 18px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.bench-table th { font-size: 13px; color: var(--muted); font-weight: 500; text-transform: uppercase; letter-spacing: 0.04em; }
+.bench-table tr:last-child td { border-bottom: 0; }
+.bench-table tr.is-best { background: #f5f8ff; font-weight: 500; }
+.bench-table code { font-family: var(--font-mono); font-size: 13.5px; }
+</style>
+
+<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+<script src="/landing/assets/backgrounds/backgrounds.js"></script>
+<script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+<link rel="modulepreload" href="/landing/assets/moments/moments.js">
+<link rel="modulepreload" href="/landing/assets/moments/lib.js">
+<link rel="modulepreload" href="/landing/assets/moments/word-highlight/moment.js">
+</head>
+<body>
+<!-- type: software
+     deal: hero collage, nav nav-centre, close close-type, footer footer-columns, rhythm surface-pairs, buttons pill, mark stack
+     moment: word-highlight (#thesis) -->
+
+<header class="nav nav--centre">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">Skip to content</a>
+    <a class="nav__logo" href="#top"><span class="mark" data-mark="stack" aria-hidden="true"></span>SpendShield</a>
+    <nav class="nav__links" aria-label="Main">
+      <div class="nav__item"><a class="nav__link" href="#architecture">Architecture</a></div>
+      <div class="nav__item"><a class="nav__link" href="#safety">Safety</a></div>
+      <div class="nav__item"><a class="nav__link" href="#benchmarks">Benchmarks</a></div>
+      <div class="nav__item"><a class="nav__link" href="#faq">Questions</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="nav__link" href="/docs">API docs</a>
+      <a class="btn btn--primary" href="/dashboard/">Open dashboard</a>
+    </div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+  <!-- 1. HERO: collage -->
+  <section class="hero hero--collage" data-enter aria-labelledby="hero-h">
+    <div class="wrap"><div class="hero-text grid hero__grid">
+      <div class="hero__text span-5">
+        <h1 id="hero-h">Multi-cloud DoW defense for serverless teams</h1>
+        <p class="hero__lead">SpendShield isolates Denial-of-Wallet floods across AWS and GCP while autonomous agents propose bounded routing changes verified in counterfactual replay. 93.88% lower attack cost across 240 runs.</p>
+        <div class="btn-row">
+          <a class="btn btn--primary" href="/dashboard/">Open dashboard<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+          <a class="btn btn--secondary" href="#architecture">Read architecture</a>
+        </div>
+        <p class="hero__proof">Enforces hard spend caps on AWS Lambda and GCP Cloud Run.</p>
+      </div>
+
+      <div class="hero__art span-6 start-7" role="img" aria-label="SpendShield routing ledger showing AWS, GCP, quarantine, and blocked requests beside a 4-stage safety gate check">
+        <div class="ly-piece ly-piece--main d-win" aria-hidden="true">
+          <div class="d-win__bar"><span class="d-win__dots"><i></i><i></i><i></i></span><span>SpendShield · Weighted Router v4</span></div>
+          <div class="d-win__body">
+            <div class="d-side">
+              <span class="is-on"><i></i>Traffic</span><span><i></i>Agents</span><span><i></i>Replay</span><span><i></i>Canary</span><span><i></i>Audit Log</span>
+              <span class="d-side__label">Clouds</span><span><i></i>AWS ap-se-2</span><span><i></i>GCP us-c1</span>
+            </div>
+            <div class="d-main">
+              <div class="d-main__head"><h4>Live Route Decisions</h4><span class="d-btn">50% / 50%</span></div>
+              <div class="d-tabs"><span class="is-on">Recent 120</span><span>Quarantined 18</span><span>Blocked 9</span></div>
+              <div class="d-rows">
+                <div class="d-row"><span class="d-thumb" style="background:#e8eefc"></span><div><b>tenant-a · /api/compute</b><small>Score 0.91 · Global</small></div><span class="num">42 ms</span><span class="d-chip">AWS Lambda</span></div>
+                <div class="d-row"><span class="d-thumb" style="background:#e7f4ec"></span><div><b>tenant-b · /api/report</b><small>Score 0.88 · EU residency</small></div><span class="num">96 ms</span><span class="d-chip">Cloud Run</span></div>
+                <div class="d-row"><span class="d-thumb" style="background:#fdf0dc"></span><div><b>tenant-burst · /api/report</b><small>Score 0.34 · XL payload</small></div><span class="num">18 ms</span><span class="d-chip d-chip--low">Quarantine 5/5</span></div>
+                <div class="d-row"><span class="d-thumb" style="background:#fbe6e3"></span><div><b>anonymous · /api/report</b><small>Score 0.08 · 610 RPM</small></div><span class="num">2 ms</span><span class="d-chip d-chip--out">Blocked 403</span></div>
+                <div class="d-row"><span class="d-thumb" style="background:#e8eefc"></span><div><b>tenant-a · /health</b><small>Score 0.97 · Global</small></div><span class="num">4 ms</span><span class="d-chip">AWS Lambda</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ly-piece ly-piece--note d-card" aria-hidden="true" data-ly-steps="700">
+          <div class="d-card__row"><h5>Safety Gate · Cycle #14</h5><span class="d-chip" data-step data-step-at="4">Promoted</span></div>
+          <div class="d-note__line" data-step><i class="bad">×</i><span><b>disable_control</b> blocked by gate</span></div>
+          <div class="d-note__line" data-step><i>✓</i><span><b>throttle_tenant</b> passed replay (-$0.35)</span></div>
+          <div class="d-note__line" data-step><i>✓</i><span>10% canary promoted · SHA-256 signed</span></div>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- 2. APP FRAME: Control Plane & Safety Pipeline -->
+  <section class="section" id="architecture" aria-labelledby="arch-h">
+    <div class="wrap">
+      <div class="grid">
+        <h2 id="arch-h" class="span-5">Every routing decision checked before it ships</h2>
+        <div class="span-6 start-7">
+          <p class="t-lead">Autonomous agents emit typed Intent proposals only. Each intent clears deterministic policy bounds, counterfactual replay on recent features, and a 10% canary before updating live routing.</p>
+          <p><a class="link" href="/dashboard/">Inspect live control plane</a></p>
+        </div>
+      </div>
+
+      <div class="ui app fill" role="img" aria-label="SpendShield control plane queue beside the 5-stage safety pipeline board" data-ui-pause-host>
+        <div class="app__pane app__pane--list">
+          <div class="ui ui-panel ui-win" data-ui="window" data-open="Proposed" data-work="Replaying" data-done="Promoted">
+            <div class="ui-win__bar">
+              <span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="ui-win__crumb">Control Plane <i>/</i> <b>Intents</b></span>
+              <span class="ui-spacer"></span>
+              <span class="ui-win__search" aria-hidden="true"><span class="ui-win__ph">Filter</span><span class="ui-kbd">/</span></span>
+            </div>
+            <div class="ui-win__body">
+              <nav class="ui-win__side" aria-hidden="true">
+                <span class="ui-win__nav is-on">Intents<em>7</em></span>
+                <span class="ui-win__nav">Gate<em>2</em></span>
+                <span class="ui-win__nav">Replay<em>1</em></span>
+                <span class="ui-win__nav">Promoted<em>4</em></span>
+                <span class="ui-win__label">Agents</span>
+                <span class="ui-win__nav">#traffic-analyst</span>
+                <span class="ui-win__nav">#finops</span>
+              </nav>
+              <div class="ui-win__main">
+                <div class="ui-win__cols" aria-hidden="true"><span>Agent</span><span>Proposal</span><span>Stage</span><span>Age</span></div>
+                <ul class="ui-win__rows">
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">TA</span><span class="ui-win__who">traffic-analyst</span><span class="ui-win__sub">throttle_tenant · 60 rpm</span><span class="ui-win__st is-done" data-st>Promoted</span><span class="ui-win__age">12s</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">FO</span><span class="ui-win__who">finops</span><span class="ui-win__sub">degrade_endpoint · /api/report</span><span class="ui-win__st is-done" data-st>Promoted</span><span class="ui-win__age">44s</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="4">PL</span><span class="ui-win__who">placement</span><span class="ui-win__sub">shift_weight · aws→gcp 15%</span><span class="ui-win__st" data-st>Replaying</span><span class="ui-win__age">1m</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="2">RT</span><span class="ui-win__who">fault-test</span><span class="ui-win__sub">disable_control · auth</span><span class="ui-win__st is-you" data-st>Blocked</span><span class="ui-win__age">2m</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="5">PL</span><span class="ui-win__who">rogue-shift</span><span class="ui-win__sub">shift_weight · 85% delta</span><span class="ui-win__st is-you" data-st>Blocked</span><span class="ui-win__age">2m</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">TA</span><span class="ui-win__who">traffic-analyst</span><span class="ui-win__sub">set_quarantine · 0.50</span><span class="ui-win__st is-done" data-st>Promoted</span><span class="ui-win__age">4m</span></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="app__pane app__pane--open" data-ui-loop>
+          <div class="ui ui-panel ui-pipe" data-ui="pipeline-board">
+            <div class="ui-pipe__head">
+              <span class="ui-pipe__repo">spendshield/control-plane</span><i class="ui-pipe__slash">/</i><code class="ui-pipe__ref">cycle-14</code>
+              <span class="ui-pipe__run">#402</span>
+              <span class="ui-spacer"></span>
+              <span class="ui-pipe__total"><span data-pipe-total>30s canary</span></span>
+              <span class="ui-chip ui-chip--ink ui-chip--live ui-pipe__chip" data-pipe-chip data-done="Promoted">Checking</span>
+            </div>
+            <div class="ui-pipe__commit">
+              <span class="ui-avatar" data-tone="4">AR</span>
+              <span class="ui-pipe__msg">throttle_tenant(tenant-dow-bot, max_rpm=45)</span>
+              <code class="ui-pipe__sha">9f3c8b2</code>
+              <button class="ui-btn ui-btn--ghost ui-btn--sm ui-pipe__btn" type="button" tabindex="-1" data-pipe-btn data-done="Signed">Verify</button>
+            </div>
+            <ol class="ui-pipe__steps">
+              <li class="ui-pipe__step is-done" data-step="checkout"><span class="ui-pipe__ico"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-pipe__name"><span class="ui-pipe__nm">Arbiter Rank</span></span><code class="ui-pipe__cmd">utility = 0.45·avail − 0.35·cost</code><span class="ui-pipe__time" data-time>0.74</span><span class="ui-pipe__bar"><i></i></span></li>
+              <li class="ui-pipe__step is-done" data-step="install"><span class="ui-pipe__ico"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-pipe__name"><span class="ui-pipe__nm">Invariant Gate</span></span><code class="ui-pipe__cmd">policies/invariants.yaml</code><span class="ui-pipe__time" data-time>PASS</span><span class="ui-pipe__bar"><i></i></span></li>
+              <li class="ui-pipe__step is-run" data-step="test" style="--k:0.7"><span class="ui-pipe__ico"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-pipe__name"><span class="ui-pipe__nm">Replay Sim</span></span><code class="ui-pipe__cmd">220 recent features</code><span class="ui-pipe__time" data-time="-$0.35">Simulating</span><span class="ui-pipe__bar"><i></i></span></li>
+              <li class="ui-pipe__step" data-step="build"><span class="ui-pipe__ico"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-pipe__name"><span class="ui-pipe__nm">Canary 10%</span></span><code class="ui-pipe__cmd">rollback_thresholds check</code><span class="ui-pipe__time" data-time="Healthy">Queued</span><span class="ui-pipe__bar"><i></i></span></li>
+              <li class="ui-pipe__step" data-step="deploy"><span class="ui-pipe__ico"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-pipe__name"><span class="ui-pipe__nm">Decision Log</span></span><code class="ui-pipe__cmd">SHA-256 + KMS sign</code><span class="ui-pipe__time" data-time="Anchored">Queued</span><span class="ui-pipe__bar"><i></i></span></li>
+            </ol>
+            <div class="ui-pipe__log" aria-hidden="true">
+              <span class="ui-pipe__line" data-step="checkout"><b>$</b>arbiter.rank(proposals=4) -&gt; top=throttle_tenant</span>
+              <span class="ui-pipe__line" data-step="install">invariant_gate: allowed_actions=OK, max_rpm&gt;=10=OK</span>
+              <span class="ui-pipe__line is-on" data-step="test">replay_sim: legit_success +3.8%, cost -$0.35, p95 -45ms</span>
+              <span class="ui-pipe__line" data-step="build">commit_ctrl: canary=10% healthy; promoted to 100%</span>
+              <span class="ui-pipe__line" data-step="deploy">decision_log: seq=#14 chained &amp; signed</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. STATEMENT MOMENT: word-highlight over architectural datacenter band -->
+  <section class="section bg-photo bg-photo--left" id="thesis" data-moment="word-highlight" aria-label="Architectural principle" style="--g-photo-pos: 70% 50%;">
+    <img class="bg-photo__img"
+         src="/landing/assets/img/photo-f20348432.webp"
+         srcset="/landing/assets/img/photo-f20348432-500.webp 500w, /landing/assets/img/photo-f20348432-960.webp 960w, /landing/assets/img/photo-f20348432.webp 1280w"
+         sizes="100vw"
+         width="1280"
+         height="545"
+         alt="Row of server rack blades with blue status indicators in a data center aisle"
+         loading="lazy"
+         decoding="async"
+         data-source="stand-in"
+         data-subject="stand-in">
+    <div class="wrap thesis-wrap">
+      <p class="mo-wh__text">Autonomous agents propose routing changes. <strong>Deterministic invariants</strong> and <strong>counterfactual replay</strong> decide what reaches AWS and GCP.</p>
+    </div>
+  </section>
+
+  <!-- 4. SAFETY FEATURES: 2x2 open cards with live UI & diagram -->
+  <section class="section g2" id="safety" aria-labelledby="safety-h">
+    <div class="wrap">
+      <div class="group">
+        <div class="section-head">
+          <h2 id="safety-h">Four layers of protection. <span class="muted">From edge feature extraction to signed audit trails.</span></h2>
+        </div>
+        <div class="grid">
+          <article class="card card--row card--open span-6">
+            <h3>Separates flash crowds from attacks</h3>
+            <p>Edge-gateway strips raw request bodies and scores metadata with rules plus IsolationForest before routing.</p>
+            <div class="panel">
+              <div class="dg" data-diagram='{"layout":"lanes","ground":"dots","alt":"Edge gateway feeds LegitimacyScorer, routing to AWS Lambda, Cloud Run, or Quarantine.","input":{"label":"edge-gateway","icon":"ui:shield","sub":"features only"},"core":{"label":"LegitimacyScorer","icon":"ui:activity"},"lanes":[{"label":"AWS Lambda","icon":"ui:cloud","done":true,"sub":"score >= 0.45"},{"label":"Cloud Run","icon":"ui:globe","done":true,"sub":"eu / weight"},{"label":"Quarantine","icon":"ui:lock","done":true,"sub":"cap = 5"}]}'></div>
+            </div>
+          </article>
+
+          <article class="card card--row card--open span-6">
+            <h3>Caps quarantine blast radius</h3>
+            <p>Suspicious requests divert to a degraded pool capped at five concurrent executions and shed overflow at 429.</p>
+            <div class="panel">
+              <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:420px;--ax:max(24px, 50% - 210px);--ay:36px;--ay-sm:18px" data-ui-loop>
+                <div class="ui ui-notify" data-ui="notify">
+                  <ul class="ui-notify__list" data-notify-list>
+                    <li class="ui-note"><span class="ui-note__ico">5</span><span class="ui-note__text"><span class="ui-note__title">Quarantine pool saturated<time>now</time></span><span class="ui-note__body">Serving 429 overflow at near-zero spend</span></span><span class="ui-btn ui-btn--sm ui-note__btn">Capped</span></li>
+                    <li class="ui-note"><span class="ui-avatar ui-note__av" data-tone="1">EU</span><span class="ui-note__text"><span class="ui-note__title">EU residency pinned<time>2m</time></span><span class="ui-note__body">100% routed to GCP Cloud Run us/eu</span></span></li>
+                    <li class="ui-note"><span class="ui-note__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg></span><span class="ui-note__text"><span class="ui-note__title">Flash crowd preserved<time>9m</time></span><span class="ui-note__body">Quarantine threshold relaxed to 0.40</span></span></li>
+                  </ul>
+                </div>
+              </div></div>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <div class="grid">
+        <article class="card card--row card--open span-6">
+          <h3>Blocks faulty agent proposals</h3>
+          <p>InvariantGate rejects unsupported actions, disabled controls, or weight shifts above 20% per minute.</p>
+          <div class="panel">
+            <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:420px;--ax:max(24px, 50% - 210px);--ay:28px;--ay-sm:16px">
+              <div class="ui ui-panel ui-term" data-ui="terminal-run">
+                <div class="ui-term__head">
+                  <span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                  <span class="ui-term__title">invariant-gate</span>
+                  <span class="ui-meta">pytest</span>
+                </div>
+                <div class="ui-term__screen">
+                  <div class="ui-term__track">
+                    <div class="ui-term__ln ui-term__cmd"><span class="ui-term__cwd">~/spendshield</span><span class="ui-term__sig">$</span><span class="ui-term__typed">pytest -v</span></div>
+                    <div class="ui-term__ln ui-term__log"><span class="ui-term__path">disable_control(auth)</span><span class="ui-term__n">BLOCKED</span><span class="ui-term__t">never_disable</span></div>
+                    <div class="ui-term__ln ui-term__log"><span class="ui-term__path">shift_weight(85%)</span><span class="ui-term__n">BLOCKED</span><span class="ui-term__t">&gt;20%/min</span></div>
+                    <div class="ui-term__ln ui-term__log"><span class="ui-term__path">cap_concurrency(50)</span><span class="ui-term__n">BLOCKED</span><span class="ui-term__t">ceil=5</span></div>
+                    <div class="ui-term__ln ui-term__done"><span class="ui-term__ok"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.3 2.4 2.4 4.6-5"/></svg></span><b>12 passed</b><span class="ui-term__dim">100% harmful blocked</span></div>
+                  </div>
+                </div>
+              </div>
+            </div></div>
+          </div>
+        </article>
+
+        <article class="card card--row card--open span-6">
+          <h3>Chains every decision with SHA-256</h3>
+          <p>Every gate block, replay outcome, canary promotion, and rollback is signed and verifiable end to end.</p>
+          <div class="panel">
+            <div class="dg" data-diagram='{"layout":"timeline","ground":"none","alt":"Four sequential stages: Invariant Gate, Counterfactual Replay, Canary Commit, and Signed Decision Log.","steps":[{"label":"Invariant Gate","sub":"Policy check","done":true},{"label":"Replay Sim","sub":"2.61% cost MAPE","done":true},{"label":"Canary 10%","sub":"Auto-rollback","done":true},{"label":"Decision Log","sub":"SHA-256 signed","done":true}]}'></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. BENCHMARKS: 240 Evaluation Runs -->
+  <section class="section ground-surface" id="benchmarks" aria-labelledby="bench-h">
+    <div class="wrap">
+      <div class="section-head section-head--row">
+        <div>
+          <h2 id="bench-h">Benchmark results. <span class="muted">240 simulated runs across 4 baselines and 6 traffic scenarios.</span></h2>
+        </div>
+        <a class="link" href="/dashboard/#lab">Open lab results</a>
+      </div>
+
+      <div class="bench-table-wrap">
+        <table class="bench-table">
+          <thead>
+            <tr>
+              <th>Baseline</th>
+              <th>Avg Cost (USD)</th>
+              <th>DoW / Mixed Cost</th>
+              <th>Avg p95 Latency</th>
+              <th>Legit Success</th>
+              <th>Harmful Blocked</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>plain_autoscaler</code></td>
+              <td>$0.00171</td>
+              <td>$0.00343</td>
+              <td>453.03 ms</td>
+              <td>90.66%</td>
+              <td>0.0%</td>
+            </tr>
+            <tr>
+              <td><code>rules_only</code></td>
+              <td>$0.00057</td>
+              <td>$0.00038</td>
+              <td>372.50 ms</td>
+              <td>91.12%</td>
+              <td>0.0%</td>
+            </tr>
+            <tr>
+              <td><code>agents_gate_only</code></td>
+              <td>$0.00043</td>
+              <td>$0.00021</td>
+              <td>314.05 ms</td>
+              <td>90.77%</td>
+              <td>75.0%</td>
+            </tr>
+            <tr class="is-best">
+              <td><code>full_pipeline</code></td>
+              <td>$0.00043</td>
+              <td>$0.00021 (-93.88%)</td>
+              <td>313.77 ms</td>
+              <td>93.37%</td>
+              <td>100.0%</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. FAQ: Open Questions -->
+  <section class="section" id="faq" aria-labelledby="faq-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="faq-h">Operational questions</h2>
+      </div>
+      <div class="faq">
+        <div class="faq__item">
+          <h3>How does SpendShield stop Denial-of-Wallet without blocking real traffic?</h3>
+          <p>LegitimacyScorer combines deterministic feature rules with an IsolationForest model to distinguish mature flash crowds from abusive high-rate payloads, diverting suspicious traffic to a 5-concurrency quarantine pool.</p>
+        </div>
+        <div class="faq__item">
+          <h3>Why do agents propose intents instead of calling cloud APIs?</h3>
+          <p>Separating proposal from execution guarantees a compromised or faulty agent can never disable authentication, drop logging, or shift traffic past policy limits without passing InvariantGate and ReplaySimulator.</p>
+        </div>
+        <div class="faq__item">
+          <h3>How are AWS and GCP costs bounded during an attack?</h3>
+          <p>Daily spend and burn-rate limits live in policies/invariants.yaml, while Terraform caps quarantine Cloud Run instances at 5 and isolates propose-only IAM permissions from apply roles.</p>
+        </div>
+        <div class="faq__item">
+          <h3>What stays private at the edge?</h3>
+          <p>Edge-gateway strips request bodies before telemetry ingestion, emitting only bucketed payload sizes, rates, token ages, endpoint diversity, and residency tags.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer closing" id="contact" aria-labelledby="close-h">
+  <div class="wrap">
+    <div class="closing__cta close--type">
+      <div class="section-head">
+        <h2 id="close-h">Open dashboard</h2>
+        <p>Inspect live multi-cloud telemetry, run control cycles, and verify signed decision chains.</p>
+      </div>
+      <a class="btn btn--primary btn--xl btn--wide" href="/dashboard/">Open dashboard<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+    </div>
+
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-4 stack-4">
+          <a class="nav__logo" href="#top"><span class="mark" data-mark="stack" aria-hidden="true"></span>SpendShield</a>
+          <p class="footer__lede">Threat-aware multi-cloud serverless control plane.</p>
+        </div>
+        <div class="span-2 footer__col"><h3>Control Plane</h3><ul><li><a href="/dashboard/">Operations UI</a></li><li><a href="/docs">OpenAPI Docs</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Architecture</h3><ul><li><a href="#architecture">Safety Pipeline</a></li><li><a href="#safety">Quarantine Pool</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Evaluation</h3><ul><li><a href="#benchmarks">240-Run Benchmarks</a></li><li><a href="/dashboard/#lab">Red-Team Lab</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Governance</h3><ul><li><a href="/dashboard/#clouds">Invariants Policy</a></li><li><a href="#faq">Questions</a></li></ul></div>
+      </div>
+      <div class="footer__legal">
+        <span>SpendShield · Multi-Cloud Serverless Defense</span>
+        <span>Server rack photograph via <a href="https://commons.wikimedia.org/wiki/File:Wikimedia_Foundation_Servers-8055_13.jpg">Wikimedia Commons</a> (CC BY-SA 3.0)</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script type="module" src="/landing/assets/system.js"></script>
+<script type="module" src="/landing/assets/motion/motion.js"></script>
+<script type="module" src="/landing/assets/layout/layout.js"></script>
+<script type="module" src="/landing/assets/diagrams/mount.js"></script>
+</body>
+</html>

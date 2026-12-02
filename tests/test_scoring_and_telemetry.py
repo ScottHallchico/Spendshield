@@ -34,12 +34,27 @@ def test_legitimacy_scorer_separates_flash_crowd_from_dow_attack():
         is_authenticated=False,
     )
 
+    gray_burst = RequestFeature(
+        tenant="tenant-suspicious",
+        endpoint="/api/compute",
+        token_age_sec=120,
+        payload_size_bucket="large",
+        rate_bucket="burst",
+        requests_per_min=220,
+        unique_endpoints_ratio=0.12,
+        error_ratio_recent=0.08,
+        is_authenticated=True,
+    )
+
     legit_res = scorer.score_request(flash_legit)
     att_res = scorer.score_request(dow_attack)
+    gray_res = scorer.score_request(gray_burst)
 
     assert legit_res.score >= 0.65
-    assert att_res.score < 0.35
+    assert att_res.score < 0.15
+    assert 0.15 <= gray_res.score < 0.45
     assert "unauthenticated_request" in att_res.evidence
+    assert "isolation_forest_outlier" in att_res.evidence
 
 
 def test_telemetry_recorder_pruning_and_state_monitors():

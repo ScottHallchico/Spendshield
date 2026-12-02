@@ -15,8 +15,12 @@ def test_control_plane_api_end_to_end():
     assert ah.status_code == 200
 
     root = client.get("/", follow_redirects=False)
-    assert root.status_code in (302, 307)
-    assert root.headers["location"] == "/dashboard/"
+    assert root.status_code == 200
+    assert "SpendShield" in root.text
+    assert "/dashboard/" in root.text
+
+    dash = client.get("/dashboard/")
+    assert dash.status_code == 200
 
     # Ingest mixed DoW + legit telemetry
     events = [
@@ -80,3 +84,60 @@ def test_control_plane_api_end_to_end():
     rt = client.post("/redteam/simulate")
     assert rt.status_code == 200
     assert rt.json()["detected_regime"] in ("dow_attack", "mixed")
+
+    # Gray-zone + severe DoW dashboard simulation routes to quarantine and blocked with non-zero latencies
+    sim_dow = client.post(
+        "/telemetry/ingest",
+        json={
+            "source": "dashboard-sim",
+            "events": [
+                {
+                    "tenant": "tenant-dow-attacker",
+                    "endpoint": "/api/report",
+                    "token_age_sec": 15,
+                    "payload_size_bucket": "xl",
+                    "rate_bucket": "extreme",
+                    "requests_per_min": 540,
+                    "unique_endpoints_ratio": 0.05,
+                    "error_ratio_recent": 0.30,
+                    "is_authenticated": False,
+                }
+                for _ in range(6)
+            ]
+            + [
+                {
+                    "tenant": "tenant-suspicious",
+                    "endpoint": "/api/compute",
+                    "token_age_sec": 120,
+                    "payload_size_bucket": "large",
+                    "rate_bucket": "burst",
+                    "requests_per_min": 220,
+                    "unique_endpoints_ratio": 0.12,
+                    "error_ratio_recent": 0.08,
+                    "is_authenticated": True,
+                }
+                for _ in range(4)
+            ],
+        },
+    )
+    assert sim_dow.status_code == 200
+    rc = sim_dow.json()["route_counts"]
+    assert rc["blocked"] == 6
+    assert rc["quarantine"] == 4
+
+    # Ops snapshot & restore-defaults endpoints used by the dashboard
+    snap = client.get("/ops/snapshot")
+    assert snap.status_code == 200
+    sdata = snap.json()
+    assert "policy" in sdata
+    assert "breakdowns" in sdata
+    assert "by_route" in sdata["breakdowns"]
+    by_route = sdata["breakdowns"]["by_route"]
+    assert by_route["blocked"]["count"] >= 6 and by_route["blocked"]["avg_latency_ms"] > 0.0
+    assert by_route["quarantine"]["count"] >= 4 and by_route["quarantine"]["avg_latency_ms"] > 0.0
+    assert "timeline" in sdata["breakdowns"]
+    assert len(sdata["recent_features"]) > 0
+
+    rst = client.post("/ops/restore-defaults")
+    assert rst.status_code == 200
+    assert rst.json()["restored"] is True

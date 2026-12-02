@@ -110,7 +110,7 @@ class LegitimacyScorer:
 
     def _combine(self, rule_score: float, evidence: list[str], raw_df: float | None) -> ScoreResult:
         if raw_df is not None:
-            anomaly_score = max(0.0, min(1.0, 0.65 + raw_df * 1.8))
+            anomaly_score = max(0.0, min(1.0, 0.50 + raw_df * 4.5))
             if anomaly_score < 0.45:
                 evidence.append("isolation_forest_outlier")
             combined = 0.65 * rule_score + 0.35 * anomaly_score

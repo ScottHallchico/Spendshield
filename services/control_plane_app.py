@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import hmac
 import os
 import sys
@@ -31,7 +32,7 @@ for _sub in (
 import httpx
 from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import RedirectResponse
+from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
@@ -66,6 +67,7 @@ from spendshield_core.schemas import (
     Intent,
     ReplayMetrics,
     RequestFeature,
+    RouteTarget,
     RouterConfig,
     TelemetryBatch,
 )
@@ -137,10 +139,151 @@ class ControlPlaneEngine:
             hard_block_threshold=self.policy.invariants.quarantine.hard_block_score_threshold,
             quarantine_max_concurrency=self.policy.invariants.quarantine.max_concurrency,
         )
+        self._last_ingest_route_counts: dict[str, int] = {"aws": 0, "gcp": 0, "quarantine": 0, "blocked": 0}
+
+    @staticmethod
+    def _deterministic_unit(key: str) -> float:
+        digest = hashlib.sha256(key.encode("utf-8")).digest()
+        return int.from_bytes(digest[:4], "big") / 4294967296.0
+
+    def _route_scored_event(
+        self,
+        ev: RequestFeature,
+        score: float,
+        q_seen: int,
+        q_total: int,
+    ) -> tuple[RequestFeature, int]:
+        """Resolve route, latency, status code, and estimated cost under active RouterConfig."""
+        cfg = self.router_config
+        rpm_cap = cfg.tenant_rate_limits_rpm.get(ev.tenant)
+
+        if rpm_cap is not None and ev.requests_per_min > rpm_cap:
+            return (
+                ev.model_copy(
+                    update={
+                        "score": score,
+                        "route": RouteTarget.BLOCKED,
+                        "latency_ms": 2.0,
+                        "status_code": 429,
+                        "estimated_cost_usd": 0.0,
+                    }
+                ),
+                q_seen,
+            )
+
+        if score < cfg.hard_block_threshold:
+            return (
+                ev.model_copy(
+                    update={
+                        "score": score,
+                        "route": RouteTarget.BLOCKED,
+                        "latency_ms": 1.5,
+                        "status_code": 403,
+                        "estimated_cost_usd": 0.0,
+                    }
+                ),
+                q_seen,
+            )
+
+        if score < cfg.quarantine_threshold:
+            q_seen += 1
+            q_load = min(1.5, (q_seen / max(1, q_total)) * 12.0 / max(1, cfg.quarantine_max_concurrency))
+            if q_load > 1.0:
+                latency_ms = 8.0
+                status_code = 429
+            else:
+                latency_ms = round(
+                    DEFAULT_PRICING_MODEL.estimate_latency_ms(
+                        "quarantine", ev.endpoint, load_factor=q_load, degraded=True
+                    ),
+                    1,
+                )
+                status_code = 200
+            cost = DEFAULT_PRICING_MODEL.estimate_request_cost(
+                "quarantine", ev.endpoint, duration_ms=latency_ms, degraded=True
+            )
+            return (
+                ev.model_copy(
+                    update={
+                        "score": score,
+                        "route": RouteTarget.QUARANTINE,
+                        "latency_ms": latency_ms,
+                        "status_code": status_code,
+                        "estimated_cost_usd": round(cost, 8),
+                    }
+                ),
+                q_seen,
+            )
+
+        residency = (ev.residency_tag or "global").lower()
+        if residency in ("eu", "gcp-only"):
+            target = RouteTarget.GCP
+        elif residency == "aws-only":
+            target = RouteTarget.AWS
+        else:
+            aws_w = cfg.weights.get("aws", 50.0)
+            gcp_w = cfg.weights.get("gcp", 50.0)
+            aws_share = aws_w / max(0.001, aws_w + gcp_w)
+            target = RouteTarget.AWS if self._deterministic_unit(ev.request_id) < aws_share else RouteTarget.GCP
+
+        degraded = ev.endpoint in cfg.degraded_endpoints
+        latency_ms = (
+            round(ev.latency_ms, 1)
+            if ev.latency_ms > 0.0
+            else round(
+                DEFAULT_PRICING_MODEL.estimate_latency_ms(
+                    target.value,
+                    ev.endpoint,
+                    degraded=degraded,
+                    payload_size_bucket=ev.payload_size_bucket,
+                ),
+                1,
+            )
+        )
+        cost = (
+            ev.estimated_cost_usd
+            if ev.estimated_cost_usd > 0.0
+            else DEFAULT_PRICING_MODEL.estimate_request_cost(
+                target.value,
+                ev.endpoint,
+                duration_ms=latency_ms,
+                degraded=degraded,
+                payload_size_bucket=ev.payload_size_bucket,
+            )
+        )
+        return (
+            ev.model_copy(
+                update={
+                    "score": score,
+                    "route": target,
+                    "latency_ms": latency_ms,
+                    "status_code": 200 if ev.status_code == 200 else ev.status_code,
+                    "estimated_cost_usd": round(cost, 8),
+                }
+            ),
+            q_seen,
+        )
 
     def ingest_batch(self, batch: TelemetryBatch) -> int:
         results = self.scorer.score_batch(batch.events)
-        scored_events = [ev.model_copy(update={"score": r.score}) for ev, r in zip(batch.events, results)]
+        if batch.source in ("router", "edge-gateway"):
+            scored_events = [ev.model_copy(update={"score": r.score}) for ev, r in zip(batch.events, results)]
+        else:
+            cfg = self.router_config
+            q_total = sum(
+                1 for r in results if cfg.hard_block_threshold <= r.score < cfg.quarantine_threshold
+            )
+            q_seen = 0
+            scored_events = []
+            for ev, r in zip(batch.events, results):
+                routed, q_seen = self._route_scored_event(ev, r.score, q_seen, q_total)
+                scored_events.append(routed)
+
+        counts = {"aws": 0, "gcp": 0, "quarantine": 0, "blocked": 0}
+        for ev in scored_events:
+            counts[ev.route.value] = counts.get(ev.route.value, 0) + 1
+        self._last_ingest_route_counts = counts
+
         self.telemetry.ingest(TelemetryBatch(source=batch.source, events=scored_events))
         self.recorder.record(scored_events)
         self.cloud_monitor.update_from_events(scored_events)
@@ -290,6 +433,150 @@ class ControlPlaneEngine:
             "dataplane_push": pushed,
         }
 
+    def get_ops_snapshot(self) -> dict:
+        recent = self.recorder.snapshot(minutes=15)
+        ok, msg = self.decision_log.verify_chain()
+        thr = self.router_config.quarantine_threshold
+        hard_thr = self.router_config.hard_block_threshold
+
+        # Route breakdown
+        by_route: dict[str, dict] = {
+            r: {"count": 0, "latency_sum": 0.0, "cost_usd": 0.0}
+            for r in ("aws", "gcp", "quarantine", "blocked")
+        }
+        by_ep: dict[str, dict] = {}
+        by_ten: dict[str, dict] = {}
+
+        for ev in recent:
+            cost = ev.estimated_cost_usd
+            if cost <= 0.0 and ev.route.value != "blocked":
+                cost = DEFAULT_PRICING_MODEL.estimate_request_cost(
+                    cloud=ev.route.value,
+                    endpoint=ev.endpoint,
+                    duration_ms=ev.latency_ms if ev.latency_ms > 0 else None,
+                    degraded=(ev.route.value == "quarantine"),
+                    payload_size_bucket=ev.payload_size_bucket,
+                )
+            r_slot = by_route.setdefault(ev.route.value, {"count": 0, "latency_sum": 0.0, "cost_usd": 0.0})
+            r_slot["count"] += 1
+            r_slot["latency_sum"] += ev.latency_ms
+            r_slot["cost_usd"] += cost
+
+            ep = by_ep.setdefault(
+                ev.endpoint, {"endpoint": ev.endpoint, "count": 0, "score_sum": 0.0, "latency_sum": 0.0, "cost_usd": 0.0}
+            )
+            ep["count"] += 1
+            ep["score_sum"] += ev.score
+            ep["latency_sum"] += ev.latency_ms
+            ep["cost_usd"] += cost
+
+            tn = by_ten.setdefault(
+                ev.tenant, {"tenant": ev.tenant, "count": 0, "score_sum": 0.0, "max_rpm": 0.0, "cost_usd": 0.0}
+            )
+            tn["count"] += 1
+            tn["score_sum"] += ev.score
+            tn["max_rpm"] = max(tn["max_rpm"], ev.requests_per_min)
+            tn["cost_usd"] += cost
+
+        route_summary = {
+            k: {
+                "count": v["count"],
+                "avg_latency_ms": round(v["latency_sum"] / v["count"], 1) if v["count"] else 0.0,
+                "cost_usd": round(v["cost_usd"], 6),
+            }
+            for k, v in by_route.items()
+        }
+        endpoint_rank = sorted(
+            [
+                {
+                    "endpoint": v["endpoint"],
+                    "count": v["count"],
+                    "avg_score": round(v["score_sum"] / v["count"], 3),
+                    "avg_latency_ms": round(v["latency_sum"] / v["count"], 1),
+                    "cost_usd": round(v["cost_usd"], 6),
+                }
+                for v in by_ep.values()
+            ],
+            key=lambda x: x["count"],
+            reverse=True,
+        )
+        tenant_spend_map = self.budget.get_tenant_spend()
+        tenant_rank = sorted(
+            [
+                {
+                    "tenant": v["tenant"],
+                    "count": v["count"],
+                    "avg_score": round(v["score_sum"] / v["count"], 3),
+                    "max_rpm": round(v["max_rpm"], 1),
+                    "spend_usd": round(tenant_spend_map.get(v["tenant"], v["cost_usd"]), 6),
+                    "throttle_rpm": self.router_config.tenant_rate_limits_rpm.get(v["tenant"]),
+                }
+                for v in by_ten.values()
+            ],
+            key=lambda x: (x["spend_usd"], x["count"]),
+            reverse=True,
+        )
+
+        # Build chronological buckets (max 24 buckets) for ECharts timeline & overview
+        timeline: list[dict] = []
+        if recent:
+            bucket_size = max(1, (len(recent) + 23) // 24)
+            for idx in range(0, len(recent), bucket_size):
+                chunk = recent[idx : idx + bucket_size]
+                legit_cnt = sum(1 for e in chunk if e.score >= thr)
+                susp_cnt = sum(1 for e in chunk if hard_thr <= e.score < thr)
+                blk_cnt = sum(1 for e in chunk if e.score < hard_thr or e.route.value == "blocked")
+                avg_lat = round(sum(e.latency_ms for e in chunk) / len(chunk), 1)
+                ts_label = chunk[-1].ts.strftime("%H:%M:%S")
+                timeline.append(
+                    {
+                        "label": f"#{idx + 1} {ts_label}",
+                        "short_label": ts_label,
+                        "legit": legit_cnt,
+                        "suspicious": susp_cnt + blk_cnt,
+                        "blocked": blk_cnt,
+                        "avg_latency_ms": avg_lat,
+                    }
+                )
+
+        aws_url = os.getenv("AWS_WORKER_URL", "")
+        gcp_url = os.getenv("GCP_WORKER_URL", "")
+        return {
+            "mode": self.cloud_cfg.mode,
+            "router_config": self.router_config.model_dump(mode="json"),
+            "cloud_states": {k.value: v.model_dump(mode="json") for k, v in self.cloud_monitor.get_states().items()},
+            "budgets": {k.value: v.model_dump(mode="json") for k, v in self.budget.get_cloud_budgets().items()},
+            "tenant_spend": tenant_spend_map,
+            "recent_event_count": len(recent),
+            "classification": self.traffic_analyst.classify(recent, thr).__dict__,
+            "decisions": [d.model_dump(mode="json") for d in self.decision_log.list_records(50)],
+            "decision_log_integrity": {"valid": ok, "detail": msg},
+            "policy": self.policy.model_dump(mode="json"),
+            "recent_features": [e.model_dump(mode="json") for e in reversed(recent[-100:])],
+            "breakdowns": {
+                "by_route": route_summary,
+                "by_endpoint": endpoint_rank[:10],
+                "by_tenant": tenant_rank[:10],
+                "timeline": timeline,
+            },
+            "dataplane": {
+                "aws_target": "lambda-live" if ".lambda-url." in aws_url else "local-fallback",
+                "gcp_target": "cloud-run-live" if ".run.app" in gcp_url else "local-fallback",
+                "router_configured": bool(os.getenv("ROUTER_URL", "")),
+                "edge_configured": bool(os.getenv("EDGE_GATEWAY_URL", "")),
+            },
+        }
+
+    def reset_defaults(self) -> RouterConfig:
+        self.router_config = RouterConfig(
+            policy_version=self.router_config.policy_version + 1,
+            quarantine_threshold=self.policy.invariants.quarantine.min_legitimacy_score_for_normal_route,
+            hard_block_threshold=self.policy.invariants.quarantine.hard_block_score_threshold,
+            quarantine_max_concurrency=self.policy.invariants.quarantine.max_concurrency,
+        )
+        self.push_config_to_dataplane()
+        return self.router_config
+
 
 engine = ControlPlaneEngine()
 
@@ -377,7 +664,10 @@ class VerifyKeyRequest(BaseModel):
 
 
 @app.get("/")
-def root_redirect() -> RedirectResponse:
+def root_landing() -> Response:
+    landing_index = _ROOT / "landing" / "index.html"
+    if landing_index.exists():
+        return FileResponse(str(landing_index))
     return RedirectResponse(url="/dashboard/")
 
 
@@ -417,7 +707,11 @@ def verify_tenant_key(req: VerifyKeyRequest, _auth: None = Depends(_require_inte
 @app.post("/telemetry/ingest")
 def ingest_telemetry(batch: TelemetryBatch, _auth: None = Depends(_require_admin_or_internal)) -> dict:
     count = engine.ingest_batch(batch)
-    return {"ingested": count, "buffer_size": len(engine.recorder)}
+    return {
+        "ingested": count,
+        "buffer_size": len(engine.recorder),
+        "route_counts": dict(engine._last_ingest_route_counts),
+    }
 
 
 @app.post("/score")
@@ -464,6 +758,17 @@ def verify_decisions(_auth: None = Depends(_require_admin)) -> dict:
     return {"valid": ok, "detail": msg, "count": len(engine.decision_log.list_records(10_000))}
 
 
+@app.get("/ops/snapshot")
+def get_ops_snapshot(_auth: None = Depends(_require_admin)) -> dict:
+    return engine.get_ops_snapshot()
+
+
+@app.post("/ops/restore-defaults")
+def restore_router_defaults(_auth: None = Depends(_require_admin)) -> dict:
+    cfg = engine.reset_defaults()
+    return {"restored": True, "router_config": cfg.model_dump(mode="json")}
+
+
 @app.post("/redteam/simulate")
 def redteam_simulate(stealth_mode: bool = False, _auth: None = Depends(_require_admin)) -> dict:
     events = engine.redteam.generate_adversarial_batch(stealth_mode=stealth_mode)
@@ -481,6 +786,10 @@ def redteam_simulate(stealth_mode: bool = False, _auth: None = Depends(_require_
 _RESULTS_DIR = _ROOT / "experiments" / "results"
 if _RESULTS_DIR.exists():
     app.mount("/experiments/results", StaticFiles(directory=str(_RESULTS_DIR)), name="experiment_results")
+
+_LANDING_DIR = _ROOT / "landing"
+if _LANDING_DIR.exists():
+    app.mount("/landing", StaticFiles(directory=str(_LANDING_DIR), html=True), name="landing")
 
 _DASHBOARD_DIR = _ROOT / "dashboard"
 if _DASHBOARD_DIR.exists():
