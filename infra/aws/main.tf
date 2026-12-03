@@ -195,6 +195,21 @@ resource "aws_lambda_function_url" "worker_aws" {
   authorization_type = "NONE"
 }
 
+resource "aws_lambda_permission" "worker_aws_function_url" {
+  statement_id           = "AllowPublicFunctionUrlInvoke"
+  action                 = "lambda:InvokeFunctionUrl"
+  function_name          = aws_lambda_function.worker_aws.function_name
+  principal              = "*"
+  function_url_auth_type = "NONE"
+}
+
+resource "aws_lambda_permission" "worker_aws_invoke" {
+  statement_id  = "AllowPublicFunctionInvoke"
+  action        = "lambda:InvokeFunction"
+  function_name = aws_lambda_function.worker_aws.function_name
+  principal     = "*"
+}
+
 # 6. Separate Least-Privilege IAM Roles (Agent = propose-only, Commit Controller = apply-only)
 resource "aws_iam_role" "agent_propose_only" {
   name = "spendshield-agent-propose-${var.environment}"

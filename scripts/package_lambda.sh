@@ -16,15 +16,21 @@ npm run build --workspace=@spendshield/worker-aws --prefix "$ROOT_DIR"
 cp -r "$WORKER_DIR/dist/src/"* "$STAGE_DIR/"
 cp "$WORKER_DIR/package.json" "$STAGE_DIR/package.json"
 
-python3 - <<PY
+PYTHON_BIN="python3"
+if ! command -v "$PYTHON_BIN" >/dev/null 2>&1 || ! "$PYTHON_BIN" --version >/dev/null 2>&1; then
+  PYTHON_BIN="python"
+fi
+
+cd "$OUT_DIR"
+"$PYTHON_BIN" - <<'PY'
 import os, zipfile
-stage = "$STAGE_DIR"
-zip_path = "$ZIP_PATH"
+stage = "worker-aws-stage"
+zip_path = "worker-aws.zip"
 with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as zf:
     for root, _, files in os.walk(stage):
         for f in files:
             full = os.path.join(root, f)
-            rel = os.path.relpath(full, stage)
+            rel = os.path.relpath(full, stage).replace(os.sep, "/")
             zf.write(full, rel)
-print(f"Packaged Lambda zip: {zip_path}")
+print(f"Packaged Lambda zip: {os.path.abspath(zip_path)}")
 PY
