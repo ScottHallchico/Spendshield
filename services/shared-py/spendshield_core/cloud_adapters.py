@@ -179,19 +179,25 @@ class CloudAuditStore:
         written: list[str] = []
 
         if self.s3_bucket:
-            self._get_s3().put_object(
-                Bucket=self.s3_bucket,
-                Key=key,
-                Body=body,
-                ContentType="application/json",
-            )
-            written.append("aws-s3")
+            try:
+                self._get_s3().put_object(
+                    Bucket=self.s3_bucket,
+                    Key=key,
+                    Body=body,
+                    ContentType="application/json",
+                )
+                written.append("aws-s3")
+            except Exception:
+                pass
 
         if self.gcs_bucket:
-            bucket = self._get_gcs().bucket(self.gcs_bucket)
-            blob = bucket.blob(key)
-            blob.upload_from_string(body, content_type="application/json")
-            written.append("gcp-gcs")
+            try:
+                bucket = self._get_gcs().bucket(self.gcs_bucket)
+                blob = bucket.blob(key)
+                blob.upload_from_string(body, content_type="application/json")
+                written.append("gcp-gcs")
+            except Exception:
+                pass
 
         return written
 
@@ -241,19 +247,25 @@ class QueueTelemetryPublisher:
             {"source": source, "count": len(events), "events": [e.model_dump(mode="json") for e in events]}
         )
         if self.sqs_queue_url:
-            if self._sqs is None:
-                import boto3
+            try:
+                if self._sqs is None:
+                    import boto3
 
-                self._sqs = boto3.client("sqs", region_name=self.aws_region)
-            self._sqs.send_message(QueueUrl=self.sqs_queue_url, MessageBody=payload)
+                    self._sqs = boto3.client("sqs", region_name=self.aws_region)
+                self._sqs.send_message(QueueUrl=self.sqs_queue_url, MessageBody=payload)
+            except Exception:
+                pass
 
         if self.gcp_project_id and self.pubsub_topic:
-            if self._pubsub is None:
-                from google.cloud import pubsub_v1
+            try:
+                if self._pubsub is None:
+                    from google.cloud import pubsub_v1
 
-                self._pubsub = pubsub_v1.PublisherClient()
-            topic_path = self._pubsub.topic_path(self.gcp_project_id, self.pubsub_topic)
-            self._pubsub.publish(topic_path, payload.encode("utf-8"))
+                    self._pubsub = pubsub_v1.PublisherClient()
+                topic_path = self._pubsub.topic_path(self.gcp_project_id, self.pubsub_topic)
+                self._pubsub.publish(topic_path, payload.encode("utf-8"))
+            except Exception:
+                pass
 
 
 class LiveCloudMetricsFetcher:

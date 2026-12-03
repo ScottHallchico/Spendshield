@@ -35,3 +35,4 @@ secrets/
 Thumbs.db
 .vscode/
 .idea/
+.vercel

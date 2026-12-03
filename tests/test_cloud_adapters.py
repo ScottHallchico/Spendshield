@@ -94,6 +94,12 @@ def test_cloud_audit_store_and_witness_hook():
     s3.put_object.assert_called_once()
     blob_mock.upload_from_string.assert_called_once()
 
+    # Fault in one cloud must not prevent anchoring in the healthy secondary cloud
+    s3.put_object.side_effect = RuntimeError("aws_creds_missing")
+    partial_receipt = hook.anchor_decision(rec)
+    assert partial_receipt.mode == "live-cloud"
+    assert partial_receipt.anchored_clouds == ["gcp-gcs"]
+
 
 def test_live_cloud_metrics_fetcher_parses_aws_and_gcp():
     cw = MagicMock()

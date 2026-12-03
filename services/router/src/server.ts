@@ -1,5 +1,11 @@
 import http from "node:http";
+import net from "node:net";
 import { RouterConfig, WeightedRouter } from "./index.js";
+
+// Increase Happy Eyeballs connect timeout so Node 20+ reaches cross-region AWS Lambda / Cloud Run endpoints reliably
+if (typeof net.setDefaultAutoSelectFamilyAttemptTimeout === "function") {
+  net.setDefaultAutoSelectFamilyAttemptTimeout(2000);
+}
 
 const PORT = Number(process.env.PORT ?? 8002);
 const AWS_WORKER_URL = process.env.AWS_WORKER_URL ?? "http://localhost:8003";

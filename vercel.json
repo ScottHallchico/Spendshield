@@ -1,0 +1,27 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    { "source": "/dashboard", "destination": "/dashboard/", "permanent": false },
+    { "source": "/landing", "destination": "/landing/", "permanent": false }
+  ],
+  "rewrites": [
+    { "source": "/", "destination": "/landing/index.html" },
+    { "source": "/landing/", "destination": "/landing/index.html" },
+    { "source": "/dashboard/", "destination": "/dashboard/index.html" },
+    { "source": "/health", "destination": "https://spendshield-control-plane-dev-169001013823.us-central1.run.app/health" },
+    { "source": "/api/:path*", "destination": "https://spendshield-control-plane-dev-169001013823.us-central1.run.app/api/:path*" },
+    { "source": "/auth/:path*", "destination": "https://spendshield-control-plane-dev-169001013823.us-central1.run.app/auth/:path*" },
+    { "source": "/telemetry/:path*", "destination": "https://spendshield-control-plane-dev-169001013823.us-central1.run.app/telemetry/:path*" },
+    { "source": "/score", "destination": "https://spendshield-control-plane-dev-169001013823.us-central1.run.app/score" },
+    { "source": "/config/:path*", "destination": "https://spendshield-control-plane-dev-169001013823.us-central1.run.app/config/:path*" },
+    { "source": "/control-plane/:path*", "destination": "https://spendshield-control-plane-dev-169001013823.us-central1.run.app/control-plane/:path*" },
+    { "source": "/state", "destination": "https://spendshield-control-plane-dev-169001013823.us-central1.run.app/state" },
+    { "source": "/decisions/:path*", "destination": "https://spendshield-control-plane-dev-169001013823.us-central1.run.app/decisions/:path*" },
+    { "source": "/ops/:path*", "destination": "https://spendshield-control-plane-dev-169001013823.us-central1.run.app/ops/:path*" },
+    { "source": "/redteam/:path*", "destination": "https://spendshield-control-plane-dev-169001013823.us-central1.run.app/redteam/:path*" },
+    { "source": "/docs", "destination": "https://spendshield-control-plane-dev-169001013823.us-central1.run.app/docs" },
+    { "source": "/docs/:path*", "destination": "https://spendshield-control-plane-dev-169001013823.us-central1.run.app/docs/:path*" },
+    { "source": "/openapi.json", "destination": "https://spendshield-control-plane-dev-169001013823.us-central1.run.app/openapi.json" },
+    { "source": "/redoc", "destination": "https://spendshield-control-plane-dev-169001013823.us-central1.run.app/redoc" }
+  ]
+}
