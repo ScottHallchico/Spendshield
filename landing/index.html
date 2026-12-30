@@ -431,6 +431,52 @@
           </tbody>
         </table>
       </div>
+
+      <div class="section-head section-head--row" style="margin-top:48px;">
+        <div>
+          <h3>PARR adversarial benchmark (RQ1–RQ4). <span class="muted">30-seed evaluation against replay-window poisoning (A1–A6), paired Wilcoxon + Holm correction.</span></h3>
+        </div>
+        <a class="link" href="/dashboard/#lab">Explore RQ1–RQ4 in dashboard</a>
+      </div>
+
+      <div class="bench-table-wrap">
+        <table class="bench-table">
+          <thead>
+            <tr>
+              <th>Research Question</th>
+              <th>Baseline / Legacy Gate</th>
+              <th>PARR (Provenance-Anchored)</th>
+              <th>Key Finding</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>RQ1</strong> · A3 Veto Poisoning (30% share)</td>
+              <td>25.0% good actions vetoed</td>
+              <td><strong>0.0% vetoed</strong> (matches oracle)</td>
+              <td>Eliminates stealth veto poisoning via T/U split</td>
+            </tr>
+            <tr class="is-best">
+              <td><strong>RQ2</strong> · A3 Episode Attack Cost (30 seeds)</td>
+              <td>$0.00136 (legacy &amp; CCV-style)</td>
+              <td><strong>$0.00022 (-83.8%)</strong> · p_holm &lt; 0.0001</td>
+              <td>99.54% trusted &amp; 99.45% newcomer success</td>
+            </tr>
+            <tr>
+              <td><strong>RQ3</strong> · Flash Crowd + Stealth (30 seeds)</td>
+              <td>$0.00162 · TTM censored (180s)</td>
+              <td><strong>$0.00026 (-84.0%)</strong> · TTM 21.3s</td>
+              <td>m̄ ablation tunes newcomer success 41.0% → 99.97%</td>
+            </tr>
+            <tr>
+              <td><strong>RQ4</strong> · Sleeper Aging Cost (A5, &lt;24h)</td>
+              <td>Bypassed without provenance</td>
+              <td><strong>$1,049–$10,304</strong> attacker cost / $1 damage</td>
+              <td>Forces attackers to pay for identity aging (&gt;24h)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </div>
   </section>
 

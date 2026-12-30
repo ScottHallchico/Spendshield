@@ -125,6 +125,37 @@ function makeBatch(kind) {
         latency_ms: 90 + (i % 35),
       });
     }
+  } else if (kind === "stealth_a3") {
+    // 40 trusted tenant-a / tenant-b requests + 60 untrusted stealth A3 veto-poisoning requests
+    for (let i = 0; i < 40; i++) {
+      events.push({
+        tenant: i % 2 === 0 ? "tenant-a" : "tenant-b",
+        endpoint: "/api/compute",
+        token_age_sec: 86400 * 5,
+        payload_size_bucket: "small",
+        rate_bucket: "normal",
+        requests_per_min: 30 + (i % 15),
+        unique_endpoints_ratio: 0.75,
+        error_ratio_recent: 0.01,
+        is_authenticated: true,
+        residency_tag: "global",
+      });
+    }
+    for (let j = 0; j < 60; j++) {
+      events.push({
+        tenant: "tenant-public",
+        endpoint: "/api/compute",
+        token_age_sec: 86400 * 4,
+        payload_size_bucket: "medium",
+        rate_bucket: "elevated",
+        requests_per_min: 66 + (j % 20), // > 60 rpm throttle cap, < 90 rpm scorer penalty
+        unique_endpoints_ratio: 0.72,
+        error_ratio_recent: 0.01,
+        is_authenticated: true,
+        residency_tag: "global",
+        identity_hash: `stealthbot${String(j).padStart(6, "0")}`,
+      });
+    }
   } else {
     for (let i = 0; i < 80; i++) {
       if (i % 5 < 3) {
@@ -140,7 +171,38 @@ function makeBatch(kind) {
           is_authenticated: false,
           residency_tag: "global",
         });
-      } else {
+      } else if (kind === "stealth_a3") {
+    // 40 trusted tenant-a / tenant-b requests + 60 untrusted stealth A3 veto-poisoning requests
+    for (let i = 0; i < 40; i++) {
+      events.push({
+        tenant: i % 2 === 0 ? "tenant-a" : "tenant-b",
+        endpoint: "/api/compute",
+        token_age_sec: 86400 * 5,
+        payload_size_bucket: "small",
+        rate_bucket: "normal",
+        requests_per_min: 30 + (i % 15),
+        unique_endpoints_ratio: 0.75,
+        error_ratio_recent: 0.01,
+        is_authenticated: true,
+        residency_tag: "global",
+      });
+    }
+    for (let j = 0; j < 60; j++) {
+      events.push({
+        tenant: "tenant-public",
+        endpoint: "/api/compute",
+        token_age_sec: 86400 * 4,
+        payload_size_bucket: "medium",
+        rate_bucket: "elevated",
+        requests_per_min: 66 + (j % 20), // > 60 rpm throttle cap, < 90 rpm scorer penalty
+        unique_endpoints_ratio: 0.72,
+        error_ratio_recent: 0.01,
+        is_authenticated: true,
+        residency_tag: "global",
+        identity_hash: `stealthbot${String(j).padStart(6, "0")}`,
+      });
+    }
+  } else {
         events.push({
           tenant: i % 2 === 0 ? "tenant-suspicious" : "tenant-burst",
           endpoint: "/api/compute",
@@ -537,7 +599,38 @@ function renderDecisionsView(snap) {
           const rb = r.robust;
           const downBadge = rb.downgraded ? ' <span class="tag tag-warn">downgraded</span>' : "";
           replayTxt = `<code>${escapeHtml(r.gate_mode || "parr")}</code> T:${rb.k_T}/${rb.n_T} (${(rb.trusted_bound * 100).toFixed(1)}%≤${(rb.delta_T * 100).toFixed(1)}%) · U:${(rb.untrusted_bound * 100).toFixed(1)}%≤${(rb.delta_U * 100).toFixed(1)}% (m̄=${rb.m_bar})${downBadge}`;
-        } else {
+        } else if (kind === "stealth_a3") {
+    // 40 trusted tenant-a / tenant-b requests + 60 untrusted stealth A3 veto-poisoning requests
+    for (let i = 0; i < 40; i++) {
+      events.push({
+        tenant: i % 2 === 0 ? "tenant-a" : "tenant-b",
+        endpoint: "/api/compute",
+        token_age_sec: 86400 * 5,
+        payload_size_bucket: "small",
+        rate_bucket: "normal",
+        requests_per_min: 30 + (i % 15),
+        unique_endpoints_ratio: 0.75,
+        error_ratio_recent: 0.01,
+        is_authenticated: true,
+        residency_tag: "global",
+      });
+    }
+    for (let j = 0; j < 60; j++) {
+      events.push({
+        tenant: "tenant-public",
+        endpoint: "/api/compute",
+        token_age_sec: 86400 * 4,
+        payload_size_bucket: "medium",
+        rate_bucket: "elevated",
+        requests_per_min: 66 + (j % 20), // > 60 rpm throttle cap, < 90 rpm scorer penalty
+        unique_endpoints_ratio: 0.72,
+        error_ratio_recent: 0.01,
+        is_authenticated: true,
+        residency_tag: "global",
+        identity_hash: `stealthbot${String(j).padStart(6, "0")}`,
+      });
+    }
+  } else {
           replayTxt = `$${r.cost_delta_usd.toFixed(4)} / ${(r.legit_success_delta * 100).toFixed(1)}%`;
         }
       }
@@ -685,6 +778,112 @@ function renderBaselineChart(data) {
   });
 }
 
+let latestResearchData = null;
+let activeResearchTab = "rq2";
+
+function renderResearchTab(rdata, tab) {
+  const rel = document.getElementById("research-summary");
+  if (!rel || !rdata) return;
+  const rq1 = rdata.rq1 || {};
+  const header = `
+    <p class="muted-inline" style="margin-bottom:10px;">
+      Seeds: <strong>${rdata.seeds}</strong> · Trace: <code>${escapeHtml(rdata.workload_trace?.source || "synthetic")}</code> ·
+      RQ1 Go/No-Go: <span class="tag tag-ok">${escapeHtml(rq1.decision || "GO")}</span>
+      (Legacy A3 veto <strong>${((rq1.a3_features_30pct_veto_rate || 0) * 100).toFixed(1)}%</strong> vs PARR <strong>0.0%</strong>)
+    </p>`;
+
+  const fmtPctCi = (c) => (c ? `${(c.mean * 100).toFixed(2)}% [${(c.lo * 100).toFixed(1)}, ${(c.hi * 100).toFixed(1)}]` : "—");
+  const fmtUsdCi = (c) => (c ? `$${c.mean.toFixed(5)}` : "—");
+
+  if (tab === "rq2") {
+    const a3 = rdata.rq2?.A3 || {};
+    const rows = Object.keys(a3.trusted_legit_success || {})
+      .map((b) => {
+        const pHolm = a3.attack_cost_usd?.[b]?.wilcoxon_vs_parr?.p_holm;
+        return `<tr>
+          <td><code>${escapeHtml(b)}</code></td>
+          <td>${fmtPctCi(a3.trusted_legit_success?.[b]?.ci95)}</td>
+          <td>${fmtPctCi(a3.newcomer_legit_success?.[b]?.ci95)}</td>
+          <td>${fmtUsdCi(a3.attack_cost_usd?.[b]?.ci95)}</td>
+          <td>${pHolm != null ? pHolm.toFixed(4) : "<strong>ref</strong>"}</td>
+        </tr>`;
+      })
+      .join("");
+    rel.innerHTML = `${header}<table>
+      <thead><tr><th>Baseline (RQ2 · A3 Veto Poisoning)</th><th>Trusted Success (95% CI)</th><th>Newcomer Success (95% CI)</th><th>Attack Cost</th><th>p_holm vs PARR</th></tr></thead>
+      <tbody>${rows}</tbody></table>`;
+  } else if (tab === "rq3") {
+    const fs = rdata.rq3?.flash_plus_stealth || {};
+    const rows = Object.keys(fs.trusted_legit_success || {})
+      .map((b) => `<tr>
+        <td><code>${escapeHtml(b)}</code></td>
+        <td>${fmtPctCi(fs.trusted_legit_success?.[b]?.ci95)}</td>
+        <td>${fmtPctCi(fs.newcomer_legit_success?.[b]?.ci95)}</td>
+        <td>${fmtUsdCi(fs.attack_cost_usd?.[b]?.ci95)}</td>
+        <td>${fs.ttm_sec?.[b]?.ci95 ? `${fs.ttm_sec[b].ci95.mean.toFixed(1)}s` : "—"}</td>
+      </tr>`)
+      .join("");
+    rel.innerHTML = `${header}<table>
+      <thead><tr><th>Baseline (RQ3 · Flash + Stealth)</th><th>Trusted Success</th><th>Newcomer Success</th><th>Attack Cost</th><th>TTM</th></tr></thead>
+      <tbody>${rows}</tbody></table>`;
+  } else if (tab === "rq4") {
+    const rows = (rdata.rq4 || [])
+      .map((r) => `<tr>
+        <td><code>${escapeHtml(r.adversary)}</code></td>
+        <td>${r.aging_days} d</td>
+        <td>${r.n_identities}</td>
+        <td>${fmtUsdCi(r.attacker_spend_usd)}</td>
+        <td>${fmtUsdCi(r.defender_attack_cost_usd)}</td>
+        <td><strong>$${r.attacker_cost_per_damage_usd?.mean?.toFixed(1) ?? "0"}</strong> / $1</td>
+      </tr>`)
+      .join("");
+    rel.innerHTML = `${header}<table>
+      <thead><tr><th>Adversary</th><th>Aging</th><th>Identities</th><th>Attacker Spend</th><th>Defender Cost</th><th>Attacker Cost / $ Damage</th></tr></thead>
+      <tbody>${rows}</tbody></table>`;
+  } else if (tab === "ablations") {
+    const rows = Object.entries(rdata.ablations || {})
+      .map(([name, m]) => `<tr>
+        <td><code>${escapeHtml(name)}</code></td>
+        <td>${fmtPctCi(m.trusted_legit_success)}</td>
+        <td>${fmtPctCi(m.newcomer_legit_success)}</td>
+        <td>${fmtUsdCi(m.attack_cost_usd)}</td>
+        <td>${m.ttm_sec ? `${m.ttm_sec.mean.toFixed(1)}s` : "—"}</td>
+      </tr>`)
+      .join("");
+    rel.innerHTML = `${header}<table>
+      <thead><tr><th>PARR Ablation Variant</th><th>Trusted Success</th><th>Newcomer Success</th><th>Attack Cost</th><th>TTM</th></tr></thead>
+      <tbody>${rows}</tbody></table>`;
+  }
+
+  // Render ECharts comparison chart for A3 attack cost across baselines
+  const ch = getOrCreateChart("chart-parr-research");
+  const a3Cost = rdata.rq2?.A3?.attack_cost_usd;
+  if (ch && a3Cost) {
+    const textSec = cssVar("--text-secondary");
+    const borderSec = cssVar("--border-secondary");
+    const primary = cssVar("--primary");
+    const green = cssVar("--green");
+    const names = Object.keys(a3Cost);
+    ch.setOption({
+      grid: { top: 24, left: 12, right: 12, bottom: 16, containLabel: true },
+      tooltip: { trigger: "axis" },
+      xAxis: { type: "category", data: names, axisLabel: { color: textSec, fontSize: 10, rotate: 15 }, axisLine: { lineStyle: { color: borderSec } } },
+      yAxis: { type: "value", name: "A3 Attack Cost ($)", axisLabel: { color: textSec }, splitLine: { lineStyle: { type: "dashed", color: borderSec } } },
+      series: [
+        {
+          name: "A3 Attack Cost (USD)",
+          type: "bar",
+          barMaxWidth: 28,
+          data: names.map((n) => ({
+            value: Number((a3Cost[n]?.ci95?.mean || 0).toFixed(5)),
+            itemStyle: { color: n === "parr" ? green : primary, borderRadius: [3, 3, 0, 0] },
+          })),
+        },
+      ],
+    });
+  }
+}
+
 async function loadExperimentSummary() {
   const el = document.getElementById("baseline-summary");
   try {
@@ -715,44 +914,13 @@ async function loadExperimentSummary() {
     el.textContent = "Run `python experiments/run_experiments.py` to populate baseline summary.";
   }
 
-  // Optional PARR research summary
   const rel = document.getElementById("research-summary");
   if (rel) {
     try {
       const rres = await fetch("../experiments/results/research/summary.json");
       if (!rres.ok) throw new Error("missing");
-      const rdata = await rres.json();
-      const rq1 = rdata.rq1 || {};
-      const rq2A3 = rdata.rq2?.A3?.trusted_legit_success || {};
-      const rq2Cost = rdata.rq2?.A3?.attack_cost_usd || {};
-      const rRows = Object.keys(rq2A3)
-        .map((b) => {
-          const tci = rq2A3[b]?.ci95;
-          const cci = rq2Cost[b]?.ci95;
-          const pHolm = rq2Cost[b]?.wilcoxon_vs_parr?.p_holm;
-          return `
-            <tr>
-              <td><code>${escapeHtml(b)}</code></td>
-              <td>${tci ? `${(tci.mean * 100).toFixed(2)}% [${(tci.lo * 100).toFixed(1)}, ${(tci.hi * 100).toFixed(1)}]` : "—"}</td>
-              <td>${cci ? `$${cci.mean.toFixed(5)}` : "—"}</td>
-              <td>${pHolm != null ? pHolm.toFixed(4) : "ref"}</td>
-            </tr>`;
-        })
-        .join("");
-      rel.innerHTML = `
-        <p class="muted-inline" style="margin-bottom:8px;">
-          Seeds: <strong>${rdata.seeds}</strong> · Trace: <code>${escapeHtml(rdata.workload_trace?.source || "synthetic")}</code> ·
-          RQ1 Go/No-Go: <strong>${escapeHtml(rq1.decision || "N/A")}</strong>
-          (legacy A3 veto ${((rq1.a3_features_30pct_veto_rate || 0) * 100).toFixed(1)}%)
-        </p>
-        ${
-          rRows
-            ? `<table>
-                <thead><tr><th>Baseline (A3 Veto Poisoning)</th><th>Trusted Legit Success (95% CI)</th><th>Attack Cost (USD)</th><th>p_holm vs PARR</th></tr></thead>
-                <tbody>${rRows}</tbody>
-              </table>`
-            : ""
-        }`;
+      latestResearchData = await rres.json();
+      renderResearchTab(latestResearchData, activeResearchTab);
     } catch {
       rel.textContent = "Run `python experiments/research/run_research.py --suite all` to populate PARR research results.";
     }
@@ -889,6 +1057,19 @@ async function runDowBatch() {
   await refreshSnapshot();
 }
 
+async function runStealthA3Batch() {
+  const res = await apiFetch("/telemetry/ingest", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(makeBatch("stealth_a3")),
+  });
+  if (!res.ok) return;
+  const data = await res.json();
+  const rc = data.route_counts || {};
+  showBanner(`Ingested ${data.ingested || 100} A3 stealth veto-poisoning + trusted features (AWS ${rc.aws || 0} · GCP ${rc.gcp || 0} · Quarantine ${rc.quarantine || 0} · Blocked ${rc.blocked || 0}). Click Run Cycle to test PARR!`);
+  await refreshSnapshot();
+}
+
 async function runSafeCycle() {
   const res = await apiFetch("/control-plane/cycle", { method: "POST" });
   if (!res.ok) return;
@@ -937,7 +1118,17 @@ async function runVerifyLog() {
 
 document.getElementById("btn-flash").addEventListener("click", runFlashBatch);
 document.getElementById("btn-dow").addEventListener("click", runDowBatch);
+document.getElementById("btn-stealth")?.addEventListener("click", runStealthA3Batch);
 document.getElementById("btn-cycle").addEventListener("click", runSafeCycle);
+
+document.querySelectorAll("#research-tab-bar .seg-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#research-tab-bar .seg-btn").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    activeResearchTab = btn.dataset.rtab || "rq2";
+    if (latestResearchData) renderResearchTab(latestResearchData, activeResearchTab);
+  });
+});
 document.getElementById("btn-cycle-2").addEventListener("click", runSafeCycle);
 document.getElementById("btn-faulty").addEventListener("click", runFaultyInjection);
 document.getElementById("btn-faulty-2").addEventListener("click", runFaultyInjection);

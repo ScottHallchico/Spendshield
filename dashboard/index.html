@@ -99,6 +99,7 @@
           <div class="quick-actions">
             <button id="btn-flash" class="btn btn-sm btn-primary">+ Flash Crowd</button>
             <button id="btn-dow" class="btn btn-sm btn-warn">+ DoW Attack</button>
+            <button id="btn-stealth" class="btn btn-sm btn-warn" title="Inject A3 stealth veto-poisoning traffic">+ A3 Stealth</button>
             <button id="btn-cycle" class="btn btn-sm btn-accent">Run Cycle</button>
             <button id="btn-faulty" class="btn btn-sm btn-danger">Faulty Agent</button>
             <button id="btn-verify" class="btn btn-sm btn-ghost">Verify Log</button>
@@ -213,7 +214,10 @@
           <div class="card" id="provenance-card" style="margin-bottom:16px;">
             <div class="card-head">
               <h2>PARR Identity Provenance &amp; Online Calibration</h2>
-              <span class="tag tag-info" id="prov-mode-tag">PARR Enabled</span>
+              <div class="card-tools">
+                <span class="tag tag-info" id="prov-mode-tag">PARR Enabled</span>
+                <button class="link-btn" data-nav="lab">RQ1–RQ4 Benchmarks →</button>
+              </div>
             </div>
             <div class="grid-4" style="gap:12px;">
               <div><div class="stat-title">Trusted Identities (T)</div><strong id="prov-trusted">0</strong></div>
@@ -459,8 +463,17 @@
           </div>
 
           <div class="card" id="research-results-card">
-            <div class="card-head"><h2>PARR Research Suite (RQ1–RQ4 &amp; Ablations)</h2></div>
-            <div id="research-summary" class="table-wrap">Loading PARR research summary…</div>
+            <div class="card-head">
+              <h2>PARR Research Suite (30 Seeds · RQ1–RQ4 &amp; Ablations)</h2>
+              <div class="btn-group" id="research-tab-bar">
+                <button class="seg-btn active" data-rtab="rq2">RQ2 Adversaries</button>
+                <button class="seg-btn" data-rtab="rq3">RQ3 Flash Crowds</button>
+                <button class="seg-btn" data-rtab="rq4">RQ4 Sleeper Cost</button>
+                <button class="seg-btn" data-rtab="ablations">Ablations</button>
+              </div>
+            </div>
+            <div id="chart-parr-research" class="chart-box" style="height:220px;"></div>
+            <div id="research-summary" class="table-wrap" style="margin-top:12px;">Loading PARR research summary…</div>
           </div>
         </section>
       </main>

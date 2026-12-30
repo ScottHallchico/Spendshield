@@ -125,7 +125,9 @@ class ControlPlaneEngine:
                 trust_min_age_sec=rr.trust_min_age_sec,
                 trust_min_successes=rr.trust_min_successes,
             )
-            if not self.cloud_cfg.is_live and os.getenv("SPENDSHIELD_LEDGER_SEED_DEMO", "1") != "0":
+            seed_env = os.getenv("SPENDSHIELD_LEDGER_SEED_DEMO", "")
+            should_seed = (seed_env == "1") or (not self.cloud_cfg.is_live and seed_env != "0")
+            if should_seed:
                 self.ledger.seed_demo(now=self._clock())
 
         oc = rr.online_calibration
