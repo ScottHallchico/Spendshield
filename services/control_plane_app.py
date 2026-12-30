@@ -8,7 +8,9 @@ import hmac
 import os
 import sys
 from contextlib import asynccontextmanager
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from typing import Callable
 
 # Ensure workspace service packages are importable regardless of cwd
 _ROOT = Path(__file__).resolve().parents[1]
@@ -22,6 +24,7 @@ for _sub in (
     "services/agents",
     "services/invariant-gate",
     "services/replay-simulator",
+    "services/provenance-ledger",
     "services/commit-controller",
     "services/decision-log",
 ):
@@ -42,7 +45,11 @@ from commit_controller import CommitController
 from decision_log import DecisionLog
 from invariant_gate import InvariantGate
 from legitimacy_scorer import LegitimacyScorer
+from provenance_ledger import ProvenanceLedger, resolve_identity_hash
 from replay_simulator import ReplaySimulator
+from replay_simulator.calibration import OnlineRiskCalibrator
+from replay_simulator.canary import CanaryEnvironment, split_canary_slice
+from replay_simulator.robust import ParrConfig, RobustReplayGate
 from spendshield_agents import (
     Arbiter,
     FinOpsAgent,
@@ -59,18 +66,22 @@ from spendshield_core.cloud_adapters import (
     LiveWitnessMeshHook,
     QueueTelemetryPublisher,
 )
+from spendshield_core.cohorts import match_cohort_rule
 from spendshield_core.hooks import StubSlowPathLLMHook, StubWitnessMeshHook
 from spendshield_core.policy import load_policy
 from spendshield_core.pricing import DEFAULT_PRICING_MODEL
 from spendshield_core.schemas import (
     CommitStage,
+    GateResult,
     Intent,
     ReplayMetrics,
+    ReplayResult,
     RequestFeature,
     RouteTarget,
     RouterConfig,
     TelemetryBatch,
 )
+from spendshield_core.views import to_observable
 from telemetry_collector import TelemetryCollector
 from traffic_recorder import TrafficRecorder
 
@@ -78,8 +89,13 @@ from traffic_recorder import TrafficRecorder
 class ControlPlaneEngine:
     """Coordinates L2 state, L3 agent proposals, L4 safety pipeline, and live cloud adapters."""
 
-    def __init__(self, cloud_cfg: CloudConfig | None = None) -> None:
+    def __init__(
+        self,
+        cloud_cfg: CloudConfig | None = None,
+        clock: Callable[[], datetime] | None = None,
+    ) -> None:
         self.cloud_cfg = cloud_cfg or CloudConfig.from_env()
+        self._clock = clock or (lambda: datetime.now(timezone.utc))
         self.policy = load_policy()
         self.telemetry = TelemetryCollector()
         self.recorder = TrafficRecorder(window_minutes=15)
@@ -96,7 +112,47 @@ class ControlPlaneEngine:
         self.arbiter = Arbiter(self.policy.arbiter.weights)
         self.gate = InvariantGate(self.policy)
         self.simulator = ReplaySimulator(DEFAULT_PRICING_MODEL, self.policy)
+        self.canary_env = CanaryEnvironment(seed=2026, base_pricing=DEFAULT_PRICING_MODEL, policy=self.policy)
         self.commit_ctrl = CommitController(self.policy)
+
+        # Provenance ledger + PARR robust replay gate + Phase 4 online risk calibrator
+        rr = self.policy.robust_replay
+        ledger_path = os.getenv("SPENDSHIELD_LEDGER_PATH", "")
+        if ledger_path and Path(ledger_path).exists():
+            self.ledger = ProvenanceLedger.load(ledger_path)
+        else:
+            self.ledger = ProvenanceLedger(
+                trust_min_age_sec=rr.trust_min_age_sec,
+                trust_min_successes=rr.trust_min_successes,
+            )
+            if not self.cloud_cfg.is_live and os.getenv("SPENDSHIELD_LEDGER_SEED_DEMO", "1") != "0":
+                self.ledger.seed_demo(now=self._clock())
+
+        oc = rr.online_calibration
+        self.calibrator = OnlineRiskCalibrator(
+            delta_T=rr.delta_trusted,
+            delta_U_init=rr.delta_untrusted,
+            target_miscoverage=oc.target_miscoverage,
+            step=oc.step,
+            delta_U_min=oc.delta_untrusted_min,
+            delta_U_max=oc.delta_untrusted_max,
+        )
+        self.robust_gate = RobustReplayGate(
+            self.simulator,
+            self.ledger,
+            ParrConfig(
+                delta_T=rr.delta_trusted,
+                delta_U=rr.delta_untrusted,
+                min_trusted=rr.min_trusted_requests,
+                allow_downgrade=rr.allow_downgrade,
+                m_bar_quantile=rr.newcomer_quantile,
+                default_m_bar=rr.default_m_bar,
+            ),
+            calibrator=self.calibrator if oc.enabled else None,
+        )
+        self._pending_gate_res: GateResult | None = None
+        self._pending_replay_res: ReplayResult | None = None
+        self._pending_intent: Intent | None = None
 
         # Wire live cloud stores/hooks when running in live mode
         self.tenant_store = (
@@ -152,10 +208,49 @@ class ControlPlaneEngine:
         score: float,
         q_seen: int,
         q_total: int,
+        trusted_ids: set[str] | None = None,
     ) -> tuple[RequestFeature, int]:
         """Resolve route, latency, status code, and estimated cost under active RouterConfig."""
         cfg = self.router_config
-        rpm_cap = cfg.tenant_rate_limits_rpm.get(ev.tenant)
+        id_hash = resolve_identity_hash(ev)
+        is_trusted = (id_hash in trusted_ids) if trusted_ids is not None else False
+
+        # Cohort-scoped rules take precedence over global score thresholds
+        rule = match_cohort_rule(ev, is_trusted, cfg.cohort_rules) if cfg.cohort_rules else None
+        forced_quarantine = False
+        if rule is not None:
+            if rule.mode == "block":
+                return (
+                    ev.model_copy(
+                        update={
+                            "score": score,
+                            "route": RouteTarget.BLOCKED,
+                            "latency_ms": 1.5,
+                            "status_code": 403,
+                            "estimated_cost_usd": 0.0,
+                        }
+                    ),
+                    q_seen,
+                )
+            if rule.mode == "throttle":
+                cap = rule.max_rpm if rule.max_rpm is not None else 60
+                if ev.requests_per_min > cap:
+                    return (
+                        ev.model_copy(
+                            update={
+                                "score": score,
+                                "route": RouteTarget.BLOCKED,
+                                "latency_ms": 2.0,
+                                "status_code": 429,
+                                "estimated_cost_usd": 0.0,
+                            }
+                        ),
+                        q_seen,
+                    )
+            elif rule.mode == "quarantine":
+                forced_quarantine = True
+
+        rpm_cap = cfg.tenant_rate_limits_rpm.get(ev.tenant) if rule is None else None
 
         if rpm_cap is not None and ev.requests_per_min > rpm_cap:
             return (
@@ -171,7 +266,7 @@ class ControlPlaneEngine:
                 q_seen,
             )
 
-        if score < cfg.hard_block_threshold:
+        if not forced_quarantine and score < cfg.hard_block_threshold:
             return (
                 ev.model_copy(
                     update={
@@ -185,7 +280,7 @@ class ControlPlaneEngine:
                 q_seen,
             )
 
-        if score < cfg.quarantine_threshold:
+        if forced_quarantine or score < cfg.quarantine_threshold:
             q_seen += 1
             q_load = min(1.5, (q_seen / max(1, q_total)) * 12.0 / max(1, cfg.quarantine_max_concurrency))
             if q_load > 1.0:
@@ -265,9 +360,15 @@ class ControlPlaneEngine:
         )
 
     def ingest_batch(self, batch: TelemetryBatch) -> int:
-        results = self.scorer.score_batch(batch.events)
+        now = self._clock()
+        # Strip any ground-truth label before scoring, routing, or recording
+        clean_events = to_observable(batch.events)
+        results = self.scorer.score_batch(clean_events)
+        window_start = now - timedelta(seconds=self.ledger.window_sec)
+        trusted_ids = self.ledger.trusted_set(window_start)
+
         if batch.source in ("router", "edge-gateway"):
-            scored_events = [ev.model_copy(update={"score": r.score}) for ev, r in zip(batch.events, results)]
+            scored_events = [ev.model_copy(update={"score": r.score}) for ev, r in zip(clean_events, results)]
         else:
             cfg = self.router_config
             q_total = sum(
@@ -275,9 +376,12 @@ class ControlPlaneEngine:
             )
             q_seen = 0
             scored_events = []
-            for ev, r in zip(batch.events, results):
-                routed, q_seen = self._route_scored_event(ev, r.score, q_seen, q_total)
+            for ev, r in zip(clean_events, results):
+                routed, q_seen = self._route_scored_event(ev, r.score, q_seen, q_total, trusted_ids=trusted_ids)
                 scored_events.append(routed)
+
+        # Observe in server-side provenance ledger (ALWAYS overwrites first_seen_age_sec)
+        scored_events = self.ledger.observe(scored_events, now=now)
 
         counts = {"aws": 0, "gcp": 0, "quarantine": 0, "blocked": 0}
         for ev in scored_events:
@@ -341,6 +445,17 @@ class ControlPlaneEngine:
                 pushed["router"] = r.status_code == 200
             except Exception:
                 pass
+            try:
+                window_start = self._clock() - timedelta(seconds=self.ledger.window_sec)
+                trusted_hashes = sorted(self.ledger.trusted_set(window_start))[:50_000]
+                httpx.post(
+                    f"{router_url}/config/trust",
+                    headers=headers,
+                    json={"identity_hashes": trusted_hashes, "version": self.router_config.policy_version},
+                    timeout=3.0,
+                )
+            except Exception:
+                pass
 
         if edge_url:
             try:
@@ -355,29 +470,169 @@ class ControlPlaneEngine:
                 pass
         return pushed
 
+    def _finalize_pending_canary(
+        self,
+        recent: list[RequestFeature],
+        states: dict,
+        now: datetime,
+        canary_override: ReplayMetrics | None = None,
+    ) -> dict | None:
+        staged_at = self.commit_ctrl.staged_at or now
+        obs_window = float(self.policy.staged_commit.observation_window_seconds)
+        elapsed = (now - staged_at).total_seconds()
+        if canary_override is None and elapsed < obs_window:
+            return None
+
+        window_start = now - timedelta(seconds=self.ledger.window_sec)
+        trusted_ids = self.ledger.trusted_set(window_start)
+        canary_source = "live_override" if canary_override is not None else "live_telemetry"
+        control_baseline: ReplayMetrics | None = None
+        t_ctrl_sr: float | None = None
+        t_can_sr: float | None = None
+
+        if canary_override is not None:
+            observed = canary_override
+        else:
+            since_staged = [e for e in recent if e.ts >= staged_at]
+            trusted_since = [e for e in since_staged if resolve_identity_hash(e) in trusted_ids]
+            if len(trusted_since) >= 20:
+                can_ev, ctl_ev = split_canary_slice(
+                    since_staged, self.policy.staged_commit.canary_traffic_pct, salt="live-canary"
+                )
+                if not can_ev:
+                    can_ev = since_staged[: max(1, len(since_staged) // 10)]
+                if not ctl_ev:
+                    ctl_ev = since_staged
+                can_ok = [e for e in can_ev if e.route != RouteTarget.BLOCKED and e.status_code < 400]
+                ctl_ok = [e for e in ctl_ev if e.route != RouteTarget.BLOCKED and e.status_code < 400]
+                t_can = [e for e in can_ev if resolve_identity_hash(e) in trusted_ids]
+                t_ctl = [e for e in ctl_ev if resolve_identity_hash(e) in trusted_ids]
+                t_can_sr = (
+                    sum(1 for e in t_can if e.route != RouteTarget.BLOCKED and e.status_code < 400) / len(t_can)
+                    if t_can
+                    else None
+                )
+                t_ctrl_sr = (
+                    sum(1 for e in t_ctl if e.route != RouteTarget.BLOCKED and e.status_code < 400) / len(t_ctl)
+                    if t_ctl
+                    else None
+                )
+                can_lats = sorted(e.latency_ms for e in can_ev)
+                ctl_lats = sorted(e.latency_ms for e in ctl_ev)
+                scale_c = len(since_staged) / max(1, len(can_ev))
+                scale_b = len(since_staged) / max(1, len(ctl_ev))
+                observed = ReplayMetrics(
+                    total_cost_usd=round(sum(e.estimated_cost_usd for e in can_ev) * scale_c, 6),
+                    p95_latency_ms=round(can_lats[min(len(can_lats) - 1, int(0.95 * len(can_lats)))], 2) if can_lats else 10.0,
+                    legit_success_rate=round(len(can_ok) / max(1, len(can_ev)), 4),
+                    attack_cost_usd=0.0,
+                    trusted_success_rate=round(t_can_sr, 4) if t_can_sr is not None else None,
+                )
+                control_baseline = ReplayMetrics(
+                    total_cost_usd=round(sum(e.estimated_cost_usd for e in ctl_ev) * scale_b, 6),
+                    p95_latency_ms=round(ctl_lats[min(len(ctl_lats) - 1, int(0.95 * len(ctl_lats)))], 2) if ctl_lats else 10.0,
+                    legit_success_rate=round(len(ctl_ok) / max(1, len(ctl_ev)), 4),
+                    attack_cost_usd=0.0,
+                    trusted_success_rate=round(t_ctrl_sr, 4) if t_ctrl_sr is not None else None,
+                )
+            else:
+                canary_source = "simulated_independent"
+                sample = since_staged if since_staged else recent
+                can_ev, ctl_ev = split_canary_slice(
+                    sample, self.policy.staged_commit.canary_traffic_pct, salt="sim-canary"
+                )
+                obs_det = self.canary_env.observe_detailed(
+                    can_ev,
+                    ctl_ev,
+                    self.commit_ctrl.pending_config,  # type: ignore[arg-type]
+                    self.commit_ctrl.rollback_snapshot,  # type: ignore[arg-type]
+                    states,
+                    trusted=trusted_ids,
+                    window_sec=max(10.0, obs_window),
+                )
+                observed = obs_det.canary_metrics
+                control_baseline = obs_det.control_metrics
+                t_ctrl_sr = obs_det.trusted_success_control
+                t_can_sr = obs_det.trusted_success_canary
+
+        final_out = self.commit_ctrl.evaluate_and_finalize(observed, control_baseline=control_baseline)
+        self.router_config = final_out.active_config
+
+        if self.policy.robust_replay.online_calibration.enabled and t_ctrl_sr is not None and t_can_sr is not None:
+            self.calibrator.update(trusted_success_control=t_ctrl_sr, trusted_success_canary=t_can_sr)
+
+        outcome_str = f"{final_out.reason} (canary_source={canary_source})"
+        rec = None
+        if self._pending_intent is not None and self._pending_gate_res is not None:
+            rec = self.decision_log.append(
+                intent=self._pending_intent,
+                gate_result=self._pending_gate_res,
+                replay_result=self._pending_replay_res,
+                commit_stage=final_out.stage,
+                outcome=outcome_str,
+            )
+        self._pending_intent = None
+        self._pending_gate_res = None
+        self._pending_replay_res = None
+        pushed = self.push_config_to_dataplane()
+        return {
+            "decision": rec,
+            "pushed": pushed,
+        }
+
     def run_cycle(
         self,
         injected_intents: list[Intent] | None = None,
         canary_override: ReplayMetrics | None = None,
+        now: datetime | None = None,
     ) -> dict:
         self.refresh_live_cloud_metrics()
-        recent = self.recorder.snapshot(minutes=10)
+        cur_now = now or self._clock()
+        recent = self.recorder.snapshot(minutes=10, now=cur_now)
         states = self.cloud_monitor.get_states()
         budgets = self.budget.get_cloud_budgets()
         tenant_spend = self.budget.get_tenant_spend()
+        cycle_decisions = []
+        pushed = {"router": False, "edge_gateway": False}
+
+        # Step 1: If a canary is pending, finalize once observation_window_seconds has elapsed
+        if self.commit_ctrl.has_pending():
+            fin = self._finalize_pending_canary(recent, states, cur_now, canary_override=canary_override)
+            if fin is not None:
+                if fin["decision"] is not None:
+                    cycle_decisions.append(fin["decision"])
+                pushed = fin["pushed"]
+            return {
+                "classification": self.traffic_analyst.classify(
+                    recent, self.router_config.quarantine_threshold
+                ).__dict__,
+                "proposals_count": 0,
+                "decisions": [d.model_dump(mode="json") for d in cycle_decisions],
+                "router_config": self.router_config.model_dump(mode="json"),
+                "dataplane_push": pushed,
+                "canary_pending": self.commit_ctrl.has_pending(),
+            }
+
+        window_start = cur_now - timedelta(seconds=self.ledger.window_sec)
+        trusted_ids = self.ledger.trusted_set(window_start)
+        untrusted_share = (
+            sum(1 for e in recent if resolve_identity_hash(e) not in trusted_ids) / len(recent)
+            if recent
+            else 0.0
+        )
+        cls = self.traffic_analyst.classify(recent, self.router_config.quarantine_threshold)
+        self.ledger.mark_window(window_start, attack_suspected=(cls.regime in ("dow_attack", "mixed")))
 
         proposals: list[Intent] = []
-        proposals.extend(self.traffic_analyst.propose(recent, self.router_config))
+        proposals.extend(self.traffic_analyst.propose(recent, self.router_config, untrusted_share=untrusted_share))
         proposals.extend(self.finops.propose(budgets, tenant_spend, self.router_config))
         proposals.extend(self.placement.propose(states, self.router_config))
         if injected_intents:
             proposals.extend(injected_intents)
 
         ranked = self.arbiter.rank(proposals)
-        cycle_decisions = []
 
-        # Process ranked intents until one is committed or all evaluated
-        committed_one = False
+        staged_one = False
         for intent in ranked:
             gate_res = self.gate.evaluate(intent, self.router_config, budgets)
             if not gate_res.passed:
@@ -391,7 +646,18 @@ class ControlPlaneEngine:
                 cycle_decisions.append(rec)
                 continue
 
-            replay_res = self.simulator.evaluate(intent, recent, self.router_config, states)
+            if self.policy.robust_replay.enabled:
+                replay_res = self.robust_gate.evaluate(
+                    intent,
+                    recent,
+                    self.router_config,
+                    states,
+                    window_start=window_start,
+                    window_sec=max(10.0, self.ledger.window_sec),
+                )
+            else:
+                replay_res = self.simulator.evaluate(intent, recent, self.router_config, states)
+
             if not replay_res.passed:
                 rec = self.decision_log.append(
                     intent=intent,
@@ -403,34 +669,47 @@ class ControlPlaneEngine:
                 cycle_decisions.append(rec)
                 continue
 
-            if committed_one:
+            if staged_one:
                 continue
 
-            self.commit_ctrl.stage_canary(intent, self.router_config, replay_res.baseline)
-            observed = canary_override or replay_res.proposed
-            final_out = self.commit_ctrl.evaluate_and_finalize(observed)
-            self.router_config = final_out.active_config
-
-            rec = self.decision_log.append(
-                intent=intent,
-                gate_result=gate_res,
-                replay_result=replay_res,
-                commit_stage=final_out.stage,
-                outcome=final_out.reason,
+            eff_intent = (
+                intent.model_copy(update={"params": replay_res.final_params})
+                if replay_res.final_params is not None
+                else intent
             )
-            cycle_decisions.append(rec)
-            committed_one = True
+            canary_out = self.commit_ctrl.stage_canary(
+                eff_intent, self.router_config, replay_res.baseline, staged_at=cur_now
+            )
+            self.router_config = canary_out.active_config
+            self._pending_intent = eff_intent
+            self._pending_gate_res = gate_res
+            self._pending_replay_res = replay_res
+            staged_one = True
 
-        pushed = self.push_config_to_dataplane() if committed_one else {"router": False, "edge_gateway": False}
+            if canary_override is not None:
+                fin = self._finalize_pending_canary(recent, states, cur_now, canary_override=canary_override)
+                if fin is not None:
+                    if fin["decision"] is not None:
+                        cycle_decisions.append(fin["decision"])
+                    pushed = fin["pushed"]
+            else:
+                rec = self.decision_log.append(
+                    intent=eff_intent,
+                    gate_result=gate_res,
+                    replay_result=replay_res,
+                    commit_stage=CommitStage.CANARY,
+                    outcome=canary_out.reason,
+                )
+                cycle_decisions.append(rec)
+                pushed = self.push_config_to_dataplane()
 
         return {
-            "classification": self.traffic_analyst.classify(
-                recent, self.router_config.quarantine_threshold
-            ).__dict__,
+            "classification": cls.__dict__,
             "proposals_count": len(ranked),
             "decisions": [d.model_dump(mode="json") for d in cycle_decisions],
             "router_config": self.router_config.model_dump(mode="json"),
             "dataplane_push": pushed,
+            "canary_pending": self.commit_ctrl.has_pending(),
         }
 
     def get_ops_snapshot(self) -> dict:
@@ -552,6 +831,12 @@ class ControlPlaneEngine:
             "decisions": [d.model_dump(mode="json") for d in self.decision_log.list_records(50)],
             "decision_log_integrity": {"valid": ok, "detail": msg},
             "policy": self.policy.model_dump(mode="json"),
+            "provenance": {
+                **self.ledger.summary(now=self._clock(), recent_events=recent),
+                "calibrator": self.calibrator.summary(),
+                "parr_enabled": self.policy.robust_replay.enabled,
+                "canary_pending": self.commit_ctrl.has_pending(),
+            },
             "recent_features": [e.model_dump(mode="json") for e in reversed(recent[-100:])],
             "breakdowns": {
                 "by_route": route_summary,
@@ -761,6 +1046,18 @@ def verify_decisions(_auth: None = Depends(_require_admin)) -> dict:
 @app.get("/ops/snapshot")
 def get_ops_snapshot(_auth: None = Depends(_require_admin)) -> dict:
     return engine.get_ops_snapshot()
+
+
+@app.get("/provenance/summary")
+def get_provenance_summary(_auth: None = Depends(_require_admin)) -> dict:
+    now = engine._clock()
+    recent = engine.recorder.snapshot(minutes=15, now=now)
+    return {
+        **engine.ledger.summary(now=now, recent_events=recent),
+        "calibrator": engine.calibrator.summary(),
+        "parr_enabled": engine.policy.robust_replay.enabled,
+        "canary_pending": engine.commit_ctrl.has_pending(),
+    }
 
 
 @app.post("/ops/restore-defaults")

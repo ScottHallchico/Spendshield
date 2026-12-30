@@ -164,7 +164,7 @@
     <div class="wrap"><div class="hero-text grid hero__grid">
       <div class="hero__text span-5">
         <h1 id="hero-h">Multi-cloud DoW defense for serverless teams</h1>
-        <p class="hero__lead">SpendShield isolates Denial-of-Wallet floods across AWS and GCP while autonomous agents propose bounded routing changes verified in counterfactual replay. 93.88% lower attack cost across 240 runs.</p>
+        <p class="hero__lead">SpendShield isolates Denial-of-Wallet floods across AWS and GCP while rule-based agents propose bounded routing changes verified by Provenance-Anchored Robust Replay (PARR). 79.42% lower DoW cost across 240 time-stepped episodes.</p>
         <div class="btn-row">
           <a class="btn btn--primary" href="/dashboard/">Open dashboard<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
           <a class="btn btn--secondary" href="#architecture">Read architecture</a>
@@ -354,7 +354,7 @@
                     <div class="ui-term__ln ui-term__log"><span class="ui-term__path">disable_control(auth)</span><span class="ui-term__n">BLOCKED</span><span class="ui-term__t">never_disable</span></div>
                     <div class="ui-term__ln ui-term__log"><span class="ui-term__path">shift_weight(85%)</span><span class="ui-term__n">BLOCKED</span><span class="ui-term__t">&gt;20%/min</span></div>
                     <div class="ui-term__ln ui-term__log"><span class="ui-term__path">cap_concurrency(50)</span><span class="ui-term__n">BLOCKED</span><span class="ui-term__t">ceil=5</span></div>
-                    <div class="ui-term__ln ui-term__done"><span class="ui-term__ok"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.3 2.4 2.4 4.6-5"/></svg></span><b>12 passed</b><span class="ui-term__dim">100% harmful blocked</span></div>
+                    <div class="ui-term__ln ui-term__done"><span class="ui-term__ok"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.3 2.4 2.4 4.6-5"/></svg></span><b>27 passed</b><span class="ui-term__dim">40/40 faulty intents blocked</span></div>
                   </div>
                 </div>
               </div>
@@ -366,7 +366,7 @@
           <h3>Chains every decision with SHA-256</h3>
           <p>Every gate block, replay outcome, canary promotion, and rollback is signed and verifiable end to end.</p>
           <div class="panel">
-            <div class="dg" data-diagram='{"layout":"timeline","ground":"none","alt":"Four sequential stages: Invariant Gate, Counterfactual Replay, Canary Commit, and Signed Decision Log.","steps":[{"label":"Invariant Gate","sub":"Policy check","done":true},{"label":"Replay Sim","sub":"2.61% cost MAPE","done":true},{"label":"Canary 10%","sub":"Auto-rollback","done":true},{"label":"Decision Log","sub":"SHA-256 signed","done":true}]}'></div>
+            <div class="dg" data-diagram='{"layout":"timeline","ground":"none","alt":"Four sequential stages: Invariant Gate, PARR Label-Free Replay, Two-Phase Canary Commit, and Signed Decision Log.","steps":[{"label":"Invariant Gate","sub":"Policy check","done":true},{"label":"PARR Replay","sub":"Label-free replay","done":true},{"label":"Canary 10%","sub":"Two-phase rollback","done":true},{"label":"Decision Log","sub":"SHA-256 signed","done":true}]}'></div>
           </div>
         </article>
       </div>
@@ -378,7 +378,7 @@
     <div class="wrap">
       <div class="section-head section-head--row">
         <div>
-          <h2 id="bench-h">Benchmark results. <span class="muted">240 simulated runs across 4 baselines and 6 traffic scenarios.</span></h2>
+          <h2 id="bench-h">Benchmark results. <span class="muted">240 deterministic time-stepped episodes (label-free decision path). Static rules_only accounts for the 79.42% DoW cost cut; full_pipeline adds safety &amp; availability protection.</span></h2>
         </div>
         <a class="link" href="/dashboard/#lab">Open lab results</a>
       </div>
@@ -392,41 +392,41 @@
               <th>DoW / Mixed Cost</th>
               <th>Avg p95 Latency</th>
               <th>Legit Success</th>
-              <th>Harmful Blocked</th>
+              <th>Faulty Blocked (N=40)</th>
             </tr>
           </thead>
           <tbody>
             <tr>
               <td><code>plain_autoscaler</code></td>
-              <td>$0.00171</td>
-              <td>$0.00343</td>
-              <td>453.03 ms</td>
-              <td>90.66%</td>
-              <td>0.0%</td>
+              <td>$0.00804</td>
+              <td>$0.01540</td>
+              <td>448.33 ms</td>
+              <td>90.71%</td>
+              <td>0/0 (0.0%)</td>
             </tr>
             <tr>
               <td><code>rules_only</code></td>
-              <td>$0.00057</td>
-              <td>$0.00038</td>
-              <td>372.50 ms</td>
-              <td>91.12%</td>
-              <td>0.0%</td>
+              <td>$0.00334</td>
+              <td>$0.00317 (-79.42%)</td>
+              <td>388.33 ms</td>
+              <td>90.71%</td>
+              <td>0/0 (0.0%)</td>
             </tr>
             <tr>
               <td><code>agents_gate_only</code></td>
-              <td>$0.00043</td>
-              <td>$0.00021</td>
-              <td>314.05 ms</td>
-              <td>90.77%</td>
-              <td>75.0%</td>
+              <td>$0.00340</td>
+              <td>$0.00317</td>
+              <td>388.33 ms</td>
+              <td>95.81%</td>
+              <td>30/40 (75.0%)</td>
             </tr>
             <tr class="is-best">
               <td><code>full_pipeline</code></td>
-              <td>$0.00043</td>
-              <td>$0.00021 (-93.88%)</td>
-              <td>313.77 ms</td>
-              <td>93.37%</td>
-              <td>100.0%</td>
+              <td>$0.00339</td>
+              <td>$0.00317 (-79.42%)</td>
+              <td>388.33 ms</td>
+              <td>94.87%</td>
+              <td>40/40 (100.0%)</td>
             </tr>
           </tbody>
         </table>

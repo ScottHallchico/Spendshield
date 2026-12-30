@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+import random
 
 
 @dataclass(frozen=True)
@@ -145,6 +146,15 @@ class CloudPricingModel:
             queue_penalty = ((load_factor - 0.7) / 0.3) ** 2 * 220.0
         cold = ep.cold_start_penalty_ms if cold_start else 0.0
         return (base + queue_penalty + cold) * self.latency_calibration_factor
+
+    def perturbed(self, rng: random.Random) -> CloudPricingModel:
+        """Return a perturbed pricing model for independent canary/world execution."""
+        return CloudPricingModel(
+            endpoints=dict(self.endpoints),
+            clouds=dict(self.clouds),
+            cost_calibration_factor=round(self.cost_calibration_factor * rng.uniform(0.90, 1.15), 4),
+            latency_calibration_factor=round(self.latency_calibration_factor * rng.uniform(0.85, 1.25), 4),
+        )
 
 
 DEFAULT_PRICING_MODEL = CloudPricingModel()

@@ -209,6 +209,20 @@
             </div>
           </div>
 
+          <!-- PARR Provenance & Online Calibration Card -->
+          <div class="card" id="provenance-card" style="margin-bottom:16px;">
+            <div class="card-head">
+              <h2>PARR Identity Provenance &amp; Online Calibration</h2>
+              <span class="tag tag-info" id="prov-mode-tag">PARR Enabled</span>
+            </div>
+            <div class="grid-4" style="gap:12px;">
+              <div><div class="stat-title">Trusted Identities (T)</div><strong id="prov-trusted">0</strong></div>
+              <div><div class="stat-title">Untrusted Share (U)</div><strong id="prov-untrusted-share">0.0%</strong></div>
+              <div><div class="stat-title">Newcomer Ceiling (m̄)</div><strong id="prov-mbar">20.0</strong></div>
+              <div><div class="stat-title">Calibrated δ_U (Risk)</div><strong id="prov-delta-u">0.050 (0.0%)</strong></div>
+            </div>
+          </div>
+
           <!-- Timeline Dual-Bar Card (surmon Calendar Overview style) -->
           <div class="card chart-card">
             <div class="card-head">
@@ -397,7 +411,7 @@
                     <th>Agent</th>
                     <th>Action</th>
                     <th>Gate</th>
-                    <th>Replay (ΔCost / ΔSucc)</th>
+                    <th>Replay / PARR Bounds</th>
                     <th>Stage</th>
                     <th>Outcome</th>
                     <th>Signature</th>
@@ -439,9 +453,14 @@
           </div>
 
           <div class="card">
-            <div class="card-head"><h2>240-Run Evaluation Baselines (Cost &amp; Harmful Actions Blocked)</h2></div>
+            <div class="card-head"><h2>Time-Stepped Evaluation Baselines (Cost &amp; Faulty Intents Blocked)</h2></div>
             <div id="chart-baselines" class="chart-box" style="height:240px;"></div>
             <div id="baseline-summary" class="table-wrap" style="margin-top:16px;">Loading experiment summary…</div>
+          </div>
+
+          <div class="card" id="research-results-card">
+            <div class="card-head"><h2>PARR Research Suite (RQ1–RQ4 &amp; Ablations)</h2></div>
+            <div id="research-summary" class="table-wrap">Loading PARR research summary…</div>
           </div>
         </section>
       </main>

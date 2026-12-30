@@ -18,6 +18,7 @@
     { "source": "/state", "destination": "https://spendshield-control-plane-dev-169001013823.us-central1.run.app/state" },
     { "source": "/decisions/:path*", "destination": "https://spendshield-control-plane-dev-169001013823.us-central1.run.app/decisions/:path*" },
     { "source": "/ops/:path*", "destination": "https://spendshield-control-plane-dev-169001013823.us-central1.run.app/ops/:path*" },
+    { "source": "/provenance/:path*", "destination": "https://spendshield-control-plane-dev-169001013823.us-central1.run.app/provenance/:path*" },
     { "source": "/redteam/:path*", "destination": "https://spendshield-control-plane-dev-169001013823.us-central1.run.app/redteam/:path*" },
     { "source": "/docs", "destination": "https://spendshield-control-plane-dev-169001013823.us-central1.run.app/docs" },
     { "source": "/docs/:path*", "destination": "https://spendshield-control-plane-dev-169001013823.us-central1.run.app/docs/:path*" },

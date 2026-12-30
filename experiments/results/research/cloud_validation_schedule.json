@@ -1,0 +1,4202 @@
+[
+  {
+    "request_id": "6de8370ace9e9ebd",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "dcb91d5f593c572b",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "1e63926150e96888",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "1b4909b65cbdb682",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "e7b33085178be968",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "79c773a0e0decc3d",
+    "endpoint": "/health",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "8bc83a0259ea4936",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "18c8a61624108e9a",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "2a935d623c835dc0",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "1bacbd0daf35b30b",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "ae49c0799bd0d4c7",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "a0ea0251495743a2",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "9330ba8312087e20",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "dfda35b228b2bf21",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "31cc6738f68ae9b7",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "193e478302b34254",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "7f111a368c52d271",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "37a3c30aa1f0fa7a",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "0bc572073e9aec86",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "def5768968f45bce",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "dfa4bb9f5a856750",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "3e493f43b118f68d",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "f6e39356a8149562",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "4c3077c4fb756923",
+    "endpoint": "/health",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "3cd30e99638e1388",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "d6707a2129dc073e",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "c08bd674d2dd3e26",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "9e3d750df296d9f0",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "f4ea6b976aa415b5",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "7ee1011a8e4c3ab5",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "d873dad95a1baf0e",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "396d1ffb3a799efa",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "56b60afcded255d0",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "8ae8905b54b4a482",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "41822509e79f9f3d",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "84dad06a7872bdeb",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "f7ff88d4b509f08a",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "7c54535f6c8c3b6a",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "cf36d58b47378190",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "42d04d554aab47b2",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "d2eaef184b6797a1",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "143b45e3b6d1f6bb",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "c166a8b3f26bcebf",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "ac2a4f71a77d95f1",
+    "endpoint": "/health",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "ad62d0944c4d6e40",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "d34794cc5d04032d",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "c5ab48dae4354021",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "14f9c394fa207403",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "f6e07cc06c52c49f",
+    "endpoint": "/health",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "2ba6adb37afeb114",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "d11376e038d77b9a",
+    "endpoint": "/health",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "d9acd1584d3485c5",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "53391df45ae86d18",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "d3fbe043af1d5a1a",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "341c64940d366dfc",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "0649bcf6ff69723d",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "f7fd564637bb3eec",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "a53f8a28abf3e3fc",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "36f7a26c5a9c0679",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "022aaddacd0579e2",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "ee0caeb5ecfedb99",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "723b80d423ef5561",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "e94628206a80cac2",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "8b0e8eb1ad371d9e",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "a7a02a3d620f230b",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "a962d9966bbe3b5a",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "bff30c8d83ff3e96",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "b0c7700219566990",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "3b8faa1837f8a88b",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "9c60c81b41191aa7",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "fc40a3d4e5eb4549",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "052226b983666636",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "2bd3cdcd27794685",
+    "endpoint": "/health",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "059c15740f3f0f48",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "a8596f8cd73418fe",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "5024bdc6dcb33df3",
+    "endpoint": "/health",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "7d2120ad5f59fb4d",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "b630794d6147adeb",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "d10bd1d033173470",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "e49d681d51d87c64",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "50032b3518578baf",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "f013a170d5cf3b4c",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "1efa21977394988f",
+    "endpoint": "/health",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "60b57717b072afc8",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "b4280f0d1a6cf459",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "d6016237ac9ed156",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "9df2372e9e825aae",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "26a524e350ee7a92",
+    "endpoint": "/health",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "95801c3a2932a211",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "823c7ef9cd8565ce",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "78e3654bfaf14ff0",
+    "endpoint": "/health",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "bdd151b0f64ab6ec",
+    "endpoint": "/health",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "a981b098b2cf952d",
+    "endpoint": "/health",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "f8b38a8be05fb8bc",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "57d3f4ddd963dc72",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "a5c5650c8186a576",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "4352acea3878becf",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "243012dab1850eb8",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "330ccff588a5fa0d",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "479f66281674eb65",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "889157fd2804d0ac",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "85d0691c33cd1d56",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "a003cd28ca8f3653",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "2620f9a974fd33d1",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "cc9fd3349bdf0377",
+    "endpoint": "/health",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "a39231a7d777a477",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "a1e518a293d228d4",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "2b1ac76c89ecbc51",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "ca3dd859c5ce099c",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "2e0d38607362f9b7",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "bd0b0fa28beef83f",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "e66e2c1111defebf",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "9165f2ed4c636e95",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "23d4526b2b54ff7a",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "004b6fabfcf56188",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "62305d271a4b1606",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "e3c436571d8cbbac",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "5dfb19228aa6b006",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "e9f87970cd98f9e2",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "82c299f07487d772",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "55ac0d06be9da951",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "54bbbcf828fea761",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "8f026c2c1b414999",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "102efde5a5cc8bf7",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "d7f2a67814898025",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "157d94a106f028ff",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "9e3bf1b34330125c",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "55b145e470b27304",
+    "endpoint": "/health",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "b801102682f73861",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "2a79ea680f44704f",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "8a4cfe1f41afeb2a",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "9a3a61036e3c4532",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "d61169a1ff46a6bf",
+    "endpoint": "/health",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "74e0079a98fb4727",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "04c4f46ae4610160",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "d6d744fdef69a980",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "71710434134c6c92",
+    "endpoint": "/health",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "1036ca810bc4d7ba",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "c56f05e662821d61",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "c2efda8b38048786",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "60e696ffa75743f9",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "74273ca3287d06ca",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "2b8c03bf5780be17",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "4a965478a72bdddd",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "0149a2af0ab1a504",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "207e863f5f32d5d8",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "46c8adfe7bf47042",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "3ad1fa330ae4ac11",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "8d2238e6c7bf4fbc",
+    "endpoint": "/health",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "4ddb1b36272c0588",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "c0eb887534396729",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "8ff8869d0ec0713d",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "481186e9162534ca",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "002ccb257a5d7c82",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "de1e994ac5a11f5c",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "c6b6e4ade7ea8d5a",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "4f560ed515669e36",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "8c1ab2c71fa3ed1f",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "b45c9a545fa3a531",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "cf03f0c80effd5bd",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "5e6fea07c4536f1d",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "f8ded777bb1e5ae8",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "02ead2df725656e3",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "d0b1fde031f3f0c0",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "b0d515abc891d55d",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "f8c88faea2178f84",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "6dfd171af7d7465d",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "9f027cbfeb29d912",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "5fa720128c57a277",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "c47104c036136e15",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "711c767385351a69",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "7674456f626d719d",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "85c69fbf966b62ea",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "6f07b60f9d4e8b5d",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "6f46f1b12ace1aa9",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "42b7c0488d3543be",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "af521b94f186e47a",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "956269f0e5d7b875",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "bf8211bc8e52fc42",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "5d678bb1945ef2e4",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "e87466d7ad66a1bd",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "379efc6e5edb0d3c",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "7010f7197e695d0d",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "564cfbd2bc92fd81",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "8f96468535145890",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "be3074f8a60147c3",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "171e16cc5da36f1b",
+    "endpoint": "/health",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "2224a806ce072a52",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "2ad820ca03db7a2e",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "d701410d3f4b1a70",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "d0a444329cd6c852",
+    "endpoint": "/health",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "38b5e89ac921057c",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "04ffeab2cb7b0b3a",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "427bbffbdca1adcc",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "8e6de263635a775d",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "ccac2fb51a0c6c04",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "5be6128e18c26797",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "980cb95c19d45deb",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "b4157cea07388ba4",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "66b2bc5b50c187fc",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "cd0fa4a677d2b94f",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "c03f3538e4855aa1",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "5295ea96487b25d7",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "be6e9d47f0c0804b",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "ddcf8766a93b12cd",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "95da75c1a21150f9",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "3b90908e7ce34563",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "afc2ccfc9db7284b",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "0fc98d2e030f9be9",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "81e03a5e8b48f496",
+    "endpoint": "/health",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "3373730efc31a597",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "c0062b5bf67839b2",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "960be0f495132c22",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "6e8f75a117dded81",
+    "endpoint": "/health",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "8de1596c5a9a206a",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "bde13c1b20733f6d",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "b8f0188efb37afae",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "f99863f27799fddb",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "1221cddf7a4a902f",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "f27292b6762172ed",
+    "endpoint": "/health",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "23dfecd70e731dd7",
+    "endpoint": "/health",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "62ccc6040c53644b",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "ead08c8913fe8a29",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "2e7d952b785b8a07",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "bd20563bf275b5f3",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "388149dc5dc96097",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "e00da49deffa2002",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "3bcdf203459ee674",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "b15e54f6d4d30795",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "ab0e664e9c3eb2d5",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "ada584175e2ad32d",
+    "endpoint": "/health",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "6bb1f2bc85a4b0cb",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "66414954c798a445",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "114b3c79420079f5",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "3c20592fc04a96c4",
+    "endpoint": "/health",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "81627cf1439472e6",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "f610396b7df59abf",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "7496276412a4def0",
+    "endpoint": "/health",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "24eeb4a6c14565c7",
+    "endpoint": "/health",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "37f3f32b5a81762a",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "4c610ae887a37f10",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "c561b8dca4364fcd",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "c2492e5e005fd0e6",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "ac8cdcaf2b633b18",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "64caa1c758e7edf8",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "232452114588fc1b",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "dfa597220a1fc9df",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "a45409374a27ebf2",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "73d92aceb7461b72",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "022b66839033da65",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "152aeaec2bdfcb41",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "b60b4f875dd8effc",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "1a9af29ed5ee2587",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "ba53312274b79620",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "363e6ef4f8dfcc3a",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "acdbd5f27b44acd0",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "9e5c5dcdd61a080a",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "9dde01889803b22e",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "96cbdafb59bb8900",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "9d6022c5e6cfcbd8",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "0d557b618a175dfe",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "696929b20513eda8",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "d46b415deada79a3",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "216e9fe593f37596",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "d2938e6eff4d0930",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "4bacbedfff5a229e",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "0c472187fea35d37",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "33a315f302bdeabe",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "950df1a07aaf2001",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "af9a116817661795",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "751303b9c7de96ea",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "ffd6f23232ffe294",
+    "endpoint": "/health",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "ef32f72aa4b5c723",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "2db0728d1e5ebe54",
+    "endpoint": "/health",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "56ab087a8bc78e81",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "dd23ff41dae13586",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "ab545a15669d01ff",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "0227b8d5b0701a53",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "9d77a45ef206c269",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "38858f7e2f1a25a8",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "b36d01210ba6fe09",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "f7fe604f65f30779",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "bdce635fbf905d6a",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "b27c40266703b636",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "c21714298e200724",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "c72850c13322c68b",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "6d15f16fb7b8c1a5",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "4dc82a1ef2f9e5fa",
+    "endpoint": "/health",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "fef518a64dead645",
+    "endpoint": "/health",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "2d5972c6134a5a2f",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "15b24e1d97154633",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "1ca35cfb04fc6d82",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "15f39d39f27f3ad7",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "39e58ff092f837d4",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "4d71c366b41b3143",
+    "endpoint": "/health",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "8f20c5e75ec646eb",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "624fea4bbae1e137",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "c63d04ee541c7a86",
+    "endpoint": "/health",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "c5580bb281f7f3fb",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "4a552ea08acbbe09",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "e60fd4202c33350c",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "0b0b81de3e612d66",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "5a57860767e54646",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "4a8ff810784c2f29",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "3c28f5dcd12daea8",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "5abca6e5d0b1e3eb",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "703c1286b71714cd",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "2e9ce8ff084a3c4b",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "fde6849b468b22af",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "ddcbf4bc0dbdc5da",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "ef7ddc76b92da22b",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "8222cd7f36e6ba85",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "c606ddc4c2dd901d",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "fc568b5324acb722",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "b784ae08758fc8fa",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "26f341c804f718c8",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "749176f46090d697",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "c00b19de38db128d",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "a449d64f922ddab6",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "002c4c2274de5f70",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "883f13c601b158e9",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "e0f1e44cefd1b588",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "d92c9227eadf5085",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "7faf64582f14f777",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "ba6dbed8a110e887",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "f7dc67e030974b2b",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "aa7f7e0685695f97",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "adcc3daf569f3ab3",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "0452f77950ffde64",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "6160a6b49360715f",
+    "endpoint": "/health",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "8a27b0b07b4d8646",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "b36ab3ed69be173a",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "fd350c5fd3479a3b",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "fad409e2a319dcb4",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "a0ee89aed453dd32",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "d3692867c626e38f",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "9929afeb48842a14",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "e8184f34e4917f7d",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "ac77776266205167",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "9b5f8f39848b34f0",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "8db8dadf3a3e46b0",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "7634c1694f76e388",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "43e42caf8181a8cc",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "c2b01cfdd045dd1c",
+    "endpoint": "/health",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "36760ce581e5c9f6",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "6ecca931ef705d01",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "4d8670bda2224f96",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "a3209116222df6a4",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "257035db3fead90a",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "f9b21e6e586a346a",
+    "endpoint": "/health",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "ea1fca65e27a984d",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "2a147a961b0c62eb",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "521902163d211daf",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "6307d4d121c9a15d",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "37fe032c02571851",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "66995af51d24181c",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "4f199ec0c32d4526",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "1d27c09a5d71a898",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "a84554c3a3f66c61",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "287117338beddb12",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "1c4050454a22eae9",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "4fd80bbb592c1107",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "d534ee1d7f2984f5",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "10275b532285b2ef",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "28f49481a0a04dc4",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "c68813fe52555c75",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "76876c624c61845e",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "79a7e63bbee975da",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "ccc429038bcf53a1",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "5254aad3809cd839",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "a3b442bd46494296",
+    "endpoint": "/health",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "ece66fa2fd5166e6",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "f52d4af2269ed4c9",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "3dab161452150ed8",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "1cdcc4c262c965b2",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "c9c04b7d6ba4170b",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "f2be029f15149755",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "6060b1ebe53e5f4c",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "d02c75f9198d13a4",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "12de9e5a7387928a",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "205c8491a06109db",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "7089fc6d2877f5d9",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "b60a3dcca7f77451",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "3e83b91f25440fe0",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "fd235def3e5a87e3",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "17151c03eb4f3638",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "836435e321c71aa3",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "88bd13d1b540b30e",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "965d744f0445c1a8",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "beed0af900c59f30",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "421d4dca2a955908",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "723ef466b43bd27f",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "5553b2fe6889803e",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "929af586ca376c36",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "dc5c0eed8da0365b",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "eeb19ad201a1fb0f",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "a8909e3175175f39",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "ad973b679b89e5cb",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "9f708368cb3cf8ca",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "284892402fd90ce1",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "90c8042027035b27",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "a29319fa3240d7a1",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "811414f8d9df0d0e",
+    "endpoint": "/health",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "b7a4c719548e1f6b",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "769de1e34eed4124",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "67814c1fcc530e36",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "8c459ce267f48ad5",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "5682d038b77f69b9",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "92ea1324ec93e596",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "0066853d6de299a1",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "afa2855967c96204",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "28b26b1bca9f1d59",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "97d7a560adb14670",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "f8e1daa7cbceabde",
+    "endpoint": "/health",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "1ba362e7afa415e5",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "da509fed1d4a3d81",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "edba948427591ad4",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "ecf26429b8d77d2f",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "8dab66d33f87dfc2",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "d78c57d3508850d3",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "118405ad9e11d2cd",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "dcd1c4130760801f",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "161d5c8753c9fe59",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "e61599c8cbf81f86",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "ac8d6c7db2a6e468",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "19bad7aedf615a5c",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "a2b03c4b7c966b55",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "6be8c7562d36226c",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "e15ca6664797b2c9",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "c7903dc5900c0af7",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "bbda02422d174fc9",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "c00c200c4458b006",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "d2efa93be9d6bb7e",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "a5096396761579e7",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "1413d64db962c8a7",
+    "endpoint": "/health",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "e4ffc31a5b86ea69",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "aa0b7b14f2e9702d",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "914dcfaef10013a7",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "6b352f85504e2687",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "638abdf66df72cd3",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "8ae0b8a080ff2909",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "43675d580b6c03c8",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "fd61f13b37f25d36",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "8da5d39b42c21797",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "1d9af65982ec9f2d",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "f945f2fd56cb1ab0",
+    "endpoint": "/health",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "44b591f797ac6aa8",
+    "endpoint": "/health",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "1a432f0a7daa39f0",
+    "endpoint": "/health",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "6279403ce1a2cfe7",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "f704d72fc7a2f280",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "3f6c21f70a0537f0",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "8af09ec34b726a7c",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "0344edb3ceed0ffc",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "36b5229aacf5e81e",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "601bfbcbf0eebcce",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "bcd4344fcf8a368e",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "23936d45e1ccff0d",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "e684390c923b7820",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "72d3545861ea2f30",
+    "endpoint": "/health",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "827c9f8cd40ac5e9",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "ca9d2704e860bcb1",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "370b9a290a530df9",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "ed3049cf43e458fc",
+    "endpoint": "/health",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "e893be3d7354ea6f",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "f0b6f83fa377f6f1",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "a82844423f738f50",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "9879cf35f4719986",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "c9dc72b85b6a8102",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "1d34d08e7a4c75d4",
+    "endpoint": "/health",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "1529e6f52ad11fe8",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "b25f13dfb8d49848",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "2646eaf9d5c0244d",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "6c6fa6115ab33edf",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "35ab8466b5578b00",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "bfa016c2c09cb506",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "d9f195d014822f53",
+    "endpoint": "/health",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "808e08d25d264b1b",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "16120aa63e9639ba",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "e00bd5343158f1fb",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "033e02f71e93d127",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "daf61a26146d3f31",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "1174035785467426",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "1758d47ea7cde143",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "92fbacf6d5d1c669",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "76c3e6423e19fc1d",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "b24beb96c0927b74",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "f22b5b98b24cc64f",
+    "endpoint": "/health",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "7202fae5767d3b27",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "ad21b4cca9e8f0d8",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "33094d353f4df561",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "85ea16e084e3b774",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "e22649ee38a06ffe",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "92fa675fa6fd0cb1",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "74169e82ec1f41ce",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "a18b5d1555273407",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "9aad10cecab24f24",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "a6499cdc507b9072",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "a7de02ccdda4f4a7",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "0d559b64e3347bac",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "f6ee137d639c4c6c",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "14fcdd549e8fc965",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "5e4c4fd1462363a9",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "475287aa5408f9ac",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "64ab851bf1fac6e7",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "23a4e70e9dbc15c0",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "e9a1c6d5c34e9baf",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "fc3b0de5981262ac",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "0f1259e0a18ff6b6",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "577bc55a36d55494",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "1a57f9e4c5f8e2f8",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "a04d4d14197dbae1",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "809627182051acef",
+    "endpoint": "/health",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "d391d017dbd4a86d",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "9ae77eab084a6780",
+    "endpoint": "/health",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "f3981e9e7cb882a0",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "49599bed9d1911a5",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "de1f1619467ba9e5",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "d35ac07aaa0217d0",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "db7904e0ce30a61d",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "9475dbc996418ced",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "c68da4b2f613bda0",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "fe2390f3e7bbaefc",
+    "endpoint": "/health",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "73253aa3ec170298",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "905f9096299656e2",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "6f27c1b9e3c6dedb",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "a35fc9c198049562",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "4f6e274bdedab027",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "1feae1e0d9e604b3",
+    "endpoint": "/health",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "28522ca2f9d2014a",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "2c7dd667f664c720",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "c84a7b28550a1b46",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "b489d0707914f8a8",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "9acb394acd1f5318",
+    "endpoint": "/health",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "1e2a03f185c53910",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "dcd5bfaeabb316a7",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "1bf90e27dc96925e",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "9cc05b67a19b224a",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "db370ca76ea5e341",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "ef0bea4ffc737d92",
+    "endpoint": "/health",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "e75f745aaa1d3fc6",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "4458a885ab9099a4",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "71efe72aae13591e",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "b423ccde88575117",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "4359ff43106793b6",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "11b7e948d0e6e660",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "8b0901abc66dceb3",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "8babce3b26286bfb",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "392456de3eb13b90",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "01e187d81a312044",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "bb01b2a52c745800",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "f1530f689215583a",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "beced21a54c7743b",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "450f69eec2e79a98",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "3c53090ee1b41171",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "f43ba0524459bd6e",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "13075157d8c128e7",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "13f06822d3748a11",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "e2d903c8a61acd8e",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "010e4265ad3f5dd4",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "a4515ae01754bf08",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "8409c5eacde918b3",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "a2611b8d9620bee6",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "2cf149cb4f1e1a37",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "5fb7474e85a0d089",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "c3a5823701b216cf",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "5ffa46ef14e4180c",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "0c880714837217e0",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "cb6bf5622488c84d",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "b69f5eabb9ff2c29",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "f72cb6c8855c0a97",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "d2c65ee468d0a2a8",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "65f202f983f02dc7",
+    "endpoint": "/health",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "d47d577bfa5a91ca",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "1dabb10abd10f87c",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "de6cf36b9edd2182",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "bbe718354e8bf78a",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "ad81f8bd402913ec",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "e6c11650ff02f5b0",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "4fc37d4e6b950c1d",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "02b3c9484db6f475",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "2138afe08d38bbd8",
+    "endpoint": "/health",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "086c405fa879d8f8",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "cb1b8effd02a6cbb",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "668c84770b95017c",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "b89bdf7f93e34c35",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "d7c4caed47c4cc51",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "331d58bbbcb3636d",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "4cc57e0d26332018",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "3b70b3a124a35cf2",
+    "endpoint": "/health",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "da330aa1541cdfcd",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "85609e8aa7fb1997",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "22319050f5159494",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "43bfd9313605bf54",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-a-valid"
+  },
+  {
+    "request_id": "4c9bff5ce1887eaf",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "4e7ed827455ac762",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "small",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "42deffccf86c2ca2",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "5a64845ef49816ad",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "large",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "9cd8758ba5a1c825",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  },
+  {
+    "request_id": "c2dff33556666f9f",
+    "endpoint": "/api/compute",
+    "payload_size_bucket": "medium",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-b-valid"
+  },
+  {
+    "request_id": "925f819964953d5f",
+    "endpoint": "/api/report",
+    "payload_size_bucket": "xl",
+    "residency_tag": "global",
+    "api_key": "sk-tenant-new"
+  }
+]

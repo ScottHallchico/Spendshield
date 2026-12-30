@@ -359,6 +359,26 @@ function renderOverview(snap) {
   document.getElementById("m-log-status").textContent = snap.decision_log_integrity.valid ? "VALID" : "TAMPERED";
   document.getElementById("m-decisions-summary").textContent = `${promoted} promoted · ${blocked} blocked`;
 
+  // PARR Provenance card
+  const prov = snap.provenance;
+  if (prov) {
+    const modeTag = document.getElementById("prov-mode-tag");
+    if (modeTag) {
+      modeTag.textContent = prov.parr_enabled
+        ? (prov.canary_pending ? "PARR · Canary Pending" : "PARR Active")
+        : "Legacy Replay";
+    }
+    const elT = document.getElementById("prov-trusted");
+    if (elT) elT.textContent = `${prov.trusted_identities} / ${prov.total_identities}`;
+    const elU = document.getElementById("prov-untrusted-share");
+    if (elU) elU.textContent = `${((prov.untrusted_share_window || 0) * 100).toFixed(1)}%`;
+    const elM = document.getElementById("prov-mbar");
+    if (elM) elM.textContent = `${Number(prov.m_bar ?? 20).toFixed(1)}`;
+    const cal = prov.calibrator || {};
+    const elD = document.getElementById("prov-delta-u");
+    if (elD) elD.textContent = `${Number(cal.delta_U ?? 0.05).toFixed(3)} (${((cal.empirical_risk || 0) * 100).toFixed(1)}% risk)`;
+  }
+
   const dp = snap.dataplane || {};
   document.getElementById("realtime-targets").textContent =
     `AWS:${dp.aws_target === "lambda-live" ? "Lambda" : "Local"} · GCP:${dp.gcp_target === "cloud-run-live" ? "Cloud Run" : "Local"}`;
@@ -510,9 +530,17 @@ function renderDecisionsView(snap) {
       const gateTag = d.gate_result.passed
         ? '<span class="tag tag-ok">PASS</span>'
         : '<span class="tag tag-bad">BLOCKED</span>';
-      const replayTxt = d.replay_result
-        ? `$${d.replay_result.cost_delta_usd.toFixed(4)} / ${(d.replay_result.legit_success_delta * 100).toFixed(1)}%`
-        : "—";
+      let replayTxt = "—";
+      if (d.replay_result) {
+        const r = d.replay_result;
+        if (r.robust) {
+          const rb = r.robust;
+          const downBadge = rb.downgraded ? ' <span class="tag tag-warn">downgraded</span>' : "";
+          replayTxt = `<code>${escapeHtml(r.gate_mode || "parr")}</code> T:${rb.k_T}/${rb.n_T} (${(rb.trusted_bound * 100).toFixed(1)}%≤${(rb.delta_T * 100).toFixed(1)}%) · U:${(rb.untrusted_bound * 100).toFixed(1)}%≤${(rb.delta_U * 100).toFixed(1)}% (m̄=${rb.m_bar})${downBadge}`;
+        } else {
+          replayTxt = `$${r.cost_delta_usd.toFixed(4)} / ${(r.legit_success_delta * 100).toFixed(1)}%`;
+        }
+      }
       const stageClass =
         d.commit_stage === "promoted" ? "tag-ok" : d.commit_stage === "rejected" ? "tag-bad" : "tag-warn";
       return `
@@ -678,12 +706,56 @@ async function loadExperimentSummary() {
       .join("");
     el.innerHTML = `
       <table>
-        <thead><tr><th>Baseline</th><th>DoW Cost</th><th>Avg p95</th><th>Legit Succ</th><th>Harmful Blocked</th></tr></thead>
+        <thead><tr><th>Baseline</th><th>DoW Cost</th><th>Avg p95</th><th>Legit Succ</th><th>Faulty Blocked (N)</th></tr></thead>
         <tbody>${rows}</tbody>
-      </table>`;
+      </table>
+      ${data.headline?.credit_note ? `<p class="muted-inline" style="margin-top:8px;">${escapeHtml(data.headline.credit_note)}</p>` : ""}`;
     renderBaselineChart(data);
   } catch {
     el.textContent = "Run `python experiments/run_experiments.py` to populate baseline summary.";
+  }
+
+  // Optional PARR research summary
+  const rel = document.getElementById("research-summary");
+  if (rel) {
+    try {
+      const rres = await fetch("../experiments/results/research/summary.json");
+      if (!rres.ok) throw new Error("missing");
+      const rdata = await rres.json();
+      const rq1 = rdata.rq1 || {};
+      const rq2A3 = rdata.rq2?.A3?.trusted_legit_success || {};
+      const rq2Cost = rdata.rq2?.A3?.attack_cost_usd || {};
+      const rRows = Object.keys(rq2A3)
+        .map((b) => {
+          const tci = rq2A3[b]?.ci95;
+          const cci = rq2Cost[b]?.ci95;
+          const pHolm = rq2Cost[b]?.wilcoxon_vs_parr?.p_holm;
+          return `
+            <tr>
+              <td><code>${escapeHtml(b)}</code></td>
+              <td>${tci ? `${(tci.mean * 100).toFixed(2)}% [${(tci.lo * 100).toFixed(1)}, ${(tci.hi * 100).toFixed(1)}]` : "—"}</td>
+              <td>${cci ? `$${cci.mean.toFixed(5)}` : "—"}</td>
+              <td>${pHolm != null ? pHolm.toFixed(4) : "ref"}</td>
+            </tr>`;
+        })
+        .join("");
+      rel.innerHTML = `
+        <p class="muted-inline" style="margin-bottom:8px;">
+          Seeds: <strong>${rdata.seeds}</strong> · Trace: <code>${escapeHtml(rdata.workload_trace?.source || "synthetic")}</code> ·
+          RQ1 Go/No-Go: <strong>${escapeHtml(rq1.decision || "N/A")}</strong>
+          (legacy A3 veto ${((rq1.a3_features_30pct_veto_rate || 0) * 100).toFixed(1)}%)
+        </p>
+        ${
+          rRows
+            ? `<table>
+                <thead><tr><th>Baseline (A3 Veto Poisoning)</th><th>Trusted Legit Success (95% CI)</th><th>Attack Cost (USD)</th><th>p_holm vs PARR</th></tr></thead>
+                <tbody>${rRows}</tbody>
+              </table>`
+            : ""
+        }`;
+    } catch {
+      rel.textContent = "Run `python experiments/research/run_research.py --suite all` to populate PARR research results.";
+    }
   }
 }
 

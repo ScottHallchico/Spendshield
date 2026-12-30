@@ -5,6 +5,7 @@ from .schemas import (
     BudgetState,
     CloudName,
     CloudState,
+    CohortRule,
     CommitStage,
     DecisionRecord,
     GateResult,
@@ -14,10 +15,13 @@ from .schemas import (
     ReplayResult,
     RequestFeature,
     RiskLevel,
+    RobustBounds,
     RouteTarget,
     RouterConfig,
     TelemetryBatch,
 )
+from .cohorts import match_cohort_rule
+from .views import oracle_labels, to_observable
 from .policy import InvariantPolicy, load_policy
 from .pricing import CloudPricingModel, DEFAULT_PRICING_MODEL
 from .crypto import Signer, canonical_json, sha256_hex
@@ -36,6 +40,7 @@ __all__ = [
     "CloudName",
     "CloudPricingModel",
     "CloudState",
+    "CohortRule",
     "CommitStage",
     "DEFAULT_PRICING_MODEL",
     "DecisionRecord",
@@ -48,6 +53,7 @@ __all__ = [
     "ReplayResult",
     "RequestFeature",
     "RiskLevel",
+    "RobustBounds",
     "RouteTarget",
     "RouterConfig",
     "Signer",
@@ -59,5 +65,8 @@ __all__ = [
     "WitnessMeshHook",
     "canonical_json",
     "load_policy",
+    "match_cohort_rule",
+    "oracle_labels",
     "sha256_hex",
+    "to_observable",
 ]

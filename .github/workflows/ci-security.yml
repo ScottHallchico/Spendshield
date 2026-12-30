@@ -33,6 +33,7 @@ jobs:
       - run: pip install -r requirements.txt
       - run: pytest -v
       - run: python experiments/run_experiments.py
+      - run: python experiments/research/run_research.py --suite rq1 --quick
 
   iac-security-scan:
     runs-on: ubuntu-latest

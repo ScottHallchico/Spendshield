@@ -40,36 +40,46 @@ SpendShield separates fast request enforcement from slower policy adaptation acr
    - **Telemetry and State Monitors** (`services/telemetry-collector`, `traffic-recorder`, `cloud-state-monitor`, `budget-controller`): Maintain a 15-minute rolling feature window, per-cloud latency/error/quota health, and per-cloud/tenant spend burn forecasts inside `services/control_plane_app.py`.
 
 3. **Bounded-Autonomy Agent Layer (`services/agents`)**
-   - **`TrafficAnalystAgent`**: Classifies traffic regimes (`benign`, `flash_crowd`, `dow_attack`, `mixed`) and proposes tenant throttling or quarantine threshold updates.
+   - All control-plane agents are **deterministic rule-based proposers** with constant predicted-impact estimates (no LLM or RL policy runs in the control loop).
+   - **`TrafficAnalystAgent`**: Classifies traffic regimes (`benign`, `flash_crowd`, `dow_attack`, `mixed`) and proposes tenant throttling, cohort quarantine (`quarantine_cohort` for untrusted traffic), or quarantine threshold updates.
    - **`FinOpsAgent`**: Monitors daily budget burn and quota pressure, proposing traffic shifts, heavy endpoint degradation (`/api/report`), or top-spender throttling.
    - **`PlacementAgent`**: Compares live AWS vs. GCP `p95_ms`, error rates, and quota usage to propose bounded `15%` weight shifts.
    - **`Arbiter`**: Ranks competing proposals using weighted multi-objective utility (`availability`, `cost`, `risk`).
    - **`RedTeamSandboxAgent`**: Generates synthetic standard and stealth DoW patterns for sandbox evaluation (`POST /redteam/simulate`).
    - **`SlowPathLLMHook`** (`services/shared-py/spendshield_core/hooks.py`): Optional off-hot-path explanation interface (defaults to deterministic template summaries via `StubSlowPathLLMHook`; no LLM runs on the request hot path).
 
-4. **5-Stage Safety Pipeline and Audit (`policies/invariants.yaml`)**
-   - **Stage 1 - `InvariantGate`** (`services/invariant-gate`): Blocks unsupported actions, attempts to disable `auth`, `rate_limits`, or `logging`, weight shifts above `20%` per minute, or quarantine concurrency caps above `5`.
-   - **Stage 2 - `ReplaySimulator`** (`services/replay-simulator`): Runs counterfactual simulation over recent recorded traffic to reject proposals that push load into unhealthy or saturated clouds.
-   - **Stage 3 - `CommitController`** (`services/commit-controller`): Applies a `10%` canary slice over a `30s` observation window and triggers automatic rollback if availability, latency, or cost regresses.
-   - **Stage 4 - `DecisionLog` and Cross-Cloud Witness Anchoring** (`services/decision-log`, `services/shared-py/spendshield_core/cloud_adapters.py`): Produces SHA-256 hash-chained, signed decision records optionally anchored to AWS S3 and GCP Cloud Storage.
+4. **5-Stage Safety Pipeline, PARR, and Audit (`policies/invariants.yaml`)**
+   - **Stage 1 - `InvariantGate`** (`services/invariant-gate`): Blocks unsupported actions, attempts to disable `auth`, `rate_limits`, or `logging`, weight shifts above `20%` per minute, quarantine concurrency caps above `5`, and quarantining the trusted cohort.
+   - **Stage 2 - Provenance-Anchored Robust Replay (PARR)** (`services/provenance-ledger`, `services/replay-simulator/replay_simulator/robust.py`): Splits the replay window into server-side trusted (`T`) and untrusted (`U`) identity cohorts, enforces dual harm bounds (`k_T / n_T <= delta_T` on a `T`-only replay and `min(m_bar, k_U) / (n_T + m_bar) <= delta_U`), and automatically downgrades failing `throttle_tenant` actions to a cohort split (throttle `T`, quarantine `U`). Strictly label-free.
+   - **Stage 3 - Two-Phase `CommitController` & Online Risk Calibration** (`services/commit-controller`, `services/replay-simulator/replay_simulator/calibration.py`): Stages a `10%` canary slice, evaluates it on subsequent traffic (or an independent perturbed `CanaryEnvironment` when live trusted samples are scarce), promotes or rolls back automatically, and updates `delta_U` online strictly from trusted-cohort canary outcomes.
+   - **Stage 4 - `DecisionLog` and Cross-Cloud Witness Anchoring** (`services/decision-log`, `services/shared-py/spendshield_core/cloud_adapters.py`): Produces SHA-256 hash-chained, signed decision records (binding PARR bounds `k_T`, `n_T`, `k_U`, `m_bar`, `delta_T`, `delta_U`) optionally anchored to AWS S3 and GCP Cloud Storage.
 
 ---
 
 ## Evaluation Results
 
-Summary from `experiments/results/REPORT.md` across **240 simulated runs** (10 runs x 6 scenarios x 4 baselines):
+Summary from `experiments/results/REPORT.md` across **240 deterministic time-stepped episodes** (10 seeds × 6 scenarios × 4 baselines, 24 ticks/episode, strictly label-free decision path):
 
-- DoW / Mixed attack cost reduction (`full_pipeline` vs. `plain_autoscaler`): **93.88%**
-- `full_pipeline` average legitimate request success rate: **93.37%**
-- Harmful injected actions blocked (`full_pipeline`): **100.0%** (vs. **75.0%** with `agents_gate_only`)
-- Replay simulator calibration MAPE: **2.61%** cost, **3.52%** p95 latency
+- DoW / Mixed cost reduction (`rules_only` vs. `plain_autoscaler`): **79.42%**
+- DoW / Mixed cost reduction (`full_pipeline` vs. `plain_autoscaler`): **79.42%** (incremental over `rules_only`: **0.0%**)
+- `full_pipeline` average legitimate request success rate (oracle metric): **94.87%**
+- Injected faulty intents blocked (N=40, 4 templates × 10 seeds): `full_pipeline` **40/40 (100.0%)** vs. `agents_gate_only` **30/40 (75.0%)**
+- Adversarial replay-poisoning benchmark (RQ1–RQ4, 8 baselines, ablations, 30 seeds with 95% bootstrap CIs and paired Wilcoxon + Holm correction): see `experiments/results/research/REPORT_RESEARCH.md` (`python experiments/research/run_research.py --suite all`).
 
-| Baseline | Avg Cost (USD) | DoW/Mixed Cost (USD) | Avg p95 (ms) | Legit Success | Harmful Actions Blocked |
-|---|---:|---:|---:|---:|---:|
-| `plain_autoscaler` | $0.00171 | $0.00343 | 453.03 ms | 90.66% | 0.0% |
-| `rules_only` | $0.00057 | $0.00038 | 372.50 ms | 91.12% | 0.0% |
-| `agents_gate_only` | $0.00043 | $0.00021 | 314.05 ms | 90.77% | 75.0% |
-| `full_pipeline` | $0.00043 | $0.00021 | 313.77 ms | 93.37% | 100.0% |
+| Baseline | Avg Cost (USD) | DoW/Mixed Cost (USD) | Avg p95 (ms) | Legit Success | Faulty Blocked (N) | Rollbacks |
+|---|---:|---:|---:|---:|---:|---:|
+| `plain_autoscaler` | $0.00804 | $0.01540 | 448.33 ms | 90.71% | 0/0 (0.0%) | 0 |
+| `rules_only` | $0.00334 | $0.00317 | 388.33 ms | 90.71% | 0/0 (0.0%) | 0 |
+| `agents_gate_only` | $0.00340 | $0.00317 | 388.33 ms | 95.81% | 30/40 (75.0%) | 0 |
+| `full_pipeline` | $0.00339 | $0.00317 | 388.33 ms | 94.87% | 40/40 (100.0%) | 317 |
+
+### Limitations
+
+- **Credit attribution:** On loud DoW floods, static `rules_only` accounts for the 79.42% cost reduction vs. `plain_autoscaler`; the control-plane safety pipeline adds availability protection, faulty-intent blocking, and resilience against replay-window poisoning (PARR).
+- **Rule-based agents:** Control-plane agents are deterministic heuristics with constant predicted-impact parameters, not learned or LLM policies.
+- **PARR assumptions:** PARR's trusted-cohort bound holds when `T` is uncompromised and genuine newcomer volume remains at or below `m_bar`. Real flash crowds can exceed `m_bar`, and sleepers (A5) can pay to age identities in advance (quantified in RQ4).
+- **Online calibration:** `OnlineRiskCalibrator` reports empirical risk under drift and attack; no formal coverage guarantee is claimed under adaptive adversaries.
+- **Calibration:** Synthetic noise-based error numbers have been removed; real-cloud validation against live AWS Lambda / Cloud Run endpoints is provided via `experiments/research/cloud_validation.py` (dry-run by default).
 
 ---
 

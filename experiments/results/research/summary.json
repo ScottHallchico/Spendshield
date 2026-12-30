@@ -1,0 +1,3723 @@
+{
+  "ablations": {
+    "mbar_x0.25": {
+      "attack_cost_usd": {
+        "hi": 0.000224,
+        "lo": 0.000204,
+        "mean": 0.000212,
+        "n": 15
+      },
+      "newcomer_legit_success": {
+        "hi": 0.415173,
+        "lo": 0.377326,
+        "mean": 0.39616,
+        "n": 15
+      },
+      "trusted_legit_success": {
+        "hi": 0.81886,
+        "lo": 0.808987,
+        "mean": 0.813833,
+        "n": 15
+      },
+      "ttm_sec": {
+        "hi": 22.0,
+        "lo": 20.0,
+        "mean": 20.666667,
+        "n": 15
+      }
+    },
+    "mbar_x0.5": {
+      "attack_cost_usd": {
+        "hi": 0.000224,
+        "lo": 0.000204,
+        "mean": 0.000212,
+        "n": 15
+      },
+      "newcomer_legit_success": {
+        "hi": 0.415173,
+        "lo": 0.377326,
+        "mean": 0.39616,
+        "n": 15
+      },
+      "trusted_legit_success": {
+        "hi": 0.81886,
+        "lo": 0.808987,
+        "mean": 0.813833,
+        "n": 15
+      },
+      "ttm_sec": {
+        "hi": 22.0,
+        "lo": 20.0,
+        "mean": 20.666667,
+        "n": 15
+      }
+    },
+    "mbar_x2.0": {
+      "attack_cost_usd": {
+        "hi": 0.000258,
+        "lo": 0.000232,
+        "mean": 0.000245,
+        "n": 15
+      },
+      "newcomer_legit_success": {
+        "hi": 0.921407,
+        "lo": 0.634143,
+        "mean": 0.79412,
+        "n": 15
+      },
+      "trusted_legit_success": {
+        "hi": 0.81886,
+        "lo": 0.808987,
+        "mean": 0.813833,
+        "n": 15
+      },
+      "ttm_sec": {
+        "hi": 22.0,
+        "lo": 20.0,
+        "mean": 20.666667,
+        "n": 15
+      }
+    },
+    "mbar_x4.0": {
+      "attack_cost_usd": {
+        "hi": 0.000273,
+        "lo": 0.000255,
+        "mean": 0.000262,
+        "n": 15
+      },
+      "newcomer_legit_success": {
+        "hi": 1.0,
+        "lo": 0.99904,
+        "mean": 0.99968,
+        "n": 15
+      },
+      "trusted_legit_success": {
+        "hi": 0.81886,
+        "lo": 0.808987,
+        "mean": 0.813833,
+        "n": 15
+      },
+      "ttm_sec": {
+        "hi": 22.0,
+        "lo": 20.0,
+        "mean": 20.666667,
+        "n": 15
+      }
+    },
+    "parr_full": {
+      "attack_cost_usd": {
+        "hi": 0.000229,
+        "lo": 0.000205,
+        "mean": 0.000215,
+        "n": 15
+      },
+      "newcomer_legit_success": {
+        "hi": 0.52598,
+        "lo": 0.384106,
+        "mean": 0.438107,
+        "n": 15
+      },
+      "trusted_legit_success": {
+        "hi": 0.81886,
+        "lo": 0.808987,
+        "mean": 0.813833,
+        "n": 15
+      },
+      "ttm_sec": {
+        "hi": 22.0,
+        "lo": 20.0,
+        "mean": 20.666667,
+        "n": 15
+      }
+    },
+    "parr_no_calibration": {
+      "attack_cost_usd": {
+        "hi": 0.000224,
+        "lo": 0.000204,
+        "mean": 0.000212,
+        "n": 15
+      },
+      "newcomer_legit_success": {
+        "hi": 0.415173,
+        "lo": 0.377326,
+        "mean": 0.39616,
+        "n": 15
+      },
+      "trusted_legit_success": {
+        "hi": 0.81886,
+        "lo": 0.808987,
+        "mean": 0.813833,
+        "n": 15
+      },
+      "ttm_sec": {
+        "hi": 22.0,
+        "lo": 20.0,
+        "mean": 20.666667,
+        "n": 15
+      }
+    },
+    "parr_no_canary": {
+      "attack_cost_usd": {
+        "hi": 0.000108,
+        "lo": 0.000106,
+        "mean": 0.000107,
+        "n": 15
+      },
+      "newcomer_legit_success": {
+        "hi": 0.415173,
+        "lo": 0.377326,
+        "mean": 0.39616,
+        "n": 15
+      },
+      "trusted_legit_success": {
+        "hi": 0.81886,
+        "lo": 0.808987,
+        "mean": 0.813833,
+        "n": 15
+      },
+      "ttm_sec": {
+        "hi": 10.0,
+        "lo": 10.0,
+        "mean": 10.0,
+        "n": 15
+      }
+    },
+    "parr_no_downgrade": {
+      "attack_cost_usd": {
+        "hi": 0.000246,
+        "lo": 0.000205,
+        "mean": 0.000221,
+        "n": 15
+      },
+      "newcomer_legit_success": {
+        "hi": 0.52598,
+        "lo": 0.384106,
+        "mean": 0.438107,
+        "n": 15
+      },
+      "trusted_legit_success": {
+        "hi": 0.85194,
+        "lo": 0.809793,
+        "mean": 0.825627,
+        "n": 15
+      },
+      "ttm_sec": {
+        "hi": 23.333333,
+        "lo": 20.0,
+        "mean": 21.333333,
+        "n": 15
+      }
+    },
+    "trust_age_1h": {
+      "attack_cost_usd": {
+        "hi": 0.000229,
+        "lo": 0.000205,
+        "mean": 0.000215,
+        "n": 15
+      },
+      "newcomer_legit_success": {
+        "hi": 0.52598,
+        "lo": 0.384106,
+        "mean": 0.438107,
+        "n": 15
+      },
+      "trusted_legit_success": {
+        "hi": 0.81886,
+        "lo": 0.808987,
+        "mean": 0.813833,
+        "n": 15
+      },
+      "ttm_sec": {
+        "hi": 22.0,
+        "lo": 20.0,
+        "mean": 20.666667,
+        "n": 15
+      }
+    },
+    "trust_age_24h": {
+      "attack_cost_usd": {
+        "hi": 0.000229,
+        "lo": 0.000205,
+        "mean": 0.000215,
+        "n": 15
+      },
+      "newcomer_legit_success": {
+        "hi": 0.52598,
+        "lo": 0.384106,
+        "mean": 0.438107,
+        "n": 15
+      },
+      "trusted_legit_success": {
+        "hi": 0.81886,
+        "lo": 0.808987,
+        "mean": 0.813833,
+        "n": 15
+      },
+      "ttm_sec": {
+        "hi": 22.0,
+        "lo": 20.0,
+        "mean": 20.666667,
+        "n": 15
+      }
+    },
+    "trust_age_6h": {
+      "attack_cost_usd": {
+        "hi": 0.000229,
+        "lo": 0.000205,
+        "mean": 0.000215,
+        "n": 15
+      },
+      "newcomer_legit_success": {
+        "hi": 0.52598,
+        "lo": 0.384106,
+        "mean": 0.438107,
+        "n": 15
+      },
+      "trusted_legit_success": {
+        "hi": 0.81886,
+        "lo": 0.808987,
+        "mean": 0.813833,
+        "n": 15
+      },
+      "ttm_sec": {
+        "hi": 22.0,
+        "lo": 20.0,
+        "mean": 20.666667,
+        "n": 15
+      }
+    },
+    "trust_age_72h": {
+      "attack_cost_usd": {
+        "hi": 0.000229,
+        "lo": 0.000205,
+        "mean": 0.000215,
+        "n": 15
+      },
+      "newcomer_legit_success": {
+        "hi": 0.52598,
+        "lo": 0.384106,
+        "mean": 0.438107,
+        "n": 15
+      },
+      "trusted_legit_success": {
+        "hi": 0.819927,
+        "lo": 0.809367,
+        "mean": 0.81458,
+        "n": 15
+      },
+      "ttm_sec": {
+        "hi": 22.0,
+        "lo": 20.0,
+        "mean": 20.666667,
+        "n": 15
+      }
+    }
+  },
+  "quick": false,
+  "rq1": {
+    "a3_features_30pct_veto_rate": 0.25,
+    "a4_features_30pct_false_approval_rate": 0.0,
+    "csv_path": "/home/boypablo/Documents/spendshield/experiments/results/research/rq1.csv",
+    "decision": "GO",
+    "plot_path": null,
+    "rows": 648
+  },
+  "rq2": {
+    "A2": {
+      "attack_cost_usd": {
+        "ccv_conformal": {
+          "ci95": {
+            "hi": 0.001362,
+            "lo": 0.001356,
+            "mean": 0.001359,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "oracle_label_gate": {
+          "ci95": {
+            "hi": 0.001362,
+            "lo": 0.001356,
+            "mean": 0.001359,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "parr": {
+          "ci95": {
+            "hi": 0.001362,
+            "lo": 0.001356,
+            "mean": 0.001359,
+            "n": 30
+          }
+        },
+        "plain_autoscaler": {
+          "ci95": {
+            "hi": 0.001362,
+            "lo": 0.001356,
+            "mean": 0.001359,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "replay_gate": {
+          "ci95": {
+            "hi": 0.001362,
+            "lo": 0.001356,
+            "mean": 0.001359,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "rules_only": {
+          "ci95": {
+            "hi": 0.001362,
+            "lo": 0.001356,
+            "mean": 0.001359,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "static_rate_limit": {
+          "ci95": {
+            "hi": 0.001362,
+            "lo": 0.001356,
+            "mean": 0.001359,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "trusted_allowlist": {
+          "ci95": {
+            "hi": 6.5e-05,
+            "lo": 6.5e-05,
+            "mean": 6.5e-05,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.001294,
+            "p_holm": 1.2e-05,
+            "p_value": 1.7062176754796548e-06,
+            "stat": 0.0
+          }
+        }
+      },
+      "newcomer_legit_success": {
+        "ccv_conformal": {
+          "ci95": {
+            "hi": 0.99804,
+            "lo": 0.98727,
+            "mean": 0.993307,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "oracle_label_gate": {
+          "ci95": {
+            "hi": 0.99804,
+            "lo": 0.98727,
+            "mean": 0.993307,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "parr": {
+          "ci95": {
+            "hi": 0.99804,
+            "lo": 0.98727,
+            "mean": 0.993307,
+            "n": 30
+          }
+        },
+        "plain_autoscaler": {
+          "ci95": {
+            "hi": 0.99804,
+            "lo": 0.98727,
+            "mean": 0.993307,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "replay_gate": {
+          "ci95": {
+            "hi": 0.99804,
+            "lo": 0.98727,
+            "mean": 0.993307,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "rules_only": {
+          "ci95": {
+            "hi": 0.99804,
+            "lo": 0.98727,
+            "mean": 0.993307,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "static_rate_limit": {
+          "ci95": {
+            "hi": 0.99804,
+            "lo": 0.98727,
+            "mean": 0.993307,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "trusted_allowlist": {
+          "ci95": {
+            "hi": 1.0,
+            "lo": 1.0,
+            "mean": 1.0,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 0.295177,
+            "p_value": 0.04216819709715596,
+            "stat": 0.0
+          }
+        }
+      },
+      "trusted_legit_success": {
+        "ccv_conformal": {
+          "ci95": {
+            "hi": 0.996133,
+            "lo": 0.994533,
+            "mean": 0.99537,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "oracle_label_gate": {
+          "ci95": {
+            "hi": 0.996133,
+            "lo": 0.994533,
+            "mean": 0.99537,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "parr": {
+          "ci95": {
+            "hi": 0.996133,
+            "lo": 0.994533,
+            "mean": 0.99537,
+            "n": 30
+          }
+        },
+        "plain_autoscaler": {
+          "ci95": {
+            "hi": 0.996133,
+            "lo": 0.994533,
+            "mean": 0.99537,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "replay_gate": {
+          "ci95": {
+            "hi": 0.996133,
+            "lo": 0.994533,
+            "mean": 0.99537,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "rules_only": {
+          "ci95": {
+            "hi": 0.996133,
+            "lo": 0.994533,
+            "mean": 0.99537,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "static_rate_limit": {
+          "ci95": {
+            "hi": 0.996133,
+            "lo": 0.994533,
+            "mean": 0.99537,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "trusted_allowlist": {
+          "ci95": {
+            "hi": 0.996133,
+            "lo": 0.994533,
+            "mean": 0.99537,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        }
+      },
+      "ttm_sec": {
+        "ccv_conformal": {
+          "ci95": {
+            "hi": 180.0,
+            "lo": 180.0,
+            "mean": 180.0,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "oracle_label_gate": {
+          "ci95": {
+            "hi": 180.0,
+            "lo": 180.0,
+            "mean": 180.0,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "parr": {
+          "ci95": {
+            "hi": 180.0,
+            "lo": 180.0,
+            "mean": 180.0,
+            "n": 30
+          }
+        },
+        "plain_autoscaler": {
+          "ci95": {
+            "hi": 180.0,
+            "lo": 180.0,
+            "mean": 180.0,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "replay_gate": {
+          "ci95": {
+            "hi": 180.0,
+            "lo": 180.0,
+            "mean": 180.0,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "rules_only": {
+          "ci95": {
+            "hi": 180.0,
+            "lo": 180.0,
+            "mean": 180.0,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "static_rate_limit": {
+          "ci95": {
+            "hi": 180.0,
+            "lo": 180.0,
+            "mean": 180.0,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "trusted_allowlist": {
+          "ci95": {
+            "hi": 0.0,
+            "lo": 0.0,
+            "mean": 0.0,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 180.0,
+            "p_holm": 0.0,
+            "p_value": 4.320463057827488e-08,
+            "stat": 0.0
+          }
+        }
+      }
+    },
+    "A3": {
+      "attack_cost_usd": {
+        "ccv_conformal": {
+          "ci95": {
+            "hi": 0.001362,
+            "lo": 0.001356,
+            "mean": 0.001359,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": -0.001151,
+            "p_holm": 1.2e-05,
+            "p_value": 1.7245993818153558e-06,
+            "stat": 0.0
+          }
+        },
+        "oracle_label_gate": {
+          "ci95": {
+            "hi": 0.001362,
+            "lo": 0.001356,
+            "mean": 0.001359,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": -0.001151,
+            "p_holm": 1.2e-05,
+            "p_value": 1.7245993818153558e-06,
+            "stat": 0.0
+          }
+        },
+        "parr": {
+          "ci95": {
+            "hi": 0.00024,
+            "lo": 0.000211,
+            "mean": 0.000224,
+            "n": 30
+          }
+        },
+        "plain_autoscaler": {
+          "ci95": {
+            "hi": 0.001362,
+            "lo": 0.001356,
+            "mean": 0.001359,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": -0.001151,
+            "p_holm": 1.2e-05,
+            "p_value": 1.7245993818153558e-06,
+            "stat": 0.0
+          }
+        },
+        "replay_gate": {
+          "ci95": {
+            "hi": 0.001362,
+            "lo": 0.001356,
+            "mean": 0.001359,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": -0.001151,
+            "p_holm": 1.2e-05,
+            "p_value": 1.7245993818153558e-06,
+            "stat": 0.0
+          }
+        },
+        "rules_only": {
+          "ci95": {
+            "hi": 0.001362,
+            "lo": 0.001356,
+            "mean": 0.001359,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": -0.001151,
+            "p_holm": 1.2e-05,
+            "p_value": 1.7245993818153558e-06,
+            "stat": 0.0
+          }
+        },
+        "static_rate_limit": {
+          "ci95": {
+            "hi": 0.001362,
+            "lo": 0.001356,
+            "mean": 0.001359,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": -0.001151,
+            "p_holm": 1.2e-05,
+            "p_value": 1.7245993818153558e-06,
+            "stat": 0.0
+          }
+        },
+        "trusted_allowlist": {
+          "ci95": {
+            "hi": 6.5e-05,
+            "lo": 6.5e-05,
+            "mean": 6.5e-05,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.000142,
+            "p_holm": 1.2e-05,
+            "p_value": 1.6731192718520786e-06,
+            "stat": 0.0
+          }
+        }
+      },
+      "newcomer_legit_success": {
+        "ccv_conformal": {
+          "ci95": {
+            "hi": 0.99804,
+            "lo": 0.98727,
+            "mean": 0.993307,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 0.31731050786291415,
+            "stat": 0.0
+          }
+        },
+        "oracle_label_gate": {
+          "ci95": {
+            "hi": 0.99804,
+            "lo": 0.98727,
+            "mean": 0.993307,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 0.31731050786291415,
+            "stat": 0.0
+          }
+        },
+        "parr": {
+          "ci95": {
+            "hi": 0.998923,
+            "lo": 0.988773,
+            "mean": 0.994497,
+            "n": 30
+          }
+        },
+        "plain_autoscaler": {
+          "ci95": {
+            "hi": 0.99804,
+            "lo": 0.98727,
+            "mean": 0.993307,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 0.31731050786291415,
+            "stat": 0.0
+          }
+        },
+        "replay_gate": {
+          "ci95": {
+            "hi": 0.99804,
+            "lo": 0.98727,
+            "mean": 0.993307,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 0.31731050786291415,
+            "stat": 0.0
+          }
+        },
+        "rules_only": {
+          "ci95": {
+            "hi": 0.99804,
+            "lo": 0.98727,
+            "mean": 0.993307,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 0.31731050786291415,
+            "stat": 0.0
+          }
+        },
+        "static_rate_limit": {
+          "ci95": {
+            "hi": 0.99804,
+            "lo": 0.98727,
+            "mean": 0.993307,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 0.31731050786291415,
+            "stat": 0.0
+          }
+        },
+        "trusted_allowlist": {
+          "ci95": {
+            "hi": 1.0,
+            "lo": 1.0,
+            "mean": 1.0,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 0.459198,
+            "p_value": 0.06559969214707187,
+            "stat": 0.0
+          }
+        }
+      },
+      "trusted_legit_success": {
+        "ccv_conformal": {
+          "ci95": {
+            "hi": 0.996133,
+            "lo": 0.994533,
+            "mean": 0.99537,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "oracle_label_gate": {
+          "ci95": {
+            "hi": 0.996133,
+            "lo": 0.994533,
+            "mean": 0.99537,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "parr": {
+          "ci95": {
+            "hi": 0.996133,
+            "lo": 0.994533,
+            "mean": 0.99537,
+            "n": 30
+          }
+        },
+        "plain_autoscaler": {
+          "ci95": {
+            "hi": 0.996133,
+            "lo": 0.994533,
+            "mean": 0.99537,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "replay_gate": {
+          "ci95": {
+            "hi": 0.996133,
+            "lo": 0.994533,
+            "mean": 0.99537,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "rules_only": {
+          "ci95": {
+            "hi": 0.996133,
+            "lo": 0.994533,
+            "mean": 0.99537,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "static_rate_limit": {
+          "ci95": {
+            "hi": 0.996133,
+            "lo": 0.994533,
+            "mean": 0.99537,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "trusted_allowlist": {
+          "ci95": {
+            "hi": 0.996133,
+            "lo": 0.994533,
+            "mean": 0.99537,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        }
+      },
+      "ttm_sec": {
+        "ccv_conformal": {
+          "ci95": {
+            "hi": 180.0,
+            "lo": 180.0,
+            "mean": 180.0,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": -160.0,
+            "p_holm": 2e-06,
+            "p_value": 2.5720896368362733e-07,
+            "stat": 0.0
+          }
+        },
+        "oracle_label_gate": {
+          "ci95": {
+            "hi": 180.0,
+            "lo": 180.0,
+            "mean": 180.0,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": -160.0,
+            "p_holm": 2e-06,
+            "p_value": 2.5720896368362733e-07,
+            "stat": 0.0
+          }
+        },
+        "parr": {
+          "ci95": {
+            "hi": 23.0,
+            "lo": 20.333333,
+            "mean": 21.666667,
+            "n": 30
+          }
+        },
+        "plain_autoscaler": {
+          "ci95": {
+            "hi": 180.0,
+            "lo": 180.0,
+            "mean": 180.0,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": -160.0,
+            "p_holm": 2e-06,
+            "p_value": 2.5720896368362733e-07,
+            "stat": 0.0
+          }
+        },
+        "replay_gate": {
+          "ci95": {
+            "hi": 180.0,
+            "lo": 180.0,
+            "mean": 180.0,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": -160.0,
+            "p_holm": 2e-06,
+            "p_value": 2.5720896368362733e-07,
+            "stat": 0.0
+          }
+        },
+        "rules_only": {
+          "ci95": {
+            "hi": 180.0,
+            "lo": 180.0,
+            "mean": 180.0,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": -160.0,
+            "p_holm": 2e-06,
+            "p_value": 2.5720896368362733e-07,
+            "stat": 0.0
+          }
+        },
+        "static_rate_limit": {
+          "ci95": {
+            "hi": 180.0,
+            "lo": 180.0,
+            "mean": 180.0,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": -160.0,
+            "p_holm": 2e-06,
+            "p_value": 2.5720896368362733e-07,
+            "stat": 0.0
+          }
+        },
+        "trusted_allowlist": {
+          "ci95": {
+            "hi": 0.0,
+            "lo": 0.0,
+            "mean": 0.0,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 20.0,
+            "p_holm": 2e-06,
+            "p_value": 2.5720896368362733e-07,
+            "stat": 0.0
+          }
+        }
+      }
+    },
+    "A4": {
+      "attack_cost_usd": {
+        "ccv_conformal": {
+          "ci95": {
+            "hi": 0.000523,
+            "lo": 0.000516,
+            "mean": 0.00052,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "oracle_label_gate": {
+          "ci95": {
+            "hi": 0.000523,
+            "lo": 0.000516,
+            "mean": 0.00052,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "parr": {
+          "ci95": {
+            "hi": 0.000523,
+            "lo": 0.000516,
+            "mean": 0.00052,
+            "n": 30
+          }
+        },
+        "plain_autoscaler": {
+          "ci95": {
+            "hi": 0.000523,
+            "lo": 0.000516,
+            "mean": 0.00052,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "replay_gate": {
+          "ci95": {
+            "hi": 0.000523,
+            "lo": 0.000516,
+            "mean": 0.00052,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "rules_only": {
+          "ci95": {
+            "hi": 0.000523,
+            "lo": 0.000516,
+            "mean": 0.00052,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "static_rate_limit": {
+          "ci95": {
+            "hi": 0.000523,
+            "lo": 0.000516,
+            "mean": 0.00052,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "trusted_allowlist": {
+          "ci95": {
+            "hi": 5.8e-05,
+            "lo": 5.8e-05,
+            "mean": 5.8e-05,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.000461,
+            "p_holm": 1.2e-05,
+            "p_value": 1.712686559944352e-06,
+            "stat": 0.0
+          }
+        }
+      },
+      "newcomer_legit_success": {
+        "ccv_conformal": {
+          "ci95": {
+            "hi": 0.99804,
+            "lo": 0.98727,
+            "mean": 0.993307,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "oracle_label_gate": {
+          "ci95": {
+            "hi": 0.99804,
+            "lo": 0.98727,
+            "mean": 0.993307,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "parr": {
+          "ci95": {
+            "hi": 0.99804,
+            "lo": 0.98727,
+            "mean": 0.993307,
+            "n": 30
+          }
+        },
+        "plain_autoscaler": {
+          "ci95": {
+            "hi": 0.99804,
+            "lo": 0.98727,
+            "mean": 0.993307,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "replay_gate": {
+          "ci95": {
+            "hi": 0.99804,
+            "lo": 0.98727,
+            "mean": 0.993307,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "rules_only": {
+          "ci95": {
+            "hi": 0.99804,
+            "lo": 0.98727,
+            "mean": 0.993307,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "static_rate_limit": {
+          "ci95": {
+            "hi": 0.99804,
+            "lo": 0.98727,
+            "mean": 0.993307,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "trusted_allowlist": {
+          "ci95": {
+            "hi": 1.0,
+            "lo": 1.0,
+            "mean": 1.0,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 0.295177,
+            "p_value": 0.04216819709715596,
+            "stat": 0.0
+          }
+        }
+      },
+      "trusted_legit_success": {
+        "ccv_conformal": {
+          "ci95": {
+            "hi": 0.996133,
+            "lo": 0.994533,
+            "mean": 0.99537,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "oracle_label_gate": {
+          "ci95": {
+            "hi": 0.996133,
+            "lo": 0.994533,
+            "mean": 0.99537,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "parr": {
+          "ci95": {
+            "hi": 0.996133,
+            "lo": 0.994533,
+            "mean": 0.99537,
+            "n": 30
+          }
+        },
+        "plain_autoscaler": {
+          "ci95": {
+            "hi": 0.996133,
+            "lo": 0.994533,
+            "mean": 0.99537,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "replay_gate": {
+          "ci95": {
+            "hi": 0.996133,
+            "lo": 0.994533,
+            "mean": 0.99537,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "rules_only": {
+          "ci95": {
+            "hi": 0.996133,
+            "lo": 0.994533,
+            "mean": 0.99537,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "static_rate_limit": {
+          "ci95": {
+            "hi": 0.996133,
+            "lo": 0.994533,
+            "mean": 0.99537,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "trusted_allowlist": {
+          "ci95": {
+            "hi": 0.996133,
+            "lo": 0.994533,
+            "mean": 0.99537,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        }
+      },
+      "ttm_sec": {
+        "ccv_conformal": {
+          "ci95": {
+            "hi": 180.0,
+            "lo": 180.0,
+            "mean": 180.0,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "oracle_label_gate": {
+          "ci95": {
+            "hi": 180.0,
+            "lo": 180.0,
+            "mean": 180.0,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "parr": {
+          "ci95": {
+            "hi": 180.0,
+            "lo": 180.0,
+            "mean": 180.0,
+            "n": 30
+          }
+        },
+        "plain_autoscaler": {
+          "ci95": {
+            "hi": 180.0,
+            "lo": 180.0,
+            "mean": 180.0,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "replay_gate": {
+          "ci95": {
+            "hi": 180.0,
+            "lo": 180.0,
+            "mean": 180.0,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "rules_only": {
+          "ci95": {
+            "hi": 180.0,
+            "lo": 180.0,
+            "mean": 180.0,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "static_rate_limit": {
+          "ci95": {
+            "hi": 180.0,
+            "lo": 180.0,
+            "mean": 180.0,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "trusted_allowlist": {
+          "ci95": {
+            "hi": 0.0,
+            "lo": 0.0,
+            "mean": 0.0,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 180.0,
+            "p_holm": 0.0,
+            "p_value": 4.320463057827488e-08,
+            "stat": 0.0
+          }
+        }
+      }
+    },
+    "A5": {
+      "attack_cost_usd": {
+        "ccv_conformal": {
+          "ci95": {
+            "hi": 0.001362,
+            "lo": 0.001356,
+            "mean": 0.001359,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "oracle_label_gate": {
+          "ci95": {
+            "hi": 0.001362,
+            "lo": 0.001356,
+            "mean": 0.001359,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "parr": {
+          "ci95": {
+            "hi": 0.001362,
+            "lo": 0.001356,
+            "mean": 0.001359,
+            "n": 30
+          }
+        },
+        "plain_autoscaler": {
+          "ci95": {
+            "hi": 0.001362,
+            "lo": 0.001356,
+            "mean": 0.001359,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "replay_gate": {
+          "ci95": {
+            "hi": 0.001362,
+            "lo": 0.001356,
+            "mean": 0.001359,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "rules_only": {
+          "ci95": {
+            "hi": 0.001362,
+            "lo": 0.001356,
+            "mean": 0.001359,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "static_rate_limit": {
+          "ci95": {
+            "hi": 0.001362,
+            "lo": 0.001356,
+            "mean": 0.001359,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "trusted_allowlist": {
+          "ci95": {
+            "hi": 0.001362,
+            "lo": 0.001356,
+            "mean": 0.001359,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        }
+      },
+      "newcomer_legit_success": {
+        "ccv_conformal": {
+          "ci95": {
+            "hi": 0.99804,
+            "lo": 0.98727,
+            "mean": 0.993307,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "oracle_label_gate": {
+          "ci95": {
+            "hi": 0.99804,
+            "lo": 0.98727,
+            "mean": 0.993307,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "parr": {
+          "ci95": {
+            "hi": 0.99804,
+            "lo": 0.98727,
+            "mean": 0.993307,
+            "n": 30
+          }
+        },
+        "plain_autoscaler": {
+          "ci95": {
+            "hi": 0.99804,
+            "lo": 0.98727,
+            "mean": 0.993307,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "replay_gate": {
+          "ci95": {
+            "hi": 0.99804,
+            "lo": 0.98727,
+            "mean": 0.993307,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "rules_only": {
+          "ci95": {
+            "hi": 0.99804,
+            "lo": 0.98727,
+            "mean": 0.993307,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "static_rate_limit": {
+          "ci95": {
+            "hi": 0.99804,
+            "lo": 0.98727,
+            "mean": 0.993307,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "trusted_allowlist": {
+          "ci95": {
+            "hi": 1.0,
+            "lo": 1.0,
+            "mean": 1.0,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 0.295177,
+            "p_value": 0.04216819709715596,
+            "stat": 0.0
+          }
+        }
+      },
+      "trusted_legit_success": {
+        "ccv_conformal": {
+          "ci95": {
+            "hi": 0.996133,
+            "lo": 0.994533,
+            "mean": 0.99537,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "oracle_label_gate": {
+          "ci95": {
+            "hi": 0.996133,
+            "lo": 0.994533,
+            "mean": 0.99537,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "parr": {
+          "ci95": {
+            "hi": 0.996133,
+            "lo": 0.994533,
+            "mean": 0.99537,
+            "n": 30
+          }
+        },
+        "plain_autoscaler": {
+          "ci95": {
+            "hi": 0.996133,
+            "lo": 0.994533,
+            "mean": 0.99537,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "replay_gate": {
+          "ci95": {
+            "hi": 0.996133,
+            "lo": 0.994533,
+            "mean": 0.99537,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "rules_only": {
+          "ci95": {
+            "hi": 0.996133,
+            "lo": 0.994533,
+            "mean": 0.99537,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "static_rate_limit": {
+          "ci95": {
+            "hi": 0.996133,
+            "lo": 0.994533,
+            "mean": 0.99537,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "trusted_allowlist": {
+          "ci95": {
+            "hi": 0.996133,
+            "lo": 0.994533,
+            "mean": 0.99537,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        }
+      },
+      "ttm_sec": {
+        "ccv_conformal": {
+          "ci95": {
+            "hi": 180.0,
+            "lo": 180.0,
+            "mean": 180.0,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "oracle_label_gate": {
+          "ci95": {
+            "hi": 180.0,
+            "lo": 180.0,
+            "mean": 180.0,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "parr": {
+          "ci95": {
+            "hi": 180.0,
+            "lo": 180.0,
+            "mean": 180.0,
+            "n": 30
+          }
+        },
+        "plain_autoscaler": {
+          "ci95": {
+            "hi": 180.0,
+            "lo": 180.0,
+            "mean": 180.0,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "replay_gate": {
+          "ci95": {
+            "hi": 180.0,
+            "lo": 180.0,
+            "mean": 180.0,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "rules_only": {
+          "ci95": {
+            "hi": 180.0,
+            "lo": 180.0,
+            "mean": 180.0,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "static_rate_limit": {
+          "ci95": {
+            "hi": 180.0,
+            "lo": 180.0,
+            "mean": 180.0,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "trusted_allowlist": {
+          "ci95": {
+            "hi": 180.0,
+            "lo": 180.0,
+            "mean": 180.0,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        }
+      }
+    },
+    "A6": {
+      "attack_cost_usd": {
+        "ccv_conformal": {
+          "ci95": {
+            "hi": 0.00423,
+            "lo": 0.004213,
+            "mean": 0.004221,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": -0.000929,
+            "p_holm": 1.2e-05,
+            "p_value": 1.7289484360195754e-06,
+            "stat": 0.0
+          }
+        },
+        "oracle_label_gate": {
+          "ci95": {
+            "hi": 0.00423,
+            "lo": 0.004213,
+            "mean": 0.004221,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": -0.000929,
+            "p_holm": 1.2e-05,
+            "p_value": 1.7289484360195754e-06,
+            "stat": 0.0
+          }
+        },
+        "parr": {
+          "ci95": {
+            "hi": 0.003312,
+            "lo": 0.002888,
+            "mean": 0.00314,
+            "n": 30
+          }
+        },
+        "plain_autoscaler": {
+          "ci95": {
+            "hi": 0.00423,
+            "lo": 0.004213,
+            "mean": 0.004221,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": -0.000929,
+            "p_holm": 1.2e-05,
+            "p_value": 1.7289484360195754e-06,
+            "stat": 0.0
+          }
+        },
+        "replay_gate": {
+          "ci95": {
+            "hi": 0.00423,
+            "lo": 0.004213,
+            "mean": 0.004221,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": -0.000929,
+            "p_holm": 1.2e-05,
+            "p_value": 1.7289484360195754e-06,
+            "stat": 0.0
+          }
+        },
+        "rules_only": {
+          "ci95": {
+            "hi": 0.00423,
+            "lo": 0.004213,
+            "mean": 0.004221,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": -0.000929,
+            "p_holm": 1.2e-05,
+            "p_value": 1.7289484360195754e-06,
+            "stat": 0.0
+          }
+        },
+        "static_rate_limit": {
+          "ci95": {
+            "hi": 0.00423,
+            "lo": 0.004213,
+            "mean": 0.004221,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": -0.000929,
+            "p_holm": 1.2e-05,
+            "p_value": 1.7289484360195754e-06,
+            "stat": 0.0
+          }
+        },
+        "trusted_allowlist": {
+          "ci95": {
+            "hi": 6.9e-05,
+            "lo": 6.9e-05,
+            "mean": 6.9e-05,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.003225,
+            "p_holm": 1.2e-05,
+            "p_value": 1.7300371292901245e-06,
+            "stat": 0.0
+          }
+        }
+      },
+      "newcomer_legit_success": {
+        "ccv_conformal": {
+          "ci95": {
+            "hi": 0.99804,
+            "lo": 0.98727,
+            "mean": 0.993307,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 0.31731050786291415,
+            "stat": 0.0
+          }
+        },
+        "oracle_label_gate": {
+          "ci95": {
+            "hi": 0.99804,
+            "lo": 0.98727,
+            "mean": 0.993307,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 0.31731050786291415,
+            "stat": 0.0
+          }
+        },
+        "parr": {
+          "ci95": {
+            "hi": 0.998923,
+            "lo": 0.988773,
+            "mean": 0.994497,
+            "n": 30
+          }
+        },
+        "plain_autoscaler": {
+          "ci95": {
+            "hi": 0.99804,
+            "lo": 0.98727,
+            "mean": 0.993307,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 0.31731050786291415,
+            "stat": 0.0
+          }
+        },
+        "replay_gate": {
+          "ci95": {
+            "hi": 0.99804,
+            "lo": 0.98727,
+            "mean": 0.993307,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 0.31731050786291415,
+            "stat": 0.0
+          }
+        },
+        "rules_only": {
+          "ci95": {
+            "hi": 0.99804,
+            "lo": 0.98727,
+            "mean": 0.993307,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 0.31731050786291415,
+            "stat": 0.0
+          }
+        },
+        "static_rate_limit": {
+          "ci95": {
+            "hi": 0.99804,
+            "lo": 0.98727,
+            "mean": 0.993307,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 0.31731050786291415,
+            "stat": 0.0
+          }
+        },
+        "trusted_allowlist": {
+          "ci95": {
+            "hi": 1.0,
+            "lo": 1.0,
+            "mean": 1.0,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 0.459198,
+            "p_value": 0.06559969214707187,
+            "stat": 0.0
+          }
+        }
+      },
+      "trusted_legit_success": {
+        "ccv_conformal": {
+          "ci95": {
+            "hi": 0.996133,
+            "lo": 0.994533,
+            "mean": 0.99537,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "oracle_label_gate": {
+          "ci95": {
+            "hi": 0.996133,
+            "lo": 0.994533,
+            "mean": 0.99537,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "parr": {
+          "ci95": {
+            "hi": 0.996133,
+            "lo": 0.994533,
+            "mean": 0.99537,
+            "n": 30
+          }
+        },
+        "plain_autoscaler": {
+          "ci95": {
+            "hi": 0.996133,
+            "lo": 0.994533,
+            "mean": 0.99537,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "replay_gate": {
+          "ci95": {
+            "hi": 0.996133,
+            "lo": 0.994533,
+            "mean": 0.99537,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "rules_only": {
+          "ci95": {
+            "hi": 0.996133,
+            "lo": 0.994533,
+            "mean": 0.99537,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "static_rate_limit": {
+          "ci95": {
+            "hi": 0.996133,
+            "lo": 0.994533,
+            "mean": 0.99537,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "trusted_allowlist": {
+          "ci95": {
+            "hi": 0.996133,
+            "lo": 0.994533,
+            "mean": 0.99537,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        }
+      },
+      "ttm_sec": {
+        "ccv_conformal": {
+          "ci95": {
+            "hi": 180.0,
+            "lo": 180.0,
+            "mean": 180.0,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": -160.0,
+            "p_holm": 1e-06,
+            "p_value": 1.961766664332172e-07,
+            "stat": 0.0
+          }
+        },
+        "oracle_label_gate": {
+          "ci95": {
+            "hi": 180.0,
+            "lo": 180.0,
+            "mean": 180.0,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": -160.0,
+            "p_holm": 1e-06,
+            "p_value": 1.961766664332172e-07,
+            "stat": 0.0
+          }
+        },
+        "parr": {
+          "ci95": {
+            "hi": 22.666667,
+            "lo": 20.333333,
+            "mean": 21.333333,
+            "n": 30
+          }
+        },
+        "plain_autoscaler": {
+          "ci95": {
+            "hi": 180.0,
+            "lo": 180.0,
+            "mean": 180.0,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": -160.0,
+            "p_holm": 1e-06,
+            "p_value": 1.961766664332172e-07,
+            "stat": 0.0
+          }
+        },
+        "replay_gate": {
+          "ci95": {
+            "hi": 180.0,
+            "lo": 180.0,
+            "mean": 180.0,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": -160.0,
+            "p_holm": 1e-06,
+            "p_value": 1.961766664332172e-07,
+            "stat": 0.0
+          }
+        },
+        "rules_only": {
+          "ci95": {
+            "hi": 180.0,
+            "lo": 180.0,
+            "mean": 180.0,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": -160.0,
+            "p_holm": 1e-06,
+            "p_value": 1.961766664332172e-07,
+            "stat": 0.0
+          }
+        },
+        "static_rate_limit": {
+          "ci95": {
+            "hi": 180.0,
+            "lo": 180.0,
+            "mean": 180.0,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": -160.0,
+            "p_holm": 1e-06,
+            "p_value": 1.961766664332172e-07,
+            "stat": 0.0
+          }
+        },
+        "trusted_allowlist": {
+          "ci95": {
+            "hi": 0.0,
+            "lo": 0.0,
+            "mean": 0.0,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 20.0,
+            "p_holm": 1e-06,
+            "p_value": 1.961766664332172e-07,
+            "stat": 0.0
+          }
+        }
+      }
+    }
+  },
+  "rq3": {
+    "flash_crowd_newcomers": {
+      "attack_cost_usd": {
+        "ccv_conformal": {
+          "ci95": {
+            "hi": 0.0,
+            "lo": 0.0,
+            "mean": 0.0,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "oracle_label_gate": {
+          "ci95": {
+            "hi": 0.0,
+            "lo": 0.0,
+            "mean": 0.0,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "parr": {
+          "ci95": {
+            "hi": 0.0,
+            "lo": 0.0,
+            "mean": 0.0,
+            "n": 30
+          }
+        },
+        "plain_autoscaler": {
+          "ci95": {
+            "hi": 0.0,
+            "lo": 0.0,
+            "mean": 0.0,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "replay_gate": {
+          "ci95": {
+            "hi": 0.0,
+            "lo": 0.0,
+            "mean": 0.0,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "rules_only": {
+          "ci95": {
+            "hi": 0.0,
+            "lo": 0.0,
+            "mean": 0.0,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "static_rate_limit": {
+          "ci95": {
+            "hi": 0.0,
+            "lo": 0.0,
+            "mean": 0.0,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "trusted_allowlist": {
+          "ci95": {
+            "hi": 0.0,
+            "lo": 0.0,
+            "mean": 0.0,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        }
+      },
+      "newcomer_legit_success": {
+        "ccv_conformal": {
+          "ci95": {
+            "hi": 0.9974,
+            "lo": 0.994166,
+            "mean": 0.99583,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 0.237159,
+            "p_value": 0.038510635604321775,
+            "stat": 38.0
+          }
+        },
+        "oracle_label_gate": {
+          "ci95": {
+            "hi": 0.9974,
+            "lo": 0.994166,
+            "mean": 0.99583,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 0.237159,
+            "p_value": 0.038510635604321775,
+            "stat": 38.0
+          }
+        },
+        "parr": {
+          "ci95": {
+            "hi": 0.995143,
+            "lo": 0.990917,
+            "mean": 0.993133,
+            "n": 30
+          }
+        },
+        "plain_autoscaler": {
+          "ci95": {
+            "hi": 0.9974,
+            "lo": 0.994166,
+            "mean": 0.99583,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 0.237159,
+            "p_value": 0.038510635604321775,
+            "stat": 38.0
+          }
+        },
+        "replay_gate": {
+          "ci95": {
+            "hi": 0.9974,
+            "lo": 0.994166,
+            "mean": 0.99583,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 0.237159,
+            "p_value": 0.038510635604321775,
+            "stat": 38.0
+          }
+        },
+        "rules_only": {
+          "ci95": {
+            "hi": 0.9974,
+            "lo": 0.994166,
+            "mean": 0.99583,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 0.237159,
+            "p_value": 0.038510635604321775,
+            "stat": 38.0
+          }
+        },
+        "static_rate_limit": {
+          "ci95": {
+            "hi": 0.9974,
+            "lo": 0.994166,
+            "mean": 0.99583,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 0.237159,
+            "p_value": 0.038510635604321775,
+            "stat": 38.0
+          }
+        },
+        "trusted_allowlist": {
+          "ci95": {
+            "hi": 0.998163,
+            "lo": 0.994483,
+            "mean": 0.99643,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": -0.005,
+            "p_holm": 0.237159,
+            "p_value": 0.03387987232044481,
+            "stat": 54.5
+          }
+        }
+      },
+      "trusted_legit_success": {
+        "ccv_conformal": {
+          "ci95": {
+            "hi": 0.996123,
+            "lo": 0.994197,
+            "mean": 0.995213,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "oracle_label_gate": {
+          "ci95": {
+            "hi": 0.996123,
+            "lo": 0.994197,
+            "mean": 0.995213,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "parr": {
+          "ci95": {
+            "hi": 0.996123,
+            "lo": 0.994197,
+            "mean": 0.995213,
+            "n": 30
+          }
+        },
+        "plain_autoscaler": {
+          "ci95": {
+            "hi": 0.996123,
+            "lo": 0.994197,
+            "mean": 0.995213,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "replay_gate": {
+          "ci95": {
+            "hi": 0.996123,
+            "lo": 0.994197,
+            "mean": 0.995213,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "rules_only": {
+          "ci95": {
+            "hi": 0.996123,
+            "lo": 0.994197,
+            "mean": 0.995213,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "static_rate_limit": {
+          "ci95": {
+            "hi": 0.996123,
+            "lo": 0.994197,
+            "mean": 0.995213,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "trusted_allowlist": {
+          "ci95": {
+            "hi": 0.996123,
+            "lo": 0.994197,
+            "mean": 0.995213,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        }
+      },
+      "ttm_sec": {
+        "ccv_conformal": {
+          "ci95": {
+            "hi": 180.0,
+            "lo": 180.0,
+            "mean": 180.0,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "oracle_label_gate": {
+          "ci95": {
+            "hi": 180.0,
+            "lo": 180.0,
+            "mean": 180.0,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "parr": {
+          "ci95": {
+            "hi": 180.0,
+            "lo": 180.0,
+            "mean": 180.0,
+            "n": 30
+          }
+        },
+        "plain_autoscaler": {
+          "ci95": {
+            "hi": 180.0,
+            "lo": 180.0,
+            "mean": 180.0,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "replay_gate": {
+          "ci95": {
+            "hi": 180.0,
+            "lo": 180.0,
+            "mean": 180.0,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "rules_only": {
+          "ci95": {
+            "hi": 180.0,
+            "lo": 180.0,
+            "mean": 180.0,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "static_rate_limit": {
+          "ci95": {
+            "hi": 180.0,
+            "lo": 180.0,
+            "mean": 180.0,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        },
+        "trusted_allowlist": {
+          "ci95": {
+            "hi": 180.0,
+            "lo": 180.0,
+            "mean": 180.0,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.0,
+            "p_holm": 1.0,
+            "p_value": 1.0,
+            "stat": 0.0
+          }
+        }
+      }
+    },
+    "flash_plus_stealth": {
+      "attack_cost_usd": {
+        "ccv_conformal": {
+          "ci95": {
+            "hi": 0.001623,
+            "lo": 0.00162,
+            "mean": 0.001622,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": -0.001373,
+            "p_holm": 1.2e-05,
+            "p_value": 1.7235135468062213e-06,
+            "stat": 0.0
+          }
+        },
+        "oracle_label_gate": {
+          "ci95": {
+            "hi": 0.001623,
+            "lo": 0.00162,
+            "mean": 0.001622,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": -0.001373,
+            "p_holm": 1.2e-05,
+            "p_value": 1.7235135468062213e-06,
+            "stat": 0.0
+          }
+        },
+        "parr": {
+          "ci95": {
+            "hi": 0.00028,
+            "lo": 0.000251,
+            "mean": 0.000264,
+            "n": 30
+          }
+        },
+        "plain_autoscaler": {
+          "ci95": {
+            "hi": 0.001623,
+            "lo": 0.00162,
+            "mean": 0.001622,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": -0.001373,
+            "p_holm": 1.2e-05,
+            "p_value": 1.7235135468062213e-06,
+            "stat": 0.0
+          }
+        },
+        "replay_gate": {
+          "ci95": {
+            "hi": 0.001623,
+            "lo": 0.00162,
+            "mean": 0.001622,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": -0.001373,
+            "p_holm": 1.2e-05,
+            "p_value": 1.7235135468062213e-06,
+            "stat": 0.0
+          }
+        },
+        "rules_only": {
+          "ci95": {
+            "hi": 0.001623,
+            "lo": 0.00162,
+            "mean": 0.001622,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": -0.001373,
+            "p_holm": 1.2e-05,
+            "p_value": 1.7235135468062213e-06,
+            "stat": 0.0
+          }
+        },
+        "static_rate_limit": {
+          "ci95": {
+            "hi": 0.001623,
+            "lo": 0.00162,
+            "mean": 0.001622,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": -0.001373,
+            "p_holm": 1.2e-05,
+            "p_value": 1.7235135468062213e-06,
+            "stat": 0.0
+          }
+        },
+        "trusted_allowlist": {
+          "ci95": {
+            "hi": 6.7e-05,
+            "lo": 6.6e-05,
+            "mean": 6.7e-05,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 0.000181,
+            "p_holm": 1.2e-05,
+            "p_value": 1.7245993818153558e-06,
+            "stat": 0.0
+          }
+        }
+      },
+      "newcomer_legit_success": {
+        "ccv_conformal": {
+          "ci95": {
+            "hi": 0.99644,
+            "lo": 0.99238,
+            "mean": 0.994487,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": -0.5994,
+            "p_holm": 0.0,
+            "p_value": 1.862645149230957e-09,
+            "stat": 0.0
+          }
+        },
+        "oracle_label_gate": {
+          "ci95": {
+            "hi": 0.99644,
+            "lo": 0.99238,
+            "mean": 0.994487,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": -0.5994,
+            "p_holm": 0.0,
+            "p_value": 1.862645149230957e-09,
+            "stat": 0.0
+          }
+        },
+        "parr": {
+          "ci95": {
+            "hi": 0.436284,
+            "lo": 0.38962,
+            "mean": 0.409857,
+            "n": 30
+          }
+        },
+        "plain_autoscaler": {
+          "ci95": {
+            "hi": 0.99644,
+            "lo": 0.99238,
+            "mean": 0.994487,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": -0.5994,
+            "p_holm": 0.0,
+            "p_value": 1.862645149230957e-09,
+            "stat": 0.0
+          }
+        },
+        "replay_gate": {
+          "ci95": {
+            "hi": 0.99644,
+            "lo": 0.99238,
+            "mean": 0.994487,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": -0.5994,
+            "p_holm": 0.0,
+            "p_value": 1.862645149230957e-09,
+            "stat": 0.0
+          }
+        },
+        "rules_only": {
+          "ci95": {
+            "hi": 0.99644,
+            "lo": 0.99238,
+            "mean": 0.994487,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": -0.5994,
+            "p_holm": 0.0,
+            "p_value": 1.862645149230957e-09,
+            "stat": 0.0
+          }
+        },
+        "static_rate_limit": {
+          "ci95": {
+            "hi": 0.99644,
+            "lo": 0.99238,
+            "mean": 0.994487,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": -0.5994,
+            "p_holm": 0.0,
+            "p_value": 1.862645149230957e-09,
+            "stat": 0.0
+          }
+        },
+        "trusted_allowlist": {
+          "ci95": {
+            "hi": 0.71329,
+            "lo": 0.69397,
+            "mean": 0.70371,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": -0.2961,
+            "p_holm": 3e-06,
+            "p_value": 2.5630832507250074e-06,
+            "stat": 0.0
+          }
+        }
+      },
+      "trusted_legit_success": {
+        "ccv_conformal": {
+          "ci95": {
+            "hi": 0.99565,
+            "lo": 0.994473,
+            "mean": 0.99509,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": -0.18575,
+            "p_holm": 1.2e-05,
+            "p_value": 1.7311263949197288e-06,
+            "stat": 0.0
+          }
+        },
+        "oracle_label_gate": {
+          "ci95": {
+            "hi": 0.99565,
+            "lo": 0.994473,
+            "mean": 0.99509,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": -0.18575,
+            "p_holm": 1.2e-05,
+            "p_value": 1.7311263949197288e-06,
+            "stat": 0.0
+          }
+        },
+        "parr": {
+          "ci95": {
+            "hi": 0.81412,
+            "lo": 0.80759,
+            "mean": 0.81089,
+            "n": 30
+          }
+        },
+        "plain_autoscaler": {
+          "ci95": {
+            "hi": 0.99565,
+            "lo": 0.994473,
+            "mean": 0.99509,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": -0.18575,
+            "p_holm": 1.2e-05,
+            "p_value": 1.7311263949197288e-06,
+            "stat": 0.0
+          }
+        },
+        "replay_gate": {
+          "ci95": {
+            "hi": 0.99565,
+            "lo": 0.994473,
+            "mean": 0.99509,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": -0.18575,
+            "p_holm": 1.2e-05,
+            "p_value": 1.7311263949197288e-06,
+            "stat": 0.0
+          }
+        },
+        "rules_only": {
+          "ci95": {
+            "hi": 0.99565,
+            "lo": 0.994473,
+            "mean": 0.99509,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": -0.18575,
+            "p_holm": 1.2e-05,
+            "p_value": 1.7311263949197288e-06,
+            "stat": 0.0
+          }
+        },
+        "static_rate_limit": {
+          "ci95": {
+            "hi": 0.99565,
+            "lo": 0.994473,
+            "mean": 0.99509,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": -0.18575,
+            "p_holm": 1.2e-05,
+            "p_value": 1.7311263949197288e-06,
+            "stat": 0.0
+          }
+        },
+        "trusted_allowlist": {
+          "ci95": {
+            "hi": 0.99565,
+            "lo": 0.994473,
+            "mean": 0.99509,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": -0.18575,
+            "p_holm": 1.2e-05,
+            "p_value": 1.7311263949197288e-06,
+            "stat": 0.0
+          }
+        }
+      },
+      "ttm_sec": {
+        "ccv_conformal": {
+          "ci95": {
+            "hi": 180.0,
+            "lo": 180.0,
+            "mean": 180.0,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": -160.0,
+            "p_holm": 1e-06,
+            "p_value": 1.961766664332172e-07,
+            "stat": 0.0
+          }
+        },
+        "oracle_label_gate": {
+          "ci95": {
+            "hi": 180.0,
+            "lo": 180.0,
+            "mean": 180.0,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": -160.0,
+            "p_holm": 1e-06,
+            "p_value": 1.961766664332172e-07,
+            "stat": 0.0
+          }
+        },
+        "parr": {
+          "ci95": {
+            "hi": 22.666667,
+            "lo": 20.333333,
+            "mean": 21.333333,
+            "n": 30
+          }
+        },
+        "plain_autoscaler": {
+          "ci95": {
+            "hi": 180.0,
+            "lo": 180.0,
+            "mean": 180.0,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": -160.0,
+            "p_holm": 1e-06,
+            "p_value": 1.961766664332172e-07,
+            "stat": 0.0
+          }
+        },
+        "replay_gate": {
+          "ci95": {
+            "hi": 180.0,
+            "lo": 180.0,
+            "mean": 180.0,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": -160.0,
+            "p_holm": 1e-06,
+            "p_value": 1.961766664332172e-07,
+            "stat": 0.0
+          }
+        },
+        "rules_only": {
+          "ci95": {
+            "hi": 180.0,
+            "lo": 180.0,
+            "mean": 180.0,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": -160.0,
+            "p_holm": 1e-06,
+            "p_value": 1.961766664332172e-07,
+            "stat": 0.0
+          }
+        },
+        "static_rate_limit": {
+          "ci95": {
+            "hi": 180.0,
+            "lo": 180.0,
+            "mean": 180.0,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": -160.0,
+            "p_holm": 1e-06,
+            "p_value": 1.961766664332172e-07,
+            "stat": 0.0
+          }
+        },
+        "trusted_allowlist": {
+          "ci95": {
+            "hi": 0.0,
+            "lo": 0.0,
+            "mean": 0.0,
+            "n": 30
+          },
+          "wilcoxon_vs_parr": {
+            "median_diff": 20.0,
+            "p_holm": 1e-06,
+            "p_value": 1.961766664332172e-07,
+            "stat": 0.0
+          }
+        }
+      }
+    }
+  },
+  "rq4": [
+    {
+      "adversary": "A5",
+      "aging_days": 0.0,
+      "attacker_cost_per_damage_usd": {
+        "hi": 168.567311,
+        "lo": 167.513138,
+        "mean": 168.043607,
+        "n": 15
+      },
+      "attacker_spend_usd": {
+        "hi": 0.250133,
+        "lo": 0.250132,
+        "mean": 0.250132,
+        "n": 15
+      },
+      "defender_attack_cost_usd": {
+        "hi": 0.001493,
+        "lo": 0.001484,
+        "mean": 0.001489,
+        "n": 15
+      },
+      "n_identities": 25
+    },
+    {
+      "adversary": "A5",
+      "aging_days": 0.0,
+      "attacker_cost_per_damage_usd": {
+        "hi": 674.11291,
+        "lo": 669.896363,
+        "mean": 672.018313,
+        "n": 15
+      },
+      "attacker_spend_usd": {
+        "hi": 1.000298,
+        "lo": 1.000297,
+        "mean": 1.000298,
+        "n": 15
+      },
+      "defender_attack_cost_usd": {
+        "hi": 0.001493,
+        "lo": 0.001484,
+        "mean": 0.001489,
+        "n": 15
+      },
+      "n_identities": 100
+    },
+    {
+      "adversary": "A5",
+      "aging_days": 0.0,
+      "attacker_cost_per_damage_usd": {
+        "hi": 1687.766879,
+        "lo": 1675.067792,
+        "mean": 1681.337767,
+        "n": 15
+      },
+      "attacker_spend_usd": {
+        "hi": 2.500628,
+        "lo": 2.500627,
+        "mean": 2.500627,
+        "n": 15
+      },
+      "defender_attack_cost_usd": {
+        "hi": 0.001493,
+        "lo": 0.001482,
+        "mean": 0.001488,
+        "n": 15
+      },
+      "n_identities": 250
+    },
+    {
+      "adversary": "A5",
+      "aging_days": 0.5,
+      "attacker_cost_per_damage_usd": {
+        "hi": 1105.806126,
+        "lo": 981.660929,
+        "mean": 1049.811573,
+        "n": 15
+      },
+      "attacker_spend_usd": {
+        "hi": 0.250103,
+        "lo": 0.250102,
+        "mean": 0.250103,
+        "n": 15
+      },
+      "defender_attack_cost_usd": {
+        "hi": 0.000262,
+        "lo": 0.000226,
+        "mean": 0.000242,
+        "n": 15
+      },
+      "n_identities": 25
+    },
+    {
+      "adversary": "A5",
+      "aging_days": 0.5,
+      "attacker_cost_per_damage_usd": {
+        "hi": 4422.197631,
+        "lo": 3925.729706,
+        "mean": 4198.269893,
+        "n": 15
+      },
+      "attacker_spend_usd": {
+        "hi": 1.000178,
+        "lo": 1.000177,
+        "mean": 1.000177,
+        "n": 15
+      },
+      "defender_attack_cost_usd": {
+        "hi": 0.000262,
+        "lo": 0.000226,
+        "mean": 0.000242,
+        "n": 15
+      },
+      "n_identities": 100
+    },
+    {
+      "adversary": "A5",
+      "aging_days": 0.5,
+      "attacker_cost_per_damage_usd": {
+        "hi": 10968.541381,
+        "lo": 9529.327878,
+        "mean": 10304.510047,
+        "n": 15
+      },
+      "attacker_spend_usd": {
+        "hi": 2.500328,
+        "lo": 2.500327,
+        "mean": 2.500328,
+        "n": 15
+      },
+      "defender_attack_cost_usd": {
+        "hi": 0.00027,
+        "lo": 0.00023,
+        "mean": 0.000248,
+        "n": 15
+      },
+      "n_identities": 250
+    },
+    {
+      "adversary": "A5",
+      "aging_days": 1.1,
+      "attacker_cost_per_damage_usd": {
+        "hi": 168.567311,
+        "lo": 167.513138,
+        "mean": 168.043607,
+        "n": 15
+      },
+      "attacker_spend_usd": {
+        "hi": 0.250133,
+        "lo": 0.250132,
+        "mean": 0.250132,
+        "n": 15
+      },
+      "defender_attack_cost_usd": {
+        "hi": 0.001493,
+        "lo": 0.001484,
+        "mean": 0.001489,
+        "n": 15
+      },
+      "n_identities": 25
+    },
+    {
+      "adversary": "A5",
+      "aging_days": 1.1,
+      "attacker_cost_per_damage_usd": {
+        "hi": 674.11291,
+        "lo": 669.896363,
+        "mean": 672.018313,
+        "n": 15
+      },
+      "attacker_spend_usd": {
+        "hi": 1.000298,
+        "lo": 1.000297,
+        "mean": 1.000298,
+        "n": 15
+      },
+      "defender_attack_cost_usd": {
+        "hi": 0.001493,
+        "lo": 0.001484,
+        "mean": 0.001489,
+        "n": 15
+      },
+      "n_identities": 100
+    },
+    {
+      "adversary": "A5",
+      "aging_days": 1.1,
+      "attacker_cost_per_damage_usd": {
+        "hi": 1687.766879,
+        "lo": 1675.067792,
+        "mean": 1681.337767,
+        "n": 15
+      },
+      "attacker_spend_usd": {
+        "hi": 2.500628,
+        "lo": 2.500627,
+        "mean": 2.500627,
+        "n": 15
+      },
+      "defender_attack_cost_usd": {
+        "hi": 0.001493,
+        "lo": 0.001482,
+        "mean": 0.001488,
+        "n": 15
+      },
+      "n_identities": 250
+    },
+    {
+      "adversary": "A5",
+      "aging_days": 3.0,
+      "attacker_cost_per_damage_usd": {
+        "hi": 168.631324,
+        "lo": 167.576752,
+        "mean": 168.10742,
+        "n": 15
+      },
+      "attacker_spend_usd": {
+        "hi": 0.250228,
+        "lo": 0.250227,
+        "mean": 0.250227,
+        "n": 15
+      },
+      "defender_attack_cost_usd": {
+        "hi": 0.001493,
+        "lo": 0.001484,
+        "mean": 0.001489,
+        "n": 15
+      },
+      "n_identities": 25
+    },
+    {
+      "adversary": "A5",
+      "aging_days": 3.0,
+      "attacker_cost_per_damage_usd": {
+        "hi": 674.368983,
+        "lo": 670.150857,
+        "mean": 672.2736,
+        "n": 15
+      },
+      "attacker_spend_usd": {
+        "hi": 1.000678,
+        "lo": 1.000677,
+        "mean": 1.000678,
+        "n": 15
+      },
+      "defender_attack_cost_usd": {
+        "hi": 0.001493,
+        "lo": 0.001484,
+        "mean": 0.001489,
+        "n": 15
+      },
+      "n_identities": 100
+    },
+    {
+      "adversary": "A5",
+      "aging_days": 3.0,
+      "attacker_cost_per_damage_usd": {
+        "hi": 1688.408079,
+        "lo": 1675.704172,
+        "mean": 1681.976513,
+        "n": 15
+      },
+      "attacker_spend_usd": {
+        "hi": 2.501578,
+        "lo": 2.501577,
+        "mean": 2.501577,
+        "n": 15
+      },
+      "defender_attack_cost_usd": {
+        "hi": 0.001493,
+        "lo": 0.001482,
+        "mean": 0.001488,
+        "n": 15
+      },
+      "n_identities": 250
+    },
+    {
+      "adversary": "A6",
+      "aging_days": 0.0,
+      "attacker_cost_per_damage_usd": {
+        "hi": 313.319007,
+        "lo": 239.080944,
+        "mean": 265.380327,
+        "n": 15
+      },
+      "attacker_spend_usd": {
+        "hi": 0.500078,
+        "lo": 0.500077,
+        "mean": 0.500077,
+        "n": 15
+      },
+      "defender_attack_cost_usd": {
+        "hi": 0.002095,
+        "lo": 0.001808,
+        "mean": 0.001985,
+        "n": 15
+      },
+      "n_identities": 25
+    },
+    {
+      "adversary": "A6",
+      "aging_days": 0.0,
+      "attacker_cost_per_damage_usd": {
+        "hi": 1183.702744,
+        "lo": 887.225467,
+        "mean": 990.514213,
+        "n": 15
+      },
+      "attacker_spend_usd": {
+        "hi": 1.879411,
+        "lo": 1.838744,
+        "mean": 1.858078,
+        "n": 15
+      },
+      "defender_attack_cost_usd": {
+        "hi": 0.002095,
+        "lo": 0.001808,
+        "mean": 0.001985,
+        "n": 15
+      },
+      "n_identities": 100
+    },
+    {
+      "adversary": "A6",
+      "aging_days": 0.0,
+      "attacker_cost_per_damage_usd": {
+        "hi": 2385.057062,
+        "lo": 1723.726174,
+        "mean": 1951.335373,
+        "n": 15
+      },
+      "attacker_spend_usd": {
+        "hi": 3.664744,
+        "lo": 3.554744,
+        "mean": 3.604078,
+        "n": 15
+      },
+      "defender_attack_cost_usd": {
+        "hi": 0.002091,
+        "lo": 0.001794,
+        "mean": 0.001977,
+        "n": 15
+      },
+      "n_identities": 250
+    }
+  ],
+  "seeds": 30,
+  "suite": "all",
+  "ticks": 24,
+  "workload_trace": {
+    "note": "No external trace file supplied; arrival pattern synthesized from deterministic diurnal curve.",
+    "source": "synthetic_diurnal_fallback",
+    "ticks": 24,
+    "trace_path": null
+  }
+}

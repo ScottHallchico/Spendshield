@@ -96,6 +96,16 @@ class InvariantGate:
                 violated.append("availability.min_tenant_rpm")
                 reasons.append(f"Tenant max_rpm {rpm} below safe floor 10")
 
+        # 5b. Cohort quarantine safety invariants
+        if intent.action == ActionType.QUARANTINE_COHORT.value:
+            cohort = str(intent.params.get("cohort", "")).lower()
+            if cohort != "untrusted":
+                violated.append("safety.no_trusted_cohort_quarantine")
+                reasons.append(f"quarantine_cohort only permits cohort='untrusted', got '{cohort}'")
+            if len(current_config.cohort_rules) >= 50:
+                violated.append("safety.max_cohort_rules")
+                reasons.append("Maximum cohort_rules limit (50) reached")
+
         # 6. Spend overrun check on predicted impact
         if intent.predicted.cost_delta_usd > inv.spend.max_daily_usd_per_cloud * 0.5:
             violated.append("spend.max_projected_overrun_pct")

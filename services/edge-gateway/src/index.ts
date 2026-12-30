@@ -31,6 +31,23 @@ export interface RequestFeature {
   error_ratio_recent: number;
   is_authenticated: boolean;
   residency_tag: string;
+  identity_hash: string;
+}
+
+export function identityHashFor(principal: string, salt = process.env.IDENTITY_HASH_SALT ?? "spendshield-default-salt"): string {
+  return crypto.createHash("sha256").update(`${salt}:${principal}`).digest("hex").slice(0, 16);
+}
+
+function extractJwtSub(jwtToken: string): string {
+  try {
+    const parts = jwtToken.split(".");
+    if (parts.length !== 3) return "unknown";
+    const json = Buffer.from(parts[1], "base64url").toString("utf-8");
+    const payload = JSON.parse(json) as { sub?: unknown };
+    return typeof payload.sub === "string" && payload.sub.length > 0 ? payload.sub : "unknown";
+  } catch {
+    return "unknown";
+  }
 }
 
 export interface EdgeAuthResult {
@@ -115,21 +132,25 @@ export class EdgeGateway {
     let tenant = req.tenant ?? "anonymous";
     let tokenAgeSec = 0;
     let isAuthenticated = false;
+    let principal = "anon";
 
     if (req.resolvedAuth && req.resolvedAuth.isAuthenticated) {
       tenant = req.resolvedAuth.tenant;
       tokenAgeSec = Math.max(0, req.resolvedAuth.tokenAgeSec);
       isAuthenticated = true;
+      principal = req.apiKey ? `key:${req.apiKey}` : `tenant:${tenant}`;
     } else if (req.apiKey && this.apiKeys.has(req.apiKey)) {
       const rec = this.apiKeys.get(req.apiKey)!;
       if (rec.active) {
         tenant = rec.tenant;
         tokenAgeSec = Math.max(0, (nowMs - rec.createdAtMs) / 1000);
         isAuthenticated = true;
+        principal = `key:${req.apiKey}`;
       }
     } else if (req.jwtToken && req.jwtToken.startsWith("eyJ") && req.jwtToken.split(".").length === 3) {
       isAuthenticated = true;
       tokenAgeSec = 3600;
+      principal = `jwt:${extractJwtSub(req.jwtToken)}`;
     }
 
     // Track sliding 60s window per tenant
@@ -159,6 +180,7 @@ export class EdgeGateway {
       error_ratio_recent: 0.0,
       is_authenticated: isAuthenticated,
       residency_tag: req.residencyTag ?? "global",
+      identity_hash: identityHashFor(principal),
     };
 
     if (!isAuthenticated && req.endpoint !== "/health") {

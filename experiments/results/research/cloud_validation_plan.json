@@ -1,0 +1,25 @@
+{
+  "mode": "dry_run",
+  "base_url": "http://localhost:8001",
+  "scenario": "mixed",
+  "seed": 42,
+  "scheduled_requests": 600,
+  "max_requests_cap": 2000,
+  "max_usd_cap": 0.5,
+  "predicted": {
+    "total_cost_usd": 0.000722,
+    "p95_latency_ms": 240.0,
+    "legit_success_rate": 1.0,
+    "attack_cost_usd": 0.0,
+    "quota_peak_pct": {
+      "aws": 12.272,
+      "gcp": 10.268
+    },
+    "trusted_success_rate": null,
+    "untrusted_success_rate": null
+  },
+  "conservative_preflight_usd": 0.00722,
+  "schedule_path": "/home/boypablo/Documents/spendshield/experiments/results/research/cloud_validation_schedule.json",
+  "k6_command": "EDGE_URL=http://localhost:8001 SCHEDULE_JSON=/home/boypablo/Documents/spendshield/experiments/results/research/cloud_validation_schedule.json k6 run load-lab/k6_load_test.js",
+  "calibration_report": null
+}

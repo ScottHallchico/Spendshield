@@ -177,7 +177,9 @@ def test_push_config_to_dataplane(monkeypatch):
     eng = ControlPlaneEngine(CloudConfig(mode="local"))
     res = eng.push_config_to_dataplane()
     assert res == {"router": True, "edge_gateway": True}
-    assert len(posted) == 2
+    assert len(posted) == 3
     assert posted[0][0].endswith("/config")
-    assert posted[1][0].endswith("/config/limits")
+    assert posted[1][0].endswith("/config/trust")
+    assert "identity_hashes" in posted[1][2]
+    assert posted[2][0].endswith("/config/limits")
     assert posted[0][1]["x-internal-auth"] == "int-tok"

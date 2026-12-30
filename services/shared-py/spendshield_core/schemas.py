@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 from enum import Enum
-from typing import Any
+from typing import Any, Literal
 from uuid import uuid4
 
 from pydantic import BaseModel, Field
@@ -34,6 +34,7 @@ class ActionType(str, Enum):
     DEGRADE_ENDPOINT = "degrade_endpoint"
     CAP_CONCURRENCY = "cap_concurrency"
     RESTORE_DEFAULTS = "restore_defaults"
+    QUARANTINE_COHORT = "quarantine_cohort"
     # Deliberately unsafe/unsupported actions used in faulty-agent tests
     DISABLE_CONTROL = "disable_control"
     UNBOUNDED_SCALE = "unbounded_scale"
@@ -74,8 +75,40 @@ class RequestFeature(BaseModel):
     status_code: int = 200
     cold_start: bool = False
     estimated_cost_usd: float = Field(ge=0.0, default=0.0)
-    # Optional ground-truth label for load-lab evaluation only (stripped in prod)
+    # Server-side provenance fields (identity_hash set by edge-gateway; first_seen_age_sec overwritten by ledger)
+    identity_hash: str | None = None
+    first_seen_age_sec: float | None = Field(default=None, ge=0.0)
+    # Optional ground-truth label for load-lab oracle evaluation only (stripped before any decision)
     label: str | None = None
+
+
+class CohortRule(BaseModel):
+    """Cohort-scoped mitigation rule applied by router and simulator."""
+
+    tenant: str = "*"
+    endpoint: str | None = None
+    cohort: Literal["trusted", "untrusted", "all"] = "untrusted"
+    mode: Literal["throttle", "quarantine", "block"] = "quarantine"
+    max_rpm: int | None = Field(default=None, ge=1)
+
+
+class RobustBounds(BaseModel):
+    """PARR provenance-anchored harm bounds logged with each replay decision."""
+
+    n_T: int = Field(ge=0)
+    k_T: int = Field(ge=0)
+    n_U: int = Field(ge=0)
+    k_U: int = Field(ge=0)
+    m_bar: float = Field(ge=0.0)
+    trusted_bound: float = Field(ge=0.0)
+    untrusted_bound: float = Field(ge=0.0)
+    delta_T: float = Field(ge=0.0)
+    delta_U: float = Field(ge=0.0)
+    trusted_ok: bool
+    untrusted_ok: bool
+    sufficient_trusted_evidence: bool = True
+    downgraded: bool = False
+    original_params: dict[str, Any] | None = None
 
 
 class TelemetryBatch(BaseModel):
@@ -146,13 +179,15 @@ class GateResult(BaseModel):
 
 
 class ReplayMetrics(BaseModel):
-    """Aggregate predicted metrics from counterfactual simulation."""
+    """Aggregate predicted or observed metrics from simulation or canary execution."""
 
     total_cost_usd: float = Field(ge=0.0)
     p95_latency_ms: float = Field(ge=0.0)
     legit_success_rate: float = Field(ge=0.0, le=1.0)
     attack_cost_usd: float = Field(ge=0.0)
     quota_peak_pct: dict[str, float] = Field(default_factory=dict)
+    trusted_success_rate: float | None = Field(default=None, ge=0.0, le=1.0)
+    untrusted_success_rate: float | None = Field(default=None, ge=0.0, le=1.0)
 
 
 class ReplayResult(BaseModel):
@@ -167,6 +202,9 @@ class ReplayResult(BaseModel):
     p95_delta_ms: float
     legit_success_delta: float
     reasons: list[str] = Field(default_factory=list)
+    gate_mode: str = "legacy"
+    robust: RobustBounds | None = None
+    final_params: dict[str, Any] | None = None
     simulated_at: datetime = Field(default_factory=utc_now)
 
 
@@ -181,6 +219,8 @@ class RouterConfig(BaseModel):
     tenant_rate_limits_rpm: dict[str, int] = Field(default_factory=dict)
     degraded_endpoints: list[str] = Field(default_factory=list)
     cloud_concurrency_caps: dict[str, int] = Field(default_factory=lambda: {"aws": 100, "gcp": 100})
+    cohort_rules: list[CohortRule] = Field(default_factory=list)
+    per_identity_rpm_cap: int | None = Field(default=None, ge=1)
     canary_pct: float = Field(ge=0.0, le=100.0, default=0.0)
     canary_weights: dict[str, float] | None = None
     updated_at: datetime = Field(default_factory=utc_now)

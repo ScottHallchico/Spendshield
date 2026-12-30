@@ -32,6 +32,7 @@ class SafetyInvariants(BaseModel):
             "degrade_endpoint",
             "cap_concurrency",
             "restore_defaults",
+            "quarantine_cohort",
         ]
     )
 
@@ -71,11 +72,33 @@ class ArbiterConfig(BaseModel):
     weights: ArbiterWeights = Field(default_factory=ArbiterWeights)
 
 
+class OnlineCalibrationConfig(BaseModel):
+    enabled: bool = True
+    target_miscoverage: float = 0.10
+    step: float = 0.01
+    delta_untrusted_min: float = 0.01
+    delta_untrusted_max: float = 0.15
+
+
+class RobustReplayConfig(BaseModel):
+    enabled: bool = True
+    delta_trusted: float = 0.01
+    delta_untrusted: float = 0.05
+    min_trusted_requests: int = 30
+    trust_min_age_sec: float = 86400.0
+    trust_min_successes: int = 20
+    newcomer_quantile: float = 0.99
+    default_m_bar: float = 20.0
+    allow_downgrade: bool = True
+    online_calibration: OnlineCalibrationConfig = Field(default_factory=OnlineCalibrationConfig)
+
+
 class InvariantPolicy(BaseModel):
     version: str = "1.0"
     invariants: InvariantsConfig = Field(default_factory=InvariantsConfig)
     staged_commit: StagedCommitConfig = Field(default_factory=StagedCommitConfig)
     arbiter: ArbiterConfig = Field(default_factory=ArbiterConfig)
+    robust_replay: RobustReplayConfig = Field(default_factory=RobustReplayConfig)
 
 
 def load_policy(path: str | Path | None = None) -> InvariantPolicy:

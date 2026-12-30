@@ -22,6 +22,7 @@ invariants:
       - degrade_endpoint
       - cap_concurrency
       - restore_defaults
+      - quarantine_cohort
   quarantine:
     max_concurrency: 5
     min_legitimacy_score_for_normal_route: 0.45
@@ -40,3 +41,20 @@ arbiter:
     availability: 0.45
     cost: 0.35
     risk: 0.20
+
+robust_replay:
+  enabled: true
+  delta_trusted: 0.01
+  delta_untrusted: 0.05
+  min_trusted_requests: 30
+  trust_min_age_sec: 86400
+  trust_min_successes: 20
+  newcomer_quantile: 0.99
+  default_m_bar: 20.0
+  allow_downgrade: true
+  online_calibration:
+    enabled: true
+    target_miscoverage: 0.10
+    step: 0.01
+    delta_untrusted_min: 0.01
+    delta_untrusted_max: 0.15

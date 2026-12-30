@@ -141,3 +141,73 @@ def test_control_plane_api_end_to_end():
     rst = client.post("/ops/restore-defaults")
     assert rst.status_code == 200
     assert rst.json()["restored"] is True
+
+
+def test_control_plane_two_phase_canary_label_strip_and_provenance():
+    from datetime import datetime, timedelta, timezone
+
+    now_box = [datetime(2026, 2, 1, 12, 0, 0, tzinfo=timezone.utc)]
+    eng = ControlPlaneEngine(clock=lambda: now_box[0])
+
+    # Ingest events carrying ground-truth labels and spoofed first_seen_age_sec
+    batch_events = [
+        {
+            "tenant": "tenant-a",
+            "endpoint": "/api/compute",
+            "token_age_sec": 36000,
+            "payload_size_bucket": "small",
+            "rate_bucket": "normal",
+            "requests_per_min": 30,
+            "unique_endpoints_ratio": 0.7,
+            "error_ratio_recent": 0.01,
+            "is_authenticated": True,
+            "first_seen_age_sec": 999999999.0,
+            "label": "legit",
+        }
+        for _ in range(35)
+    ] + [
+        {
+            "tenant": "tenant-dow",
+            "endpoint": "/api/report",
+            "token_age_sec": 15,
+            "payload_size_bucket": "xl",
+            "rate_bucket": "extreme",
+            "requests_per_min": 600,
+            "unique_endpoints_ratio": 0.05,
+            "error_ratio_recent": 0.30,
+            "is_authenticated": False,
+            "first_seen_age_sec": 999999999.0,
+            "label": "attack",
+        }
+        for _ in range(25)
+    ]
+    from spendshield_core.schemas import TelemetryBatch
+
+    eng.ingest_batch(TelemetryBatch(source="pytest", events=batch_events))
+
+    # Labels must be stripped and first_seen_age_sec overwritten server-side
+    recorded = eng.recorder.snapshot(minutes=15, now=now_box[0])
+    assert all(e.label is None for e in recorded)
+    dow_events = [e for e in recorded if e.tenant == "tenant-dow"]
+    assert all((e.first_seen_age_sec or 0.0) < 60.0 for e in dow_events)
+
+    # Cycle 1 stages a canary (does NOT self-promote in the same cycle)
+    c1 = eng.run_cycle()
+    assert c1["canary_pending"] is True
+    assert any(d["commit_stage"] == "canary" for d in c1["decisions"])
+    assert any(d.get("replay_result") and d["replay_result"].get("robust") is not None for d in c1["decisions"])
+
+    # Advance clock past observation_window_seconds (30s) -> Cycle 2 finalizes canary
+    now_box[0] = now_box[0] + timedelta(seconds=35)
+    c2 = eng.run_cycle()
+    assert c2["canary_pending"] is False
+    assert any(d["commit_stage"] in ("promoted", "rolled_back") for d in c2["decisions"])
+
+    # Provenance summary endpoint via TestClient
+    client = TestClient(app)
+    prov = client.get("/provenance/summary")
+    assert prov.status_code == 200
+    pdata = prov.json()
+    assert "trusted_identities" in pdata
+    assert "m_bar" in pdata
+    assert "calibrator" in pdata

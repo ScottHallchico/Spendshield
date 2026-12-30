@@ -90,7 +90,12 @@ export const server = http.createServer(async (req, res) => {
   const chunks: Buffer[] = [];
   for await (const chunk of req) chunks.push(chunk as Buffer);
   const bodyStr = Buffer.concat(chunks).toString("utf-8") || "{}";
-  const body = JSON.parse(bodyStr) as { feature?: Record<string, unknown>; config?: RouterConfig };
+  const body = JSON.parse(bodyStr) as {
+    feature?: Record<string, unknown>;
+    config?: RouterConfig;
+    identity_hashes?: string[];
+    version?: number;
+  };
 
   if (req.method === "POST" && req.url === "/config") {
     if (!isAuthorizedInternal(req.headers)) {
@@ -104,6 +109,19 @@ export const server = http.createServer(async (req, res) => {
     return;
   }
 
+  if (req.method === "POST" && req.url === "/config/trust") {
+    if (!isAuthorizedInternal(req.headers)) {
+      res.writeHead(403, { "content-type": "application/json" });
+      res.end(JSON.stringify({ error: "forbidden_internal_auth" }));
+      return;
+    }
+    const hashes = Array.isArray(body.identity_hashes) ? body.identity_hashes.map(String) : [];
+    router.setTrustedIdentities(hashes);
+    res.writeHead(200, { "content-type": "application/json" });
+    res.end(JSON.stringify({ updated: true, trusted_count: router.trustedCount(), version: body.version ?? null }));
+    return;
+  }
+
   if (req.method === "POST" && req.url === "/route") {
     const feature = body.feature ?? {};
     const score = await scoreFeature(feature);
@@ -113,6 +131,9 @@ export const server = http.createServer(async (req, res) => {
       endpoint,
       legitimacyScore: score,
       residencyTag: String(feature.residency_tag ?? "global"),
+      tenant: typeof feature.tenant === "string" ? feature.tenant : undefined,
+      identityHash: typeof feature.identity_hash === "string" ? feature.identity_hash : undefined,
+      requestsPerMin: typeof feature.requests_per_min === "number" ? feature.requests_per_min : undefined,
     });
 
     if (decision.target === "blocked") {

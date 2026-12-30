@@ -30,3 +30,49 @@ test("WeightedRouter honours residency tags and canary slice", () => {
   assert.equal(canary.target, "gcp");
   assert.equal(canary.canaryApplied, true);
 });
+
+
+test("WeightedRouter applies cohort rules using trusted identity set", () => {
+  const router = new WeightedRouter({
+    cohort_rules: [
+      { tenant: "tenant-public", cohort: "trusted", mode: "throttle", max_rpm: 60 },
+      { tenant: "tenant-public", cohort: "untrusted", mode: "quarantine" },
+    ],
+  });
+  router.setTrustedIdentities(["trusted-id-1"]);
+
+  // Untrusted high-score request on tenant-public is quarantined
+  const untrusted = router.decide({
+    requestId: "u-1",
+    endpoint: "/api/compute",
+    legitimacyScore: 0.92,
+    tenant: "tenant-public",
+    identityHash: "untrusted-id-9",
+    requestsPerMin: 30,
+  });
+  assert.equal(untrusted.target, "quarantine");
+  assert.equal(untrusted.degraded, true);
+
+  // Trusted identity within RPM cap passes to normal cloud routing
+  const trustedOk = router.decide({
+    requestId: "t-1",
+    endpoint: "/api/compute",
+    legitimacyScore: 0.92,
+    tenant: "tenant-public",
+    identityHash: "trusted-id-1",
+    requestsPerMin: 40,
+    sampleUnit: 0.2,
+  });
+  assert.equal(trustedOk.target, "aws");
+
+  // Trusted identity exceeding RPM cap is throttled (blocked)
+  const trustedHigh = router.decide({
+    requestId: "t-2",
+    endpoint: "/api/compute",
+    legitimacyScore: 0.92,
+    tenant: "tenant-public",
+    identityHash: "trusted-id-1",
+    requestsPerMin: 95,
+  });
+  assert.equal(trustedHigh.target, "blocked");
+});

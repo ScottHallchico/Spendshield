@@ -1,0 +1,263 @@
+"""Provenance-Anchored Robust Replay (PARR) gate with dual cohort bounds and downgrade rule."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from typing import Any
+
+from provenance_ledger import ProvenanceLedger, resolve_identity_hash
+from spendshield_core.schemas import (
+    ActionType,
+    CloudName,
+    CloudState,
+    Intent,
+    ReplayResult,
+    RequestFeature,
+    RobustBounds,
+    RouterConfig,
+)
+
+from . import ReplaySimulator, apply_intent_to_config
+
+
+@dataclass
+class ParrConfig:
+    delta_T: float = 0.01
+    delta_U: float = 0.05
+    min_trusted: int = 30
+    allow_downgrade: bool = True
+    m_bar_quantile: float = 0.99
+    default_m_bar: float = 20.0
+
+
+def _is_soft_untrusted_only_action(intent: Intent) -> bool:
+    return (
+        intent.action == ActionType.QUARANTINE_COHORT.value
+        and str(intent.params.get("cohort", "")) == "untrusted"
+    )
+
+
+class RobustReplayGate:
+    """PARR pre-commit certification gate.
+
+    Splits the replay window into trusted (T) and untrusted (U) identities using the server-side
+    ProvenanceLedger. Evaluates k_T / n_T on a T-only replay so adding arbitrary untrusted traffic
+    can never worsen the trusted bound, checks min(m_bar, k_U) / (n_T + m_bar) <= delta_U, and
+    downgrades failing throttle_tenant intents to a cohort-split (throttle T, quarantine U).
+    """
+
+    def __init__(
+        self,
+        sim: ReplaySimulator,
+        ledger: ProvenanceLedger,
+        cfg: ParrConfig | None = None,
+        *,
+        calibrator: Any = None,
+        m_bar_override: float | None = None,
+    ) -> None:
+        self.sim = sim
+        self.ledger = ledger
+        self.cfg = cfg or ParrConfig()
+        self.calibrator = calibrator
+        self.m_bar_override = m_bar_override
+
+    def _active_delta_u(self) -> float:
+        if self.calibrator is not None and hasattr(self.calibrator, "delta_U"):
+            return float(self.calibrator.delta_U)
+        return self.cfg.delta_U
+
+    def _active_m_bar(self) -> float:
+        if self.m_bar_override is not None:
+            return float(self.m_bar_override)
+        return self.ledger.newcomer_quantile(
+            q=self.cfg.m_bar_quantile,
+            default=self.cfg.default_m_bar,
+        )
+
+    def _evaluate_once(
+        self,
+        intent: Intent,
+        window: list[RequestFeature],
+        t_events: list[RequestFeature],
+        u_ids: set[str],
+        trusted_set: set[str],
+        current_config: RouterConfig,
+        cloud_states: dict[CloudName, CloudState],
+        *,
+        window_sec: float,
+        downgraded: bool = False,
+        original_params: dict[str, Any] | None = None,
+    ) -> tuple[ReplayResult, RobustBounds]:
+        candidate_cfg = apply_intent_to_config(current_config, intent)
+
+        # 1. Trusted-only paired replay (invariant to arbitrary untrusted traffic)
+        t_base_out = self.sim.execute(
+            t_events, current_config, cloud_states, trusted=trusted_set, window_sec=window_sec
+        )
+        t_prop_out = self.sim.execute(
+            t_events, candidate_cfg, cloud_states, trusted=trusted_set, window_sec=window_sec
+        )
+        n_T = len(t_events)
+        k_T = sum(1 for b, p in zip(t_base_out, t_prop_out) if b.ok and not p.ok)
+
+        # 2. Full-window paired replay for k_U and resource checks (p95, cost, quota)
+        full_base_out = self.sim.execute(
+            window, current_config, cloud_states, trusted=trusted_set, window_sec=window_sec
+        )
+        full_prop_out = self.sim.execute(
+            window, candidate_cfg, cloud_states, trusted=trusted_set, window_sec=window_sec
+        )
+        n_U = len(window) - n_T
+        k_U = sum(
+            1
+            for ev, b, p in zip(window, full_base_out, full_prop_out)
+            if ev.request_id in u_ids and b.ok and not p.ok
+        )
+
+        baseline = self.sim.aggregate(full_base_out, window, cloud_states, trusted=trusted_set)
+        proposed = self.sim.aggregate(full_prop_out, window, cloud_states, trusted=trusted_set)
+
+        m_bar = self._active_m_bar()
+        delta_T = self.cfg.delta_T
+        delta_U = self._active_delta_u()
+
+        soft_only = _is_soft_untrusted_only_action(intent)
+        sufficient_trusted = soft_only or (n_T >= self.cfg.min_trusted)
+
+        if n_T > 0:
+            trusted_bound = round(k_T / n_T, 6)
+        else:
+            trusted_bound = 0.0 if soft_only else 1.0
+
+        untrusted_bound = round(min(m_bar, float(k_U)) / max(1.0, float(n_T) + m_bar), 6)
+
+        trusted_ok = sufficient_trusted and (trusted_bound <= delta_T)
+        untrusted_ok = untrusted_bound <= delta_U
+
+        cost_delta = round(proposed.total_cost_usd - baseline.total_cost_usd, 6)
+        p95_delta = round(proposed.p95_latency_ms - baseline.p95_latency_ms, 2)
+        t_base_sr = baseline.trusted_success_rate if baseline.trusted_success_rate is not None else baseline.legit_success_rate
+        t_prop_sr = proposed.trusted_success_rate if proposed.trusted_success_rate is not None else proposed.legit_success_rate
+        success_delta = round(t_prop_sr - t_base_sr, 4)
+
+        reasons: list[str] = []
+        inv = self.sim.policy.invariants
+
+        if not sufficient_trusted:
+            reasons.append(f"Insufficient trusted evidence: n_T={n_T} < min_trusted={self.cfg.min_trusted}")
+        elif trusted_bound > delta_T:
+            reasons.append(f"PARR trusted harm bound {trusted_bound:.4f} (k_T={k_T}/{n_T}) > delta_T={delta_T:.4f}")
+
+        if not untrusted_ok:
+            reasons.append(
+                f"PARR untrusted newcomer harm bound {untrusted_bound:.4f} "
+                f"(min(m_bar={m_bar:.1f}, k_U={k_U})/(n_T+m_bar)) > delta_U={delta_U:.4f}"
+            )
+
+        # Retain resource & capacity checks on the full window
+        if proposed.p95_latency_ms > inv.availability.max_p95_latency_ms and p95_delta > 0:
+            reasons.append(
+                f"Proposed p95 latency {proposed.p95_latency_ms:.1f}ms > {inv.availability.max_p95_latency_ms}ms"
+            )
+        if cost_delta > 0.05 and success_delta <= 0.005:
+            reasons.append(f"Proposed action increases replay cost by ${cost_delta:.4f} without availability gain")
+
+        for cname, peak in proposed.quota_peak_pct.items():
+            if (100.0 - peak) < inv.safety.quota_floor_pct_per_cloud and peak > baseline.quota_peak_pct.get(cname, 0.0):
+                reasons.append(f"Proposed action pushes {cname} quota to {peak:.1f}% (breaches floor)")
+
+        bounds = RobustBounds(
+            n_T=n_T,
+            k_T=k_T,
+            n_U=n_U,
+            k_U=k_U,
+            m_bar=round(m_bar, 2),
+            trusted_bound=trusted_bound,
+            untrusted_bound=untrusted_bound,
+            delta_T=round(delta_T, 4),
+            delta_U=round(delta_U, 4),
+            trusted_ok=trusted_ok,
+            untrusted_ok=untrusted_ok,
+            sufficient_trusted_evidence=sufficient_trusted,
+            downgraded=downgraded,
+            original_params=original_params,
+        )
+
+        result = ReplayResult(
+            intent_id=intent.intent_id,
+            passed=(len(reasons) == 0),
+            sample_size=len(window),
+            baseline=baseline,
+            proposed=proposed,
+            cost_delta_usd=cost_delta,
+            p95_delta_ms=p95_delta,
+            legit_success_delta=success_delta,
+            reasons=reasons,
+            gate_mode="parr",
+            robust=bounds,
+            final_params=dict(intent.params) if downgraded else None,
+        )
+        return result, bounds
+
+    def evaluate(
+        self,
+        intent: Intent,
+        window: list[RequestFeature],
+        current_config: RouterConfig,
+        cloud_states: dict[CloudName, CloudState],
+        *,
+        window_start: datetime | None = None,
+        window_sec: float = 60.0,
+        oracle_labels_map: Any = None,  # unused; kept for GateAdapter signature compatibility
+    ) -> ReplayResult:
+        del oracle_labels_map
+        ws = window_start or (min((e.ts for e in window), default=datetime.now(timezone.utc)))
+        trusted_set = self.ledger.trusted_set(ws)
+
+        t_events: list[RequestFeature] = []
+        u_ids: set[str] = set()
+        for ev in window:
+            if resolve_identity_hash(ev) in trusted_set:
+                t_events.append(ev)
+            else:
+                u_ids.add(ev.request_id)
+
+        result, bounds = self._evaluate_once(
+            intent,
+            window,
+            t_events,
+            u_ids,
+            trusted_set,
+            current_config,
+            cloud_states,
+            window_sec=window_sec,
+        )
+
+        # Downgrade rule: if ONLY the untrusted bound failed on a throttle_tenant action, split into
+        # throttle(trusted) + quarantine(untrusted) and re-evaluate once.
+        if (
+            self.cfg.allow_downgrade
+            and bounds.trusted_ok
+            and not bounds.untrusted_ok
+            and intent.action == ActionType.THROTTLE_TENANT.value
+            and not bool(intent.params.get("cohort_split", False))
+        ):
+            downgraded_params = dict(intent.params)
+            downgraded_params["cohort_split"] = True
+            downgraded_intent = intent.model_copy(update={"params": downgraded_params})
+            down_res, _ = self._evaluate_once(
+                downgraded_intent,
+                window,
+                t_events,
+                u_ids,
+                trusted_set,
+                current_config,
+                cloud_states,
+                window_sec=window_sec,
+                downgraded=True,
+                original_params=dict(intent.params),
+            )
+            return down_res
+
+        return result
