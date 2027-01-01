@@ -38,7 +38,7 @@ from invariant_gate import InvariantGate
 from legitimacy_scorer import LegitimacyScorer
 from replay_simulator import ReplaySimulator, apply_intent_to_config
 from replay_simulator.canary import CanaryEnvironment, split_canary_slice
-from replay_simulator.robust import ActiveAction
+from replay_simulator.robust import ActiveAction, ParrConfig, RobustReplayGate
 from scenarios import TimelineWorkload, generate_timeline
 from spendshield_agents import Arbiter, FinOpsAgent, PlacementAgent, TrafficAnalystAgent
 from spendshield_core.cohorts import resolve_identity_hash
@@ -178,6 +178,7 @@ def run_episode(
     calibrator_factory: Callable[[InvariantPolicy], Any] | None = None,
     plain_reference: list[TickOracleRecord] | None = None,
     disable_canary: bool = False,
+    enable_recheck: bool | None = None,
     drift_tick: int | None = None,
     drift_latency_mult: float = 1.0,
 ) -> EpisodeResult:
@@ -231,7 +232,28 @@ def run_episode(
 
     base_cfg = cfg.model_copy(deep=True)
     active_actions: list[ActiveAction] = []
-    supports_recheck = replay_gate is not None and hasattr(replay_gate, "recheck_active")
+    # Post-promotion re-check as an independent factor across all gate-based baselines
+    if enable_recheck is False:
+        rechecker: Any = None
+    elif replay_gate is not None and hasattr(replay_gate, "recheck_active"):
+        rechecker = replay_gate
+    elif enable_recheck is True and ledger is not None:
+        rr = pol.robust_replay
+        rechecker = RobustReplayGate(
+            sim,
+            ledger,
+            ParrConfig(
+                delta_T=rr.delta_trusted,
+                delta_U=rr.delta_untrusted,
+                min_trusted=rr.min_trusted_requests,
+                allow_downgrade=rr.allow_downgrade,
+                m_bar_quantile=rr.newcomer_quantile,
+                default_m_bar=rr.default_m_bar,
+            ),
+        )
+    else:
+        rechecker = None
+    supports_recheck = rechecker is not None
 
     is_adaptive_baseline = baseline not in ("plain_autoscaler", "static_rate_limit", "rules_only", "trusted_allowlist")
 
@@ -381,7 +403,7 @@ def run_episode(
 
         # 3b. Continuously re-evaluate active promoted actions on current trusted-cohort traffic (PARR)
         if supports_recheck and active_actions and not commit_ctrl.has_pending() and replay_window:
-            active_actions, cfg, recheck_events = replay_gate.recheck_active(
+            active_actions, cfg, recheck_events = rechecker.recheck_active(
                 active_actions,
                 base_cfg,
                 replay_window,

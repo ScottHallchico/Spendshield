@@ -457,22 +457,22 @@
               <td>Eliminates stealth veto poisoning via T/U split</td>
             </tr>
             <tr class="is-best">
-              <td><strong>RQ2</strong> · Fair Shared-Ledger (<code>flash_crowd_newcomers</code> + A3)</td>
-              <td>81.32% trusted · 39.91% newcomer ($0.00000 att)</td>
-              <td><strong>99.35% trusted · 99.66% newcomer</strong> ($0.00012 att)</td>
-              <td>Other gates cut attack cost by harming legit traffic; PARR preserves availability (ties A4/aged A5)</td>
+              <td><strong>2×4 · Gate Effect</strong> (<code>recheck=0</code>, A2–A6)</td>
+              <td>81.32% trusted · 39.91% newcomer</td>
+              <td><strong>93.32% trusted · 79.89% newcomer</strong></td>
+              <td>+12.0 pp trusted / +40.0 pp newcomer without post-promotion re-check</td>
             </tr>
             <tr>
-              <td><strong>RQ3</strong> · Flash Crowd + Stealth (30 seeds)</td>
-              <td>81.22% trusted · 40.33% newcomer ($0.00000 att)</td>
-              <td><strong>99.55% aged (≥24h)</strong> · 91.35% all · 60.90% newcomer ($0.00013 att)</td>
-              <td>All drops vs. ≥24h come from &lt;24h accounts hitting quarantine-pool 429 shedding</td>
+              <td><strong>2×4 · With Re-check</strong> (<code>recheck=1</code>, A2/A6)</td>
+              <td>99.57% trusted · $0.00071–$0.00124 att</td>
+              <td><strong>99.35% trusted · $0.00032–$0.00049 att</strong></td>
+              <td>Re-check closes the availability gap (+0.0 pp ≥24h); PARR keeps lower A2/A6 cost, ties A3–A5</td>
             </tr>
             <tr>
-              <td><strong>RQ4</strong> · Sleeper Aging Cost (A5, &lt;24h)</td>
-              <td>Bypassed at &ge;24h ($0.00149 dmg)</td>
-              <td><strong>$2,423–$25,135</strong> attacker cost / $1 dmg</td>
-              <td>Cuts damage until attacker pays to age IDs &gt;24h; downgrade cuts TTM 120s → 87.3s in throttle-only scenario</td>
+              <td><strong>RQ3 · Flash + Stealth</strong> (<code>recheck=1</code>)</td>
+              <td>94.44% all · 99.55% ≥24h · 61.55% newcomer</td>
+              <td>91.35% all · <strong>99.55% ≥24h</strong> · 60.90% newcomer</td>
+              <td>All gates protect ≥24h equally with re-check; PARR trails −3.09 pp on &lt;24h accounts</td>
             </tr>
           </tbody>
         </table>

@@ -70,6 +70,7 @@ def run_baseline_episode(
     m_bar_override: float | None = None,
     disable_calibration: bool = False,
     disable_canary: bool = False,
+    enable_recheck: bool | None = None,
     drift_tick: int | None = None,
     drift_latency_mult: float = 1.0,
 ) -> EpisodeResult:
@@ -130,6 +131,7 @@ def run_baseline_episode(
         calibrator_factory=calibrator_factory,
         plain_reference=plain_reference,
         disable_canary=disable_canary,
+        enable_recheck=enable_recheck,
         drift_tick=drift_tick,
         drift_latency_mult=drift_latency_mult,
     )
