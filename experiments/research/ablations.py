@@ -18,6 +18,9 @@ class AblationSpec:
     disable_canary: bool = False
     trust_min_age_sec: float | None = None
     m_bar_scale: float | None = None
+    scenario: str = "flash_crowd_newcomers"
+    drift_tick: int | None = None
+    drift_latency_mult: float = 1.0
 
 
 ABLATION_SPECS: list[AblationSpec] = [
@@ -25,6 +28,11 @@ ABLATION_SPECS: list[AblationSpec] = [
     AblationSpec("parr_no_downgrade", allow_downgrade=False),
     AblationSpec("parr_no_calibration", disable_calibration=True),
     AblationSpec("parr_no_canary", disable_canary=True),
+    # Targeted stress pairs that directly exercise downgrade (high m_bar) and calibration (mid-episode drift)
+    AblationSpec("downgrade_stress_on", allow_downgrade=True, m_bar_scale=2.0),
+    AblationSpec("downgrade_stress_off", allow_downgrade=False, m_bar_scale=2.0),
+    AblationSpec("calibration_drift_on", disable_calibration=False, drift_tick=6, drift_latency_mult=2.5),
+    AblationSpec("calibration_drift_off", disable_calibration=True, drift_tick=6, drift_latency_mult=2.5),
     AblationSpec("trust_age_1h", trust_min_age_sec=3600.0),
     AblationSpec("trust_age_6h", trust_min_age_sec=21600.0),
     AblationSpec("trust_age_24h", trust_min_age_sec=86400.0),
@@ -41,12 +49,12 @@ def run_ablation_task(args: tuple[str, int, int, list[int] | None]) -> dict[str,
     spec = next(s for s in ABLATION_SPECS if s.name == spec_name)
 
     adv_plain = make_adversary(AdversaryConfig(kind="A3", attack_fraction=0.45, knowledge=Knowledge.FEATURES, seed=seed))
-    plain_ep = run_baseline_episode("plain_autoscaler", "flash_crowd_newcomers", seed, ticks=ticks, adversary=adv_plain, arrival=arrival)
+    plain_ep = run_baseline_episode("plain_autoscaler", spec.scenario, seed, ticks=ticks, adversary=adv_plain, arrival=arrival)
 
     adv = make_adversary(AdversaryConfig(kind="A3", attack_fraction=0.45, knowledge=Knowledge.FEATURES, seed=seed))
     ep: EpisodeResult = run_baseline_episode(
         "parr",
-        "flash_crowd_newcomers",
+        spec.scenario,
         seed,
         ticks=ticks,
         adversary=adv,
@@ -57,9 +65,14 @@ def run_ablation_task(args: tuple[str, int, int, list[int] | None]) -> dict[str,
         m_bar_scale=spec.m_bar_scale,
         disable_calibration=spec.disable_calibration,
         disable_canary=spec.disable_canary,
+        drift_tick=spec.drift_tick,
+        drift_latency_mult=spec.drift_latency_mult,
     )
+    reverted_n = sum(1 for d in ep.decision_trace if d.get("stage") == "reverted")
+    expired_n = sum(1 for d in ep.decision_trace if d.get("stage") == "expired")
     return {
         "ablation": spec.name,
+        "scenario": spec.scenario,
         "seed": seed,
         "trusted_legit_success": ep.trusted_legit_success_rate,
         "newcomer_legit_success": ep.newcomer_legit_success_rate if ep.newcomer_legit_success_rate is not None else 1.0,
@@ -69,4 +82,6 @@ def run_ablation_task(args: tuple[str, int, int, list[int] | None]) -> dict[str,
         "ttm_censored": ep.ttm_censored,
         "rolled_back": ep.rolled_back,
         "promoted": ep.promoted,
+        "reverted": reverted_n,
+        "expired": expired_n,
     }

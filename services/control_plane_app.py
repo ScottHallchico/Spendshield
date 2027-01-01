@@ -49,7 +49,7 @@ from provenance_ledger import ProvenanceLedger, resolve_identity_hash
 from replay_simulator import ReplaySimulator
 from replay_simulator.calibration import OnlineRiskCalibrator
 from replay_simulator.canary import CanaryEnvironment, split_canary_slice
-from replay_simulator.robust import ParrConfig, RobustReplayGate
+from replay_simulator.robust import ActiveAction, ParrConfig, RobustReplayGate
 from spendshield_agents import (
     Arbiter,
     FinOpsAgent,
@@ -197,6 +197,8 @@ class ControlPlaneEngine:
             hard_block_threshold=self.policy.invariants.quarantine.hard_block_score_threshold,
             quarantine_max_concurrency=self.policy.invariants.quarantine.max_concurrency,
         )
+        self._base_router_config = self.router_config.model_copy(deep=True)
+        self._active_actions: list[ActiveAction] = []
         self._last_ingest_route_counts: dict[str, int] = {"aws": 0, "gcp": 0, "quarantine": 0, "blocked": 0}
 
     @staticmethod
@@ -559,6 +561,8 @@ class ControlPlaneEngine:
 
         final_out = self.commit_ctrl.evaluate_and_finalize(observed, control_baseline=control_baseline)
         self.router_config = final_out.active_config
+        if final_out.stage == CommitStage.PROMOTED and self._pending_intent is not None and self.policy.robust_replay.enabled:
+            self._active_actions.append(ActiveAction(intent=self._pending_intent, promoted_at=now))
 
         if self.policy.robust_replay.online_calibration.enabled and t_ctrl_sr is not None and t_can_sr is not None:
             self.calibrator.update(trusted_success_control=t_ctrl_sr, trusted_success_canary=t_can_sr)
@@ -616,6 +620,18 @@ class ControlPlaneEngine:
             }
 
         window_start = cur_now - timedelta(seconds=self.ledger.window_sec)
+        if self.policy.robust_replay.enabled and self._active_actions and recent:
+            self._active_actions, self.router_config, recheck_events = self.robust_gate.recheck_active(
+                self._active_actions,
+                self._base_router_config,
+                recent,
+                states,
+                now=cur_now,
+                window_start=window_start,
+                window_sec=max(10.0, self.ledger.window_sec),
+            )
+            if recheck_events:
+                pushed = self.push_config_to_dataplane()
         trusted_ids = self.ledger.trusted_set(window_start)
         untrusted_share = (
             sum(1 for e in recent if resolve_identity_hash(e) not in trusted_ids) / len(recent)
@@ -861,6 +877,8 @@ class ControlPlaneEngine:
             hard_block_threshold=self.policy.invariants.quarantine.hard_block_score_threshold,
             quarantine_max_concurrency=self.policy.invariants.quarantine.max_concurrency,
         )
+        self._base_router_config = self.router_config.model_copy(deep=True)
+        self._active_actions = []
         self.push_config_to_dataplane()
         return self.router_config
 

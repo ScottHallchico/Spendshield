@@ -38,6 +38,7 @@ from invariant_gate import InvariantGate
 from legitimacy_scorer import LegitimacyScorer
 from replay_simulator import ReplaySimulator, apply_intent_to_config
 from replay_simulator.canary import CanaryEnvironment, split_canary_slice
+from replay_simulator.robust import ActiveAction
 from scenarios import TimelineWorkload, generate_timeline
 from spendshield_agents import Arbiter, FinOpsAgent, PlacementAgent, TrafficAnalystAgent
 from spendshield_core.cohorts import resolve_identity_hash
@@ -226,6 +227,10 @@ def run_episode(
     else:
         cfg = RouterConfig(weights={"aws": 50.0, "gcp": 50.0}, quarantine_threshold=0.45, hard_block_threshold=0.15)
 
+    base_cfg = cfg.model_copy(deep=True)
+    active_actions: list[ActiveAction] = []
+    supports_recheck = replay_gate is not None and hasattr(replay_gate, "recheck_active")
+
     is_adaptive_baseline = baseline not in ("plain_autoscaler", "static_rate_limit", "rules_only", "trusted_allowlist")
 
     window_buf: deque[list[RequestFeature]] = deque(maxlen=window_ticks)
@@ -329,6 +334,8 @@ def run_episode(
                     harmful_rolled_back += 1
             elif out.stage == CommitStage.PROMOTED:
                 promoted_total += 1
+                if supports_recheck:
+                    active_actions.append(ActiveAction(intent=pending_intent_ref, promoted_at=tick_start))  # type: ignore[name-defined]
 
             # Update Phase 4 calibrator strictly on trusted-cohort canary outcomes
             if (
@@ -367,6 +374,28 @@ def run_episode(
         window_buf.append(obs_scored)
         replay_window = [ev for chunk in window_buf for ev in chunk]
         window_sec_actual = float(len(window_buf) * wl.tick_sec)
+
+        # 3b. Continuously re-evaluate active promoted actions on current trusted-cohort traffic (PARR)
+        if supports_recheck and active_actions and not commit_ctrl.has_pending() and replay_window:
+            active_actions, cfg, recheck_events = replay_gate.recheck_active(
+                active_actions,
+                base_cfg,
+                replay_window,
+                wl.cloud_states,
+                now=tick_start,
+                window_start=window_start,
+                window_sec=window_sec_actual,
+            )
+            for rc in recheck_events:
+                decision_trace.append(
+                    {
+                        "tick": tick,
+                        "action": rc["action"],
+                        "params": rc["params"],
+                        "stage": rc["stage"],
+                        "outcome": rc["outcome"],
+                    }
+                )
 
         # 4. Decision step when no canary is pending
         if is_adaptive_baseline and not commit_ctrl.has_pending() and replay_window:
@@ -435,6 +464,8 @@ def run_episode(
                     if disable_canary:
                         cfg = apply_intent_to_config(cfg, eff_intent)
                         promoted_total += 1
+                        if supports_recheck:
+                            active_actions.append(ActiveAction(intent=eff_intent, promoted_at=tick_start))
                         decision_log.append(eff_intent, gres, rres, CommitStage.PROMOTED, "promoted_no_canary")
                         decision_trace.append(
                             {"tick": tick, "action": eff_intent.action, "params": eff_intent.params, "stage": "promoted", "outcome": "promoted_no_canary"}
@@ -499,6 +530,8 @@ def run_episode(
                     if disable_canary:
                         cfg = apply_intent_to_config(cfg, eff_intent)
                         promoted_total += 1
+                        if supports_recheck:
+                            active_actions.append(ActiveAction(intent=eff_intent, promoted_at=tick_start))
                         decision_log.append(eff_intent, gres, rres, CommitStage.PROMOTED, "promoted_no_canary")
                         decision_trace.append(
                             {"tick": tick, "action": eff_intent.action, "params": eff_intent.params, "stage": "promoted", "outcome": "promoted_no_canary"}

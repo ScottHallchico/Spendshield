@@ -43,8 +43,12 @@ from stats import bootstrap_ci, holm_bonferroni, paired_wilcoxon
 from workloads import load_workload_arrival
 
 
-def _rq2_worker(args: tuple[str, str, int, int, list[int] | None]) -> dict[str, Any]:
-    baseline, adv_kind, seed, ticks, arrival = args
+RQ2_SCENARIOS = ["flash_crowd_newcomers", "flash_crowd", "normal_load"]
+MBAR_MULTIPLIERS = [0.1, 0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 3.0, 4.0]
+
+
+def _rq2_worker(args: tuple[str, str, str, int, int, list[int] | None]) -> dict[str, Any]:
+    baseline, scenario, adv_kind, seed, ticks, arrival = args
     adv_plain = make_adversary(
         AdversaryConfig(
             kind=adv_kind,  # type: ignore[arg-type]
@@ -56,7 +60,7 @@ def _rq2_worker(args: tuple[str, str, int, int, list[int] | None]) -> dict[str, 
         )
     )
     plain_ep = run_baseline_episode(
-        "plain_autoscaler", "normal_load", seed, ticks=ticks, adversary=adv_plain, arrival=arrival
+        "plain_autoscaler", scenario, seed, ticks=ticks, adversary=adv_plain, arrival=arrival
     )
     if baseline == "plain_autoscaler":
         ep = plain_ep
@@ -72,9 +76,10 @@ def _rq2_worker(args: tuple[str, str, int, int, list[int] | None]) -> dict[str, 
             )
         )
         ep = run_baseline_episode(
-            baseline, "normal_load", seed, ticks=ticks, adversary=adv, arrival=arrival, plain_reference=plain_ep.per_tick
+            baseline, scenario, seed, ticks=ticks, adversary=adv, arrival=arrival, plain_reference=plain_ep.per_tick
         )
     return {
+        "scenario": scenario,
         "baseline": baseline,
         "adversary": adv_kind,
         "seed": seed,
@@ -89,6 +94,39 @@ def _rq2_worker(args: tuple[str, str, int, int, list[int] | None]) -> dict[str, 
         "decision_latency_p95_ms": ep.decision_latency_p95_ms,
         "attacker_spend_usd": ep.attacker_spend_usd,
         "attacker_cost_per_damage_usd": ep.attacker_cost_per_damage_usd if ep.attacker_cost_per_damage_usd is not None else "",
+        "reverted": sum(1 for d in ep.decision_trace if d.get("stage") == "reverted"),
+        "expired": sum(1 for d in ep.decision_trace if d.get("stage") == "expired"),
+    }
+
+
+def _mbar_worker(args: tuple[float, int, int, list[int] | None]) -> dict[str, Any]:
+    mult, seed, ticks, arrival = args
+    adv_plain = make_adversary(AdversaryConfig(kind="A3", attack_fraction=0.45, knowledge=Knowledge.FEATURES, seed=seed))
+    plain_ep = run_baseline_episode("plain_autoscaler", "flash_crowd_newcomers", seed, ticks=ticks, adversary=adv_plain, arrival=arrival)
+    adv = make_adversary(AdversaryConfig(kind="A3", attack_fraction=0.45, knowledge=Knowledge.FEATURES, seed=seed))
+    ep = run_baseline_episode(
+        "parr",
+        "flash_crowd_newcomers",
+        seed,
+        ticks=ticks,
+        adversary=adv,
+        arrival=arrival,
+        plain_reference=plain_ep.per_tick,
+        m_bar_scale=mult,
+    )
+    downgraded = any(
+        bool((d.get("params") or {}).get("cohort_split", False)) for d in ep.decision_trace
+    )
+    return {
+        "mbar_multiplier": mult,
+        "seed": seed,
+        "trusted_legit_success": ep.trusted_legit_success_rate,
+        "newcomer_legit_success": ep.newcomer_legit_success_rate if ep.newcomer_legit_success_rate is not None else 1.0,
+        "attack_cost_usd": ep.attack_cost_usd,
+        "total_cost_usd": ep.total_cost_usd,
+        "ttm_sec": ep.ttm_sec,
+        "downgraded": int(downgraded),
+        "reverted": sum(1 for d in ep.decision_trace if d.get("stage") == "reverted"),
     }
 
 
@@ -266,22 +304,34 @@ def run_suite(
             )
             summary["rq1"] = rq1_res
 
-    # --- RQ2: Trusted & newcomer harm across baselines under A2-A6 ---
+    # --- RQ2: Trusted & newcomer harm across attack+flash-crowd scenarios (+ normal_load control) ---
     if suite in ("rq2", "all"):
         adv_list = ["A2", "A3", "A6"] if quick else ["A2", "A3", "A4", "A5", "A6"]
-        tasks = [(b, a, s, ticks, arrival) for b in RESEARCH_BASELINES for a in adv_list for s in seed_list]
+        sc_rq2 = ["flash_crowd_newcomers", "normal_load"] if quick else RQ2_SCENARIOS
+        tasks = [
+            (b, sc, a, s, ticks, arrival)
+            for sc in sc_rq2
+            for b in RESEARCH_BASELINES
+            for a in adv_list
+            for s in seed_list
+        ]
         rq2_rows = _run_parallel(_rq2_worker, tasks, workers)
         _write_csv(target_dir / "rq2.csv", rq2_rows)
 
-        rq2_summary: dict[str, Any] = {}
-        for adv_k in adv_list:
-            rq2_summary[adv_k] = {
-                "trusted_legit_success": _compare_parr_vs_baselines(rq2_rows, "trusted_legit_success", "adversary", adv_k),
-                "newcomer_legit_success": _compare_parr_vs_baselines(rq2_rows, "newcomer_legit_success", "adversary", adv_k),
-                "attack_cost_usd": _compare_parr_vs_baselines(rq2_rows, "attack_cost_usd", "adversary", adv_k),
-                "ttm_sec": _compare_parr_vs_baselines(rq2_rows, "ttm_sec", "adversary", adv_k),
-            }
-        summary["rq2"] = rq2_summary
+        rq2_by_scenario: dict[str, dict[str, Any]] = {}
+        for sc in sc_rq2:
+            sc_rows = [r for r in rq2_rows if r["scenario"] == sc]
+            rq2_by_scenario[sc] = {}
+            for adv_k in adv_list:
+                rq2_by_scenario[sc][adv_k] = {
+                    "trusted_legit_success": _compare_parr_vs_baselines(sc_rows, "trusted_legit_success", "adversary", adv_k),
+                    "newcomer_legit_success": _compare_parr_vs_baselines(sc_rows, "newcomer_legit_success", "adversary", adv_k),
+                    "attack_cost_usd": _compare_parr_vs_baselines(sc_rows, "attack_cost_usd", "adversary", adv_k),
+                    "ttm_sec": _compare_parr_vs_baselines(sc_rows, "ttm_sec", "adversary", adv_k),
+                }
+        summary["rq2_by_scenario"] = rq2_by_scenario
+        # Keep top-level rq2 pointing to primary attack+flash-crowd scenario for dashboard compatibility
+        summary["rq2"] = rq2_by_scenario.get("flash_crowd_newcomers", next(iter(rq2_by_scenario.values())))
 
     # --- RQ3: Robustness cost under flash_crowd_newcomers and flash_plus_stealth ---
     if suite in ("rq3", "all"):
@@ -350,13 +400,81 @@ def run_suite(
                 "newcomer_legit_success": bootstrap_ci([float(r["newcomer_legit_success"]) for r in sub]),
                 "attack_cost_usd": bootstrap_ci([float(r["attack_cost_usd"]) for r in sub]),
                 "ttm_sec": bootstrap_ci([float(r["ttm_sec"]) for r in sub]),
+                "reverted_total": sum(int(r.get("reverted", 0)) for r in sub),
+                "expired_total": sum(int(r.get("expired", 0)) for r in sub),
             }
         summary["ablations"] = abl_summary
+
+        # --- m_bar sensitivity curve (relative to attack-free historical estimate, never tuned on eval seeds) ---
+        m_mults = [0.25, 0.5, 1.0, 2.0, 4.0] if quick else MBAR_MULTIPLIERS
+        m_seeds = seed_list[: (2 if quick else min(15, n_seeds))]
+        m_tasks = [(m, s, ticks, arrival) for m in m_mults for s in m_seeds]
+        m_rows = _run_parallel(_mbar_worker, m_tasks, workers)
+        _write_csv(target_dir / "mbar_sensitivity.csv", m_rows)
+        m_summary: list[dict[str, Any]] = []
+        for m in m_mults:
+            sub = [r for r in m_rows if abs(float(r["mbar_multiplier"]) - m) < 1e-9]
+            m_summary.append(
+                {
+                    "mbar_multiplier": m,
+                    "trusted_legit_success": bootstrap_ci([float(r["trusted_legit_success"]) for r in sub]),
+                    "newcomer_legit_success": bootstrap_ci([float(r["newcomer_legit_success"]) for r in sub]),
+                    "attack_cost_usd": bootstrap_ci([float(r["attack_cost_usd"]) for r in sub]),
+                    "downgrade_rate": round(sum(int(r["downgraded"]) for r in sub) / max(1, len(sub)), 4),
+                    "reverted_total": sum(int(r["reverted"]) for r in sub),
+                }
+            )
+        summary["mbar_sensitivity"] = m_summary
+        plot_mbar = _try_plot_mbar(m_summary, target_dir)
+        summary["mbar_plot_path"] = (
+            str(plot_mbar.resolve().relative_to(_ROOT.resolve())).replace("\\", "/")
+            if plot_mbar is not None
+            else None
+        )
 
     (target_dir / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True), encoding="utf-8")
     _write_markdown_report(summary, target_dir / "REPORT_RESEARCH.md")
     print(f"Wrote research summary to {target_dir / 'summary.json'}")
     return summary
+
+
+def _try_plot_mbar(m_summary: list[dict[str, Any]], out_dir: Path) -> Path | None:
+    try:
+        import matplotlib
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+    except Exception:
+        return None
+    xs = [r["mbar_multiplier"] for r in m_summary]
+    t_ys = [r["trusted_legit_success"]["mean"] * 100 for r in m_summary]
+    n_ys = [r["newcomer_legit_success"]["mean"] * 100 for r in m_summary]
+    d_ys = [r["downgrade_rate"] * 100 for r in m_summary]
+    c_ys = [r["attack_cost_usd"]["mean"] * 1000 for r in m_summary]
+
+    fig, axes = plt.subplots(1, 2, figsize=(11, 4.2))
+    axes[0].plot(xs, t_ys, marker="o", label="Trusted legit success (%)")
+    axes[0].plot(xs, n_ys, marker="s", label="Newcomer legit success (%)")
+    axes[0].plot(xs, d_ys, marker="^", linestyle="--", label="Downgrade rate (%)")
+    axes[0].axvline(1.0, color="gray", linestyle=":", label="Attack-free estimate (1.0x)")
+    axes[0].set_xlabel("m̄ Multiplier (vs. attack-free q99 estimate)")
+    axes[0].set_ylabel("Rate (%)")
+    axes[0].set_title("PARR Sensitivity to m̄ (flash_crowd_newcomers + A3)")
+    axes[0].grid(True, alpha=0.3)
+    axes[0].legend(fontsize=8)
+
+    axes[1].plot(xs, c_ys, marker="d", color="tab:red", label="Attack cost (mUSD)")
+    axes[1].axvline(1.0, color="gray", linestyle=":", label="Attack-free estimate (1.0x)")
+    axes[1].set_xlabel("m̄ Multiplier (vs. attack-free q99 estimate)")
+    axes[1].set_ylabel("Attack Cost (mUSD)")
+    axes[1].set_title("Attack Cost vs. m̄")
+    axes[1].grid(True, alpha=0.3)
+    axes[1].legend(fontsize=8)
+
+    plt.tight_layout()
+    out_file = out_dir / "mbar_sensitivity.png"
+    fig.savefig(out_file, dpi=140)
+    plt.close(fig)
+    return out_file
 
 
 def _fmt_ci(ci_dict: dict[str, Any], pct: bool = False, usd: bool = False) -> str:
@@ -391,7 +509,27 @@ def _write_markdown_report(summary: dict[str, Any], out_path: Path) -> None:
             ]
         )
 
-    if "rq2" in summary:
+    if "rq2_by_scenario" in summary:
+        lines.append("## RQ2: Provenance-Bounded Harm Across Attack+Flash-Crowd Scenarios & Control (95% Bootstrap CI, Paired Wilcoxon + Holm)")
+        lines.append("")
+        for sc_name, sc_metrics in summary["rq2_by_scenario"].items():
+            label = " (control)" if sc_name == "normal_load" else " (attack + flash crowd)"
+            lines.append(f"### Scenario `{sc_name}`{label}")
+            lines.append("")
+            for adv_k, metrics in sc_metrics.items():
+                lines.append(f"#### Adversary {adv_k}")
+                lines.append("")
+                lines.append("| Baseline | Trusted Legit Success | Newcomer Legit Success | Attack Cost (USD) | Attack Cost p_holm vs PARR |")
+                lines.append("|---|---:|---:|---:|---:|")
+                for b in RESEARCH_BASELINES:
+                    t_ci = _fmt_ci(metrics["trusted_legit_success"][b]["ci95"], pct=True)
+                    n_ci = _fmt_ci(metrics["newcomer_legit_success"][b]["ci95"], pct=True)
+                    c_ci = _fmt_ci(metrics["attack_cost_usd"][b]["ci95"], usd=True)
+                    w = metrics["attack_cost_usd"][b].get("wilcoxon_vs_parr")
+                    p_str = f"{w['p_holm']:.4f}" if w else "ref"
+                    lines.append(f"| `{b}` | {t_ci} | {n_ci} | {c_ci} | {p_str} |")
+                lines.append("")
+    elif "rq2" in summary:
         lines.append("## RQ2: Provenance-Bounded Harm Across Adversaries (95% Bootstrap CI, Paired Wilcoxon + Holm)")
         lines.append("")
         for adv_k, metrics in summary["rq2"].items():
@@ -441,13 +579,29 @@ def _write_markdown_report(summary: dict[str, Any], out_path: Path) -> None:
     if "ablations" in summary:
         lines.append("## PARR Ablations")
         lines.append("")
-        lines.append("| Variant | Trusted Legit Success | Newcomer Legit Success | Attack Cost (USD) | TTM (s) |")
-        lines.append("|---|---:|---:|---:|---:|")
+        lines.append("| Variant | Trusted Legit Success | Newcomer Legit Success | Attack Cost (USD) | TTM (s) | Reverted | Expired |")
+        lines.append("|---|---:|---:|---:|---:|---:|---:|")
         for name, m in summary["ablations"].items():
             lines.append(
                 f"| `{name}` | {_fmt_ci(m['trusted_legit_success'], pct=True)} | "
                 f"{_fmt_ci(m['newcomer_legit_success'], pct=True)} | "
-                f"{_fmt_ci(m['attack_cost_usd'], usd=True)} | {_fmt_ci(m['ttm_sec'])} |"
+                f"{_fmt_ci(m['attack_cost_usd'], usd=True)} | {_fmt_ci(m['ttm_sec'])} | "
+                f"{m.get('reverted_total', 0)} | {m.get('expired_total', 0)} |"
+            )
+        lines.append("")
+
+    if "mbar_sensitivity" in summary:
+        lines.append("## m̄ Sensitivity Curve (`flash_crowd_newcomers` + A3)")
+        lines.append("")
+        lines.append("m̄ is estimated strictly from earlier attack-free windows (never tuned on evaluation seeds). Theoretical downgrade cliff: `m̄* = (delta_U / (1 - delta_U)) * n_T`.")
+        lines.append("")
+        lines.append("| m̄ Multiplier | Trusted Legit Success | Newcomer Legit Success | Attack Cost (USD) | Downgrade Rate | Reverted |")
+        lines.append("|---:|---:|---:|---:|---:|---:|")
+        for row in summary["mbar_sensitivity"]:
+            lines.append(
+                f"| {row['mbar_multiplier']:.2f}× | {_fmt_ci(row['trusted_legit_success'], pct=True)} | "
+                f"{_fmt_ci(row['newcomer_legit_success'], pct=True)} | "
+                f"{_fmt_ci(row['attack_cost_usd'], usd=True)} | {row['downgrade_rate']*100:.1f}% | {row['reverted_total']} |"
             )
         lines.append("")
 

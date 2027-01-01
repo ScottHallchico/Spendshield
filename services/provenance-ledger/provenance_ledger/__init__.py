@@ -64,9 +64,10 @@ class ProvenanceLedger:
         self.window_sec = float(window_sec)
         self.max_identities = int(max_identities)
         self._records: OrderedDict[str, IdentityRecord] = OrderedDict()
-        # Historical per-window newcomer counts: (window_start_iso, count, attack_suspected)
+        # Historical per-window newcomer request counts: (window_start_iso, count, attack_suspected)
         self._window_history: deque[tuple[str, int, bool]] = deque(maxlen=2048)
         self._current_window_newcomers: dict[str, set[str]] = {}
+        self._current_window_newcomer_requests: dict[str, int] = {}
 
     def _bucket_key(self, ts: datetime) -> str:
         epoch_sec = int(ts.timestamp())
@@ -104,12 +105,16 @@ class ProvenanceLedger:
                 )
                 self._records[id_hash] = rec
                 self._evict_if_needed()
-                # Track newcomer arrival in its time bucket
+                # Track newcomer arrival and request volume in its time bucket
                 bkey = self._bucket_key(ts)
                 self._current_window_newcomers.setdefault(bkey, set()).add(id_hash)
+                self._current_window_newcomer_requests[bkey] = (
+                    self._current_window_newcomer_requests.get(bkey, 0) + 1
+                )
                 if len(self._current_window_newcomers) > 64:
                     oldest_key = next(iter(self._current_window_newcomers))
                     self._current_window_newcomers.pop(oldest_key, None)
+                    self._current_window_newcomer_requests.pop(oldest_key, None)
             else:
                 self._records.move_to_end(id_hash)
                 rec.last_seen = max(rec.last_seen, ts)
@@ -118,6 +123,12 @@ class ProvenanceLedger:
                     rec.success_count += 1
                     if rec.qualified_at is None and rec.success_count >= self.trust_min_successes:
                         rec.qualified_at = ts
+                # Count requests from identities not yet trusted at this window boundary
+                bkey = self._bucket_key(ts)
+                if not self.trusted_at(id_hash, ts):
+                    self._current_window_newcomer_requests[bkey] = (
+                        self._current_window_newcomer_requests.get(bkey, 0) + 1
+                    )
 
             server_age = max(0.0, (ts - rec.first_seen).total_seconds())
             updated.append(
@@ -215,10 +226,13 @@ class ProvenanceLedger:
         attack_suspected: bool,
         newcomer_count: int | None = None,
     ) -> None:
-        """Record a completed window's newcomer count, tagging suspected attacks so m_bar excludes them."""
+        """Record a completed window's newcomer request volume, tagging suspected attacks so m_bar excludes them."""
         ws = window_start if window_start.tzinfo is not None else window_start.replace(tzinfo=timezone.utc)
         bkey = self._bucket_key(ws)
-        cnt = newcomer_count if newcomer_count is not None else len(self._current_window_newcomers.get(bkey, set()))
+        if newcomer_count is not None:
+            cnt = newcomer_count
+        else:
+            cnt = self._current_window_newcomer_requests.get(bkey, 0)
         self._window_history.append((ws.isoformat(), int(cnt), bool(attack_suspected)))
 
     def newcomer_quantile(

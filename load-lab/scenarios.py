@@ -279,15 +279,27 @@ def _build_legit_prehistory(rng: random.Random, base_epoch: datetime) -> tuple[
     identities: list[tuple[str, str]] = []  # (tenant, identity_hash)
 
     pops = [("tenant-a", 40), ("tenant-b", 30), ("tenant-public", 200)]
+    # Stratified synthetic age buckets (hours) so trust-age ablations (1h/6h/24h/72h) meaningfully partition T vs U.
+    age_buckets_hours: list[tuple[float, float]] = (
+        [(0.2, 0.9)] * 10
+        + [(1.5, 5.5)] * 15
+        + [(7.0, 22.0)] * 20
+        + [(26.0, 70.0)] * 25
+        + [(75.0, 336.0)] * 30
+    )
+    seq_idx = 0
     for tenant, count in pops:
         for idx in range(count):
             id_hash = deterministic_id_hash(f"{tenant}:established-{idx}")
-            age_days = rng.uniform(2.0, 14.0)
-            first_seen = base_epoch - timedelta(days=age_days)
-            last_seen = base_epoch - timedelta(minutes=rng.uniform(1.0, 60.0))
-            req_cnt = rng.randint(40, 400)
-            succ_cnt = max(25, int(req_cnt * rng.uniform(0.95, 1.0)))
-            qualified_at = first_seen + timedelta(hours=rng.uniform(1.0, 12.0))
+            lo_h, hi_h = age_buckets_hours[seq_idx % len(age_buckets_hours)]
+            seq_idx += 1
+            age_hours = rng.uniform(lo_h, hi_h)
+            first_seen = base_epoch - timedelta(hours=age_hours)
+            last_seen = base_epoch - timedelta(minutes=rng.uniform(1.0, min(60.0, max(2.0, age_hours * 15.0))))
+            req_cnt = rng.randint(40, 400) if age_hours >= 24.0 else rng.randint(25, 80)
+            succ_cnt = max(20, int(req_cnt * rng.uniform(0.95, 1.0)))
+            qual_offset_h = min(age_hours * 0.5, rng.uniform(0.05, 12.0))
+            qualified_at = first_seen + timedelta(hours=qual_offset_h)
             prehistory.append(
                 IdentityHistory(
                     identity_hash=id_hash,

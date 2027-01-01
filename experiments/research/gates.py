@@ -183,3 +183,24 @@ class ParrGate:
             window_sec=window_sec,
             oracle_labels_map=oracle_labels_map,
         )
+
+    def recheck_active(
+        self,
+        active_actions: list[Any],
+        base_config: RouterConfig,
+        window: list[RequestFeature],
+        cloud_states: dict[CloudName, CloudState],
+        *,
+        now: datetime,
+        window_start: datetime | None = None,
+        window_sec: float = 60.0,
+    ) -> tuple[list[Any], RouterConfig, list[dict[str, Any]]]:
+        return self.inner.recheck_active(
+            active_actions,
+            base_config,
+            window,
+            cloud_states,
+            now=now,
+            window_start=window_start,
+            window_sec=window_sec,
+        )

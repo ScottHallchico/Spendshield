@@ -59,8 +59,11 @@ def run_baseline_episode(
     parr_allow_downgrade: bool = True,
     trust_min_age_sec: float | None = None,
     m_bar_scale: float | None = None,
+    m_bar_override: float | None = None,
     disable_calibration: bool = False,
     disable_canary: bool = False,
+    drift_tick: int | None = None,
+    drift_latency_mult: float = 1.0,
 ) -> EpisodeResult:
     pol = load_policy()
 
@@ -83,8 +86,8 @@ def run_baseline_episode(
 
         def _parr_factory(sim, ledger, p, cal):
             rr = p.robust_replay
-            m_override = None
-            if m_bar_scale is not None:
+            m_override = m_bar_override
+            if m_override is None and m_bar_scale is not None:
                 base_m = ledger.newcomer_quantile(q=rr.newcomer_quantile, default=rr.default_m_bar)
                 m_override = max(1.0, round(base_m * m_bar_scale, 2))
             return ParrGate(
@@ -117,4 +120,6 @@ def run_baseline_episode(
         calibrator_factory=calibrator_factory,
         plain_reference=plain_reference,
         disable_canary=disable_canary,
+        drift_tick=drift_tick,
+        drift_latency_mult=drift_latency_mult,
     )

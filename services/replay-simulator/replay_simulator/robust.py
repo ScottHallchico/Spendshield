@@ -31,6 +31,22 @@ class ParrConfig:
     default_m_bar: float = 20.0
 
 
+@dataclass
+class ActiveAction:
+    """Tracks a promoted mitigation intent for continuous trusted-cohort re-validation and TTL expiry."""
+
+    intent: Intent
+    promoted_at: datetime
+
+
+def compose_active_config(base_config: RouterConfig, actions: list[ActiveAction]) -> RouterConfig:
+    """Deterministically apply all active promoted actions onto ``base_config``."""
+    cfg = base_config.model_copy(deep=True)
+    for act in actions:
+        cfg = apply_intent_to_config(cfg, act.intent)
+    return cfg
+
+
 def _is_soft_untrusted_only_action(intent: Intent) -> bool:
     return (
         intent.action == ActionType.QUARANTINE_COHORT.value
@@ -261,3 +277,84 @@ class RobustReplayGate:
             return down_res
 
         return result
+
+    def recheck_active(
+        self,
+        active_actions: list[ActiveAction],
+        base_config: RouterConfig,
+        window: list[RequestFeature],
+        cloud_states: dict[CloudName, CloudState],
+        *,
+        now: datetime,
+        window_start: datetime | None = None,
+        window_sec: float = 60.0,
+    ) -> tuple[list[ActiveAction], RouterConfig, list[dict[str, Any]]]:
+        """Re-evaluate active promoted actions on current trusted-cohort traffic and revert/expire violations.
+
+        Strictly label-free: uses only server-side ``ProvenanceLedger.trusted_set(window_start)``
+        and compares each active action's counterfactual harm ``k_T / n_T`` against ``delta_T``.
+        """
+        if not active_actions:
+            return [], base_config.model_copy(deep=True), []
+
+        ws = window_start or min((e.ts for e in window), default=now)
+        trusted_set = self.ledger.trusted_set(ws)
+        t_events = [ev for ev in window if resolve_identity_hash(ev) in trusted_set]
+        n_T = len(t_events)
+
+        events_log: list[dict[str, Any]] = []
+        surviving: list[ActiveAction] = []
+
+        # 1. TTL expiry pass
+        for act in active_actions:
+            age_sec = (now - act.promoted_at).total_seconds()
+            if age_sec >= float(act.intent.ttl_seconds):
+                events_log.append(
+                    {
+                        "action": act.intent.action,
+                        "params": dict(act.intent.params),
+                        "stage": "expired",
+                        "outcome": f"ttl_expired:{age_sec:.0f}s>={act.intent.ttl_seconds}s",
+                        "intent": act.intent,
+                    }
+                )
+            else:
+                surviving.append(act)
+
+        # 2. Trusted-cohort harm re-check pass (remove violating actions iteratively)
+        if n_T >= self.cfg.min_trusted and surviving:
+            idx = 0
+            while idx < len(surviving):
+                act = surviving[idx]
+                cfg_with = compose_active_config(base_config, surviving)
+                others = surviving[:idx] + surviving[idx + 1 :]
+                cfg_without = compose_active_config(base_config, others)
+
+                t_base_out = self.sim.execute(
+                    t_events, cfg_without, cloud_states, trusted=trusted_set, window_sec=window_sec
+                )
+                t_act_out = self.sim.execute(
+                    t_events, cfg_with, cloud_states, trusted=trusted_set, window_sec=window_sec
+                )
+                k_T = sum(1 for b, a in zip(t_base_out, t_act_out) if b.ok and not a.ok)
+                trusted_harm = k_T / n_T
+                if trusted_harm > self.cfg.delta_T:
+                    events_log.append(
+                        {
+                            "action": act.intent.action,
+                            "params": dict(act.intent.params),
+                            "stage": "reverted",
+                            "outcome": (
+                                f"trusted_bound_breached:{trusted_harm:.4f}"
+                                f"(k_T={k_T}/{n_T})>delta_T={self.cfg.delta_T:.4f}"
+                            ),
+                            "intent": act.intent,
+                        }
+                    )
+                    surviving.pop(idx)
+                    # Do not increment idx; re-check next shifted element
+                else:
+                    idx += 1
+
+        effective_cfg = compose_active_config(base_config, surviving)
+        return surviving, effective_cfg, events_log
