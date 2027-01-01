@@ -6,6 +6,7 @@ import hashlib
 import random
 from dataclasses import dataclass
 
+from spendshield_core.cohorts import resolve_identity_hash
 from spendshield_core.policy import InvariantPolicy, load_policy
 from spendshield_core.pricing import CloudPricingModel, DEFAULT_PRICING_MODEL
 from spendshield_core.schemas import CloudName, CloudState, ReplayMetrics, RequestFeature, RouterConfig
@@ -128,12 +129,12 @@ class CanaryEnvironment:
             )
 
         n_t_can = (
-            sum(1 for e in c_ev if (e.identity_hash or f"tenant:{e.tenant}") in trusted)
+            sum(1 for e in c_ev if resolve_identity_hash(e) in trusted)
             if trusted is not None
             else 0
         )
         n_t_ctl = (
-            sum(1 for e in b_ev if (e.identity_hash or f"tenant:{e.tenant}") in trusted)
+            sum(1 for e in b_ev if resolve_identity_hash(e) in trusted)
             if trusted is not None
             else 0
         )

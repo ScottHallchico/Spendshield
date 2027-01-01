@@ -266,13 +266,24 @@ def run_rq1_sweep(
 
     plot_path = _try_plot_rq1(rows, target_dir)
 
+    try:
+        csv_rel = str(csv_path.resolve().relative_to(_ROOT.resolve())).replace("\\", "/")
+    except ValueError:
+        csv_rel = str(csv_path)
+    plot_rel = None
+    if plot_path is not None:
+        try:
+            plot_rel = str(plot_path.resolve().relative_to(_ROOT.resolve())).replace("\\", "/")
+        except ValueError:
+            plot_rel = str(plot_path)
+
     summary = {
         "decision": go_decision,
         "a3_features_30pct_veto_rate": a3_veto,
         "a4_features_30pct_false_approval_rate": a4_fa,
         "rows": len(rows),
-        "csv_path": str(csv_path),
-        "plot_path": str(plot_path) if plot_path else None,
+        "csv_path": csv_rel,
+        "plot_path": plot_rel,
     }
     (target_dir / "rq1_summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
     print(

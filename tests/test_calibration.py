@@ -17,9 +17,11 @@ def test_online_calibrator_tightens_under_drift_and_tracks_target_risk():
         delta_U_max=0.15,
     )
 
-    # 1. Under injected drift (trusted canary harm = 0.04 > delta_T=0.01), delta_U must decrease
+    # 1. Exact ACI step check (no hidden multiplier): err_t=1 -> delta = step * (target - 1) = -0.009
     before = cal.delta_U
-    for _ in range(3):
+    cal.update(trusted_success_control=0.99, trusted_success_canary=0.95)
+    assert cal.delta_U == round(before + 0.01 * (0.10 - 1.0), 5)
+    for _ in range(2):
         cal.update(trusted_success_control=0.99, trusted_success_canary=0.95)
     assert cal.delta_U < before
 

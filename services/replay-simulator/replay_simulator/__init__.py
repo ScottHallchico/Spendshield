@@ -6,7 +6,7 @@ import hashlib
 from dataclasses import dataclass
 from typing import Callable, Iterable
 
-from spendshield_core.cohorts import match_cohort_rule
+from spendshield_core.cohorts import match_cohort_rule, resolve_identity_hash
 from spendshield_core.policy import InvariantPolicy, load_policy
 from spendshield_core.pricing import CloudPricingModel, DEFAULT_PRICING_MODEL
 from spendshield_core.schemas import (
@@ -140,7 +140,7 @@ def _score_legit_proxy(ev: RequestFeature) -> bool:
 
 
 def _event_identity_key(ev: RequestFeature) -> str:
-    return ev.identity_hash or f"tenant:{ev.tenant}"
+    return resolve_identity_hash(ev)
 
 
 class ReplaySimulator:

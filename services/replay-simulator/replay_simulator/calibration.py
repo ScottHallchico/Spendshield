@@ -56,7 +56,7 @@ class OnlineRiskCalibrator:
         err_t = 1.0 if observed_harm > self.delta_T else 0.0
 
         before = self.delta_U
-        after = before + self.step * (self.target_miscoverage - err_t) * 10.0
+        after = before + self.step * (self.target_miscoverage - err_t)
         after = round(max(self.delta_U_min, min(self.delta_U_max, after)), 5)
         self.delta_U = after
 

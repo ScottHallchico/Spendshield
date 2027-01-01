@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import hashlib
 import json
 from collections import OrderedDict, deque
 from dataclasses import dataclass
@@ -12,17 +11,8 @@ from typing import Any, Iterable
 
 import numpy as np
 
+from spendshield_core.cohorts import fallback_identity_hash, resolve_identity_hash
 from spendshield_core.schemas import RequestFeature, RouteTarget
-
-
-def fallback_identity_hash(tenant: str) -> str:
-    """Deterministic fallback identity hash when edge-gateway did not attach identity_hash."""
-    digest = hashlib.sha256(tenant.encode("utf-8")).hexdigest()[:16]
-    return f"tenant:{digest}"
-
-
-def resolve_identity_hash(ev: RequestFeature) -> str:
-    return ev.identity_hash if ev.identity_hash else fallback_identity_hash(ev.tenant)
 
 
 @dataclass

@@ -103,3 +103,41 @@ def test_cloud_validation_dry_run_and_live_safety_guards(tmp_path: Path):
             live=False,
             out_dir=tmp_path,
         )
+
+
+def test_sleeper_respects_explicit_zero_aging_even_with_gate_knowledge():
+    """Regression: RQ4 aging_days=0.0 must produce no prehistory even for Knowledge.GATE."""
+    import random
+    from adversaries import AdversaryConfig, Knowledge, make_adversary
+    from scenarios import BASE_EPOCH
+    from datetime import timedelta
+
+    adv = make_adversary(
+        AdversaryConfig(
+            kind="A5",
+            knowledge=Knowledge.GATE,
+            aging_days=0.0,
+            aging_req_per_day=0,
+            n_identities=10,
+            seed=42,
+        )
+    )
+    assert adv.prehistory(BASE_EPOCH - timedelta(days=7), BASE_EPOCH, random.Random(42)) == []
+
+
+def test_oracle_label_gate_preserves_labels_across_rolling_window():
+    """Regression: oracle_label_gate must not default previous-tick attack requests to 'legit'."""
+    from adversaries import AdversaryConfig, Knowledge, make_adversary
+    from baselines import run_baseline_episode
+    from workloads import load_workload_arrival
+
+    arrival, _ = load_workload_arrival(None, seed=42, ticks=16)
+    adv_oracle = make_adversary(
+        AdversaryConfig(kind="A3", attack_fraction=0.45, knowledge=Knowledge.FEATURES, seed=3000)
+    )
+    ep_oracle = run_baseline_episode("oracle_label_gate", "normal_load", 3000, ticks=16, adversary=adv_oracle, arrival=arrival)
+
+    # With rolling labels preserved, OracleLabelGate must approve throttle_tenant into canary
+    # (even though the label-free canary subsequently rolls it back without provenance).
+    assert any(d["action"] == "throttle_tenant" and d["stage"] == "canary" for d in ep_oracle.decision_trace)
+    assert not any(d["action"] == "throttle_tenant" and d["stage"] == "rejected" for d in ep_oracle.decision_trace)

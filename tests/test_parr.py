@@ -248,3 +248,22 @@ def test_decision_log_hash_chain_covers_parr_bounds():
     ok, msg = dlog.verify_chain()
     assert ok is False
     assert "Tampered" in msg
+
+
+def test_fallback_identity_hash_matches_across_ledger_and_simulator():
+    """When identity_hash is None, ledger and simulator must derive the same fallback key."""
+    from provenance_ledger import fallback_identity_hash, resolve_identity_hash
+    from replay_simulator import _event_identity_key
+
+    ev = RequestFeature(
+        request_id="no-hash-1",
+        ts=BASE_EPOCH,
+        tenant="tenant-a",
+        endpoint="/api/compute",
+        token_age_sec=3600.0,
+        payload_size_bucket="small",
+        rate_bucket="normal",
+        requests_per_min=20.0,
+        identity_hash=None,
+    )
+    assert _event_identity_key(ev) == resolve_identity_hash(ev) == fallback_identity_hash("tenant-a")

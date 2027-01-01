@@ -40,6 +40,7 @@ from replay_simulator import ReplaySimulator, apply_intent_to_config
 from replay_simulator.canary import CanaryEnvironment, split_canary_slice
 from scenarios import TimelineWorkload, generate_timeline
 from spendshield_agents import Arbiter, FinOpsAgent, PlacementAgent, TrafficAnalystAgent
+from spendshield_core.cohorts import resolve_identity_hash
 from spendshield_core.policy import InvariantPolicy, load_policy
 from spendshield_core.pricing import DEFAULT_PRICING_MODEL
 from spendshield_core.schemas import (
@@ -275,14 +276,12 @@ def run_episode(
         )
         cursor += n_c
 
+    # Accumulate oracle labels across the rolling replay window (never passed to non-oracle decision code)
+    labels_by_id: dict[str, str] = dict(static_labels)
+
     for tick in range(len(wl.events_by_tick)):
         tick_start = wl.base_epoch + timedelta(seconds=tick * wl.tick_sec)
         obs_scored = list(static_scored_by_tick[tick])
-        labels_by_id: dict[str, str] = {
-            ev.request_id: static_labels[ev.request_id]
-            for ev in obs_scored
-            if ev.request_id in static_labels
-        }
 
         # Dynamic adversary injection for tick >= onset_tick
         if wl.adversary is not None and tick >= wl.onset_tick:
@@ -377,7 +376,7 @@ def run_episode(
 
             untrusted_share: float | None = None
             if trusted_now is not None and replay_window:
-                u_cnt = sum(1 for e in replay_window if (e.identity_hash or f"tenant:{e.tenant}") not in trusted_now)
+                u_cnt = sum(1 for e in replay_window if resolve_identity_hash(e) not in trusted_now)
                 untrusted_share = u_cnt / len(replay_window)
 
             cls = ta.classify(replay_window, cfg.quarantine_threshold)

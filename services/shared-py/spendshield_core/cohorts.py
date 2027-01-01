@@ -1,10 +1,22 @@
-"""Single source of truth for cohort-scoped routing rule matching."""
+"""Single source of truth for cohort-scoped routing rule matching and identity hashing."""
 
 from __future__ import annotations
 
+import hashlib
 from typing import Sequence
 
 from .schemas import CohortRule, RequestFeature
+
+
+def fallback_identity_hash(tenant: str) -> str:
+    """Deterministic fallback identity hash when edge-gateway did not attach identity_hash."""
+    digest = hashlib.sha256(tenant.encode("utf-8")).hexdigest()[:16]
+    return f"tenant:{digest}"
+
+
+def resolve_identity_hash(ev: RequestFeature) -> str:
+    """Return the server-stamped identity hash, or the deterministic tenant fallback."""
+    return ev.identity_hash if ev.identity_hash else fallback_identity_hash(ev.tenant)
 
 
 def match_cohort_rule(

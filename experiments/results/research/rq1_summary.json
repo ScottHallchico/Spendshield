@@ -3,6 +3,6 @@
   "a3_features_30pct_veto_rate": 0.25,
   "a4_features_30pct_false_approval_rate": 0.0,
   "rows": 648,
-  "csv_path": "/home/boypablo/Documents/spendshield/experiments/results/research/rq1.csv",
-  "plot_path": null
+  "csv_path": "experiments/results/research/rq1.csv",
+  "plot_path": "experiments/results/research/rq1_veto_false_approval.png"
 }

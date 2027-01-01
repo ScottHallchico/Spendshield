@@ -301,12 +301,6 @@ class SleeperAdversary(BaseAdversary):
     def prehistory(self, start: datetime, end: datetime, rng: random.Random) -> list[IdentityHistory]:
         aging_days = self.cfg.aging_days
         req_per_day = self.cfg.aging_req_per_day
-        if self.cfg.knowledge == Knowledge.GATE:
-            # Knowledgeable sleeper ages just past default 24h / 20-success trust bar if not overridden
-            if aging_days <= 0.0:
-                aging_days = 1.1
-            if req_per_day <= 0:
-                req_per_day = 20
 
         if aging_days <= 0.0 or req_per_day <= 0:
             return []
