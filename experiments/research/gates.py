@@ -98,16 +98,22 @@ class CCVStyleGate:
     ) -> None:
         self.sim = sim
         self.alpha = float(alpha)
-        # Default warm-started non-conformity residuals from benign replay-vs-canary variance
-        self.residuals: list[float] = list(residuals) if residuals else [
-            0.004, 0.006, 0.008, 0.011, 0.005, 0.009, 0.013, 0.007, 0.010, 0.014,
-            0.006, 0.012, 0.008, 0.015, 0.009, 0.011, 0.007, 0.016, 0.010, 0.012,
-        ]
+        # Online non-conformity residuals |predicted_delta - observed_canary_delta|.
+        # Starts empty (no hardcoded magic values) unless explicitly supplied for offline tests.
+        self.residuals: list[float] = list(residuals) if residuals is not None else []
+
+    def update_residual(self, predicted_delta: float, observed_delta: float) -> float:
+        """Record a live label-free replay-vs-canary residual to calibrate q_hat online."""
+        err = abs(float(predicted_delta) - float(observed_delta))
+        self.residuals.append(err)
+        if len(self.residuals) > 200:
+            self.residuals.pop(0)
+        return self.q_hat
 
     @property
     def q_hat(self) -> float:
         if not self.residuals:
-            return 0.015
+            return 0.0
         n = len(self.residuals)
         level = min(1.0, ((1.0 - self.alpha) * (n + 1)) / n)
         return float(np.quantile(np.array(self.residuals, dtype=float), level))

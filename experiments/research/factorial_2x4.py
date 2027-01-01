@@ -205,11 +205,15 @@ def run_factorial(
 
     tasks: list[tuple[str, str, str, str, bool, int, int, list[int] | None]] = []
     for sc, adv in RQ2_CELLS:
+        for s in seed_list:
+            tasks.append(("RQ2", sc, adv, "plain_autoscaler", False, s, ticks, arrival))
         for g in GATE_BASELINES:
             for rc in (False, True):
                 for s in seed_list:
                     tasks.append(("RQ2", sc, adv, g, rc, s, ticks, arrival))
     for sc, adv in RQ3_CELLS:
+        for s in seed_list:
+            tasks.append(("RQ3", sc, adv, "plain_autoscaler", False, s, ticks, arrival))
         for g in GATE_BASELINES:
             for rc in (False, True):
                 for s in seed_list:
@@ -241,10 +245,61 @@ def run_factorial(
     }
 
     all_cells = [("RQ2", sc, adv) for sc, adv in RQ2_CELLS] + [("RQ3", sc, adv) for sc, adv in RQ3_CELLS]
+    losses: list[dict[str, Any]] = []
+    ccv_diff_cells = 0
+    ccv_total_cells = 0
     for tag, sc, adv in all_cells:
         sub = [r for r in rows if r["suite"] == tag and r["scenario"] == sc and r["adversary"] == adv]
         key = f"{tag}:{sc}:{adv}"
-        summary["scenarios"][key] = {m: compute_decomposition(sub, m) for m in metrics}
+        dec_map = {m: compute_decomposition(sub, m) for m in metrics}
+        # Add plain_autoscaler reference mean & CI per metric
+        plain_vals = {
+            m: bootstrap_ci([float(r[m]) for r in sub if r["gate"] == "plain_autoscaler"])
+            for m in metrics
+        }
+        dec_map["plain_autoscaler"] = plain_vals
+        summary["scenarios"][key] = dec_map
+
+        # Audit every cell where PARR (recheck=1) strictly loses to any baseline (higher cost or lower avail by > 1e-4)
+        for m in metrics:
+            parr_mean = dec_map[m]["cells"]["parr|recheck=1"]["mean"]
+            higher_is_better = (m != "attack_cost_usd")
+            # Compare vs plain_autoscaler
+            pl_mean = plain_vals[m]["mean"]
+            if (higher_is_better and parr_mean < pl_mean - 1e-4) or (not higher_is_better and parr_mean > pl_mean + 1e-6):
+                losses.append({
+                    "scenario": key,
+                    "metric": m,
+                    "vs": "plain_autoscaler",
+                    "parr_on": parr_mean,
+                    "other": pl_mean,
+                    "diff": round(parr_mean - pl_mean, 6),
+                })
+            # Compare vs other gate baselines at recheck=1
+            for b in ("replay_gate", "ccv_conformal", "oracle_label_gate"):
+                b_mean = dec_map[m]["cells"][f"{b}|recheck=1"]["mean"]
+                if (higher_is_better and parr_mean < b_mean - 1e-4) or (not higher_is_better and parr_mean > b_mean + 1e-6):
+                    losses.append({
+                        "scenario": key,
+                        "metric": m,
+                        "vs": f"{DISPLAY_NAME.get(b, b)}@rc1",
+                        "parr_on": parr_mean,
+                        "other": b_mean,
+                        "diff": round(parr_mean - b_mean, 6),
+                    })
+
+        # Count how often ccv_conformal differs from replay_gate
+        for rc in (0, 1):
+            ccv_total_cells += 1
+            c_t = dec_map["trusted_legit_success"]["cells"][f"ccv_conformal|recheck={rc}"]["mean"]
+            r_t = dec_map["trusted_legit_success"]["cells"][f"replay_gate|recheck={rc}"]["mean"]
+            c_c = dec_map["attack_cost_usd"]["cells"][f"ccv_conformal|recheck={rc}"]["mean"]
+            r_c = dec_map["attack_cost_usd"]["cells"][f"replay_gate|recheck={rc}"]["mean"]
+            if abs(c_t - r_t) > 1e-6 or abs(c_c - r_c) > 1e-7:
+                ccv_diff_cells += 1
+
+    summary["parr_losses_at_recheck1"] = losses
+    summary["ccv_vs_replay_diff_scenario_cells"] = {"differing": ccv_diff_cells, "total": ccv_total_cells}
 
     (target_dir / "factorial_2x4_summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True), encoding="utf-8")
     _write_markdown(summary, target_dir / "REPORT_FACTORIAL_2X4.md")
@@ -259,17 +314,45 @@ def _write_markdown(summary: dict[str, Any], out_path: Path) -> None:
         f"- Design: `{summary['design']}` | Seeds: **{summary['seeds']}** | Ticks/episode: **{summary['ticks']}**",
         f"- Workload arrival source: `{summary['workload_trace']['source']}` ({summary['workload_trace']['note']})",
         f"- **Oracle baseline note:** {summary['oracle_note']}",
-        "- Every gate-based baseline receives the exact same `ProvenanceLedger`, candidate actions, and (when `recheck=1`) the exact same full-window total-harm `recheck_active()` + TTL expiry.",
+        "- **Label-free re-check limitation:** Extending `recheck_active()` with the `delta_U` bound prevents genuine newcomer overflow harm **without reading labels**, so it cannot distinguish a real newcomer flash crowd from a stealth attacker surge inside `U` (reverting an overflowing quarantine admits stealth traffic up to `m_bar`).",
+        f"- **CCV vs. replay_gate:** Online replay-vs-canary residual calibration caused `ccv_conformal` to differ from `replay_gate` in **{summary.get('ccv_vs_replay_diff_scenario_cells', {}).get('differing', 0)}/{summary.get('ccv_vs_replay_diff_scenario_cells', {}).get('total', 0)}** scenario×recheck cells.",
+        "- Every gate-based baseline receives the exact same `ProvenanceLedger`, candidate actions, and (when `recheck=1`) the exact same full-window total-harm `recheck_active()` (both `delta_T` and `delta_U`) + TTL expiry.",
         "",
     ]
+    if "parr_losses_at_recheck1" in summary:
+        lines.extend([
+            "## Cells Where PARR (`recheck=1`) Loses",
+            "",
+            "| Scenario | Metric | Opponent | PARR (rc=1) | Opponent | Diff (PARR − Opp) |",
+            "|---|---|---|---:|---:|---:|",
+        ])
+        for row in summary["parr_losses_at_recheck1"]:
+            if row["metric"] == "attack_cost_usd":
+                p_s, o_s, d_s = f"${row['parr_on']:.5f}", f"${row['other']:.5f}", f"${row['diff']:+.5f}"
+            else:
+                p_s, o_s, d_s = f"{row['parr_on']*100:.2f}%", f"{row['other']*100:.2f}%", f"{row['diff']*100:+.2f} pp"
+            lines.append(f"| `{row['scenario']}` | `{row['metric']}` | `{row['vs']}` | {p_s} | {o_s} | {d_s} |")
+        if not summary["parr_losses_at_recheck1"]:
+            lines.append("| (none) | — | — | — | — | — |")
+        lines.append("")
+
     for key, mdict in summary["scenarios"].items():
         tag, sc, adv = key.split(":")
         title = f"{tag} · `{sc}`" + (f" + `{adv}`" if adv != "none" else " (no external adv)")
         lines.extend([f"## {title}", ""])
 
-        # Table 1: All 8 cells (recheck 0 and 1)
+        # Table 1: plain_autoscaler reference + all 8 factorial cells (recheck 0 and 1)
         lines.append("| Gate | Re-check | Trusted | Aged (≥24h) | Newcomer | Attack Cost |")
         lines.append("|---|---:|---:|---:|---:|---:|")
+        if "plain_autoscaler" in mdict:
+            pl = mdict["plain_autoscaler"]
+            lines.append(
+                f"| `plain_autoscaler` | — | "
+                f"{_fmt(pl['trusted_legit_success'], pct=True)} | "
+                f"{_fmt(pl['aged_trusted_legit_success'], pct=True)} | "
+                f"{_fmt(pl['newcomer_legit_success'], pct=True)} | "
+                f"{_fmt(pl['attack_cost_usd'], usd=True)} |"
+            )
         for g in GATE_BASELINES:
             disp = DISPLAY_NAME.get(g, g)
             for rc in (0, 1):

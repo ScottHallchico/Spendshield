@@ -73,16 +73,29 @@ Summary from `experiments/results/REPORT.md` across **240 deterministic time-ste
 | `agents_gate_only` | $0.00340 | $0.00317 | 388.33 ms | 95.81% | 30/40 (75.0%) | 0 |
 | `full_pipeline` | $0.00339 | $0.00317 | 388.33 ms | 94.87% | 40/40 (100.0%) | 317 |
 
+### Key 2×4 Factorial Results (30 Seeds, Including `plain_autoscaler`)
+
+Full 17-scenario report and automated loss audit: `experiments/results/research/REPORT_FACTORIAL_2X4.md`.
+
+| Scenario | `plain_autoscaler` (T / N / Att) | `replay_gate` rc=1 (T / N / Att) | `ccv_conformal` rc=1 (T / N / Att) | `oracle_replay_gate` rc=1 (T / N / Att) | `parr` rc=1 (T / N / Att) |
+|---|---:|---:|---:|---:|---:|
+| `flash_crowd_newcomers` + A2 | 99.52% / 99.54% / $0.00166 | 99.57% / 99.70% / $0.00071 | 99.57% / 99.72% / $0.00108 | 99.57% / 99.70% / $0.00071 | 99.35% / 99.66% / $0.00032 |
+| `flash_crowd_newcomers` + A3 | 99.52% / 99.54% / $0.00166 | 99.57% / 99.59% / $0.00022 | 99.56% / 99.61% / $0.00112 | 99.57% / 99.70% / $0.00065 | 99.35% / 99.64% / $0.00016 |
+| `flash_crowd_newcomers` + A6 | 99.52% / 99.54% / $0.00515 | 99.58% / 99.63% / $0.00061 | 99.56% / 99.61% / $0.00350 | 99.57% / 99.75% / $0.00189 | 99.34% / 99.71% / $0.00022 |
+| `flash_crowd_newcomers` (benign) | 99.52% / 99.54% / $0.00000 | 96.69% / 78.12% / $0.00000 | 97.83% / 86.58% / $0.00000 | 96.69% / 78.12% / $0.00000 | 96.39% / 77.90% / $0.00000 |
+| `flash_plus_stealth` | 99.53% / 99.52% / $0.00162 | 90.84% / 60.82% / $0.00023 | 95.80% / 85.89% / $0.00104 | 94.44% / 61.55% / $0.00077 | 90.27% / 60.59% / $0.00018 |
+
+*(T = trusted legit success, N = newcomer legit success, Att = attack cost in USD. All four gate baselines share the same `ProvenanceLedger`, candidate actions, and full-window `delta_T` + `delta_U` re-check when `rc=1`.)*
+
 ### Limitations & 2×4 Factorial Findings
 
 - **Credit attribution (loud DoW):** On loud DoW floods, static `rules_only` accounts for the 79.42% cost reduction vs. `plain_autoscaler`; the safety pipeline adds availability protection, faulty-intent blocking, and replay-poisoning resilience.
-- **2×4 factorial decomposition (`recheck ∈ {0, 1}` × 4 gate baselines, 30 seeds — `experiments/results/research/REPORT_FACTORIAL_2X4.md`):**
-  - **Without post-promotion re-check (`recheck=0`):** PARR's gate improves availability sharply over `replay_gate`, `ccv_conformal`, and `oracle_replay_gate` on `flash_crowd_newcomers` (**+12.00 pp** trusted, **+13.34 pp** aged ≥24h, **+39.98 pp** newcomer across A2–A6), and on `flash_plus_stealth` (**+5.31 pp** trusted, **+13.12 pp** aged, **+11.69 pp** newcomer).
-  - **Re-check effect & interaction:** Adding the shared full-window total-harm `recheck_active()` + TTL expiry accounts for most of the availability recovery (**+18.25 pp** trusted / **+59.79 pp** newcomer for non-PARR gates vs. **+6.03 pp** / **+19.76 pp** for PARR on `flash_crowd_newcomers`), creating a large negative interaction (**−12.22 pp** trusted / **−40.02 pp** newcomer).
-  - **With post-promotion re-check (`recheck=1`):** All four gates tie on aged (≥24h) trusted availability (`+0.00 pp` across every scenario). PARR still lowers attack cost on `flash_crowd_newcomers` + A2 (`$0.00032` vs. `$0.00071`) and A6 (`$0.00049` vs. `$0.00124`), and on `normal_load` + A2/A6, but ties on A3/A4/A5 and `flash_crowd`, and is **−3.09 pp** lower on all-trusted success in `flash_plus_stealth` (`91.35%` vs. `94.44%`).
+- **Label-free `delta_U` re-check limitation:** Extending `recheck_active()` with `delta_U` bounds newcomer harm without reading labels, so it **cannot distinguish genuine newcomer flash crowds from stealth attacker surges** inside `U`. Reverting an overflowing `quarantine_cohort` protects newcomers at the cost of admitting stealth traffic up to `m̄`.
+- **Where PARR loses (automated audit in `REPORT_FACTORIAL_2X4.md`):** On benign `flash_crowd_newcomers` (`rc=1`), PARR drops newcomers to `77.90%` vs. `plain_autoscaler` `99.54%` (−21.65 pp) and `ccv_conformal` `86.58%` (−8.68 pp) because `quarantine_cohort(untrusted)` overflows the capped `quarantine-pool` (`max_concurrency=5`) with `429`s before re-check reverts it. On `flash_plus_stealth` (`rc=1`), PARR trails `plain_autoscaler` (`−38.93 pp` newcomer, `−9.26 pp` trusted), `ccv_conformal` (`−25.30 pp` newcomer, `−5.54 pp` trusted), and `oracle_replay_gate` (`−4.17 pp` trusted), while matching all gates on aged (≥24h) trusted success (`99.55%`).
+- **`ccv_conformal` online residual calibration:** After removing hardcoded residuals and wiring live replay-vs-canary residual updates (`CCVStyleGate.update_residual()`), `ccv_conformal` differs from `replay_gate` in **31/34** scenario×recheck cells.
 - **`oracle_replay_gate` scope:** `oracle_label_gate` is displayed as `oracle_replay_gate` because ground-truth labels are given only to the replay gate (not the proposer, canary, or re-check). At `recheck=0` it drops to `39.91%` newcomer success because it promotes `throttle_tenant` during calm pre-flash ticks without re-checking; at `recheck=1` it recovers to `99.70%`.
 - **PARR bound & `m̄` behavior:** Across 3,769 RQ2 evaluations, `delta_T` rejected 858 actions, `delta_U` rejected 742, `n_T < min_trusted` rejected 330, and 31 actions were downgraded (`p95`/`cost`/`quota`: 0). Once `quarantine_cohort(untrusted)` is available and dominates, `m̄` barely matters (degraded `200 OK` gives `k_U ≈ 0`); `m̄` and downgrade matter when a hard `throttle_tenant` action is the sole option (`downgrade_scenario`: 18 downgrades, TTM `87.3s` vs. `120.0s` without downgrade).
-- **Threat gaps:** On A4 (approval poisoning) and aged A5 sleepers (`>=1.1d`), PARR matches `plain_autoscaler` (`p_holm = 1.0000`). On `flash_plus_stealth`, PARR maintains `99.55%` on `>=24h` ledger-trusted identities (`91.35%` when including `<24h` accounts routed into the capped `quarantine-pool` where overflow causes `429` shedding).
+- **Threat gaps:** On A4 (approval poisoning) and aged A5 sleepers (`>=1.1d`), PARR matches `plain_autoscaler` (`p_holm = 1.0000`).
 - **Rule-based agents:** Control-plane agents are deterministic heuristics with constant predicted-impact parameters, not learned or LLM policies.
 - **Online calibration:** `OnlineRiskCalibrator` reports empirical risk under drift and attack; no formal coverage guarantee is claimed under adaptive adversaries.
 - **Calibration & traces:** Synthetic noise-based error numbers have been removed; current research benchmarks use `synthetic_diurnal_fallback` arrivals until real Azure/Huawei traces are supplied, and live AWS Lambda / Cloud Run k6 validation (`experiments/research/cloud_validation.py`) has not yet been executed.

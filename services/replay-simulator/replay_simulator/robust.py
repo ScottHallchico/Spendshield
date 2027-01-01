@@ -334,18 +334,27 @@ class RobustReplayGate:
         window_start: datetime | None = None,
         window_sec: float = 60.0,
     ) -> tuple[list[ActiveAction], RouterConfig, list[dict[str, Any]]]:
-        """Re-evaluate active promoted actions on current trusted-cohort traffic and revert/expire violations.
+        """Re-evaluate active promoted actions on the FULL window against BOTH delta_T and delta_U.
 
         Strictly label-free: uses only server-side ``ProvenanceLedger.trusted_set(window_start)``
-        and compares each active action's counterfactual harm ``k_T / n_T`` against ``delta_T``.
+        and attack-free ``m_bar``. Captures combined interaction harm including ``quarantine_pool``
+        HTTP 429 shedding.
+
+        Limitation: Because no ground-truth labels are read, the ``delta_U`` check CANNOT
+        distinguish genuine newcomer flash crowds from stealth attacker surges inside ``U``;
+        reverting an overflowing quarantine protects newcomers at the cost of admitting stealth
+        traffic up to the ``m_bar`` budget.
         """
         if not active_actions:
             return [], base_config.model_copy(deep=True), []
 
         ws = window_start or min((e.ts for e in window), default=now)
         trusted_set = self.ledger.trusted_set(ws)
-        t_events = [ev for ev in window if resolve_identity_hash(ev) in trusted_set]
-        n_T = len(t_events)
+        t_ids = {ev.request_id for ev in window if resolve_identity_hash(ev) in trusted_set}
+        u_ids = {ev.request_id for ev in window if ev.request_id not in t_ids}
+        n_T = len(t_ids)
+        m_bar = self._active_m_bar()
+        delta_U = self._active_delta_u()
 
         events_log: list[dict[str, Any]] = []
         surviving: list[ActiveAction] = []
@@ -366,52 +375,72 @@ class RobustReplayGate:
             else:
                 surviving.append(act)
 
-        # 2. Total combined trusted-cohort harm re-check on the FULL window (captures quarantine-pool 429 shedding)
+        # 2. Total combined harm re-check (both delta_T and label-free delta_U) on the FULL window
         if surviving:
-            t_ids = {ev.request_id for ev in t_events}
-            if n_T >= self.cfg.min_trusted:
-                base_out = self.sim.execute(
-                    window, base_config, cloud_states, trusted=trusted_set, window_sec=window_sec
+            base_out = self.sim.execute(
+                window, base_config, cloud_states, trusted=trusted_set, window_sec=window_sec
+            )
+
+            def _total_bounds(actions: list[ActiveAction]) -> tuple[int, float, int, float, bool, bool]:
+                cfg_a = compose_active_config(base_config, actions)
+                act_out = self.sim.execute(
+                    window, cfg_a, cloud_states, trusted=trusted_set, window_sec=window_sec
+                )
+                k_t = 0
+                k_u = 0
+                for ev, b, a in zip(window, base_out, act_out):
+                    if b.ok and not a.ok:
+                        if ev.request_id in t_ids:
+                            k_t += 1
+                        elif ev.request_id in u_ids:
+                            k_u += 1
+                t_harm = (k_t / n_T) if n_T > 0 else 0.0
+                u_harm = min(m_bar, float(k_u)) / max(1.0, float(n_T) + m_bar)
+                t_breach = (n_T >= self.cfg.min_trusted) and (t_harm > self.cfg.delta_T)
+                u_breach = u_harm > delta_U
+                return k_t, t_harm, k_u, u_harm, t_breach, u_breach
+
+            def _severity(t_harm: float, u_harm: float, t_breach: bool, u_breach: bool) -> tuple[int, float, float]:
+                # Prioritize clearing trusted breaches first, then untrusted newcomer breaches
+                return (
+                    int(t_breach) * 2 + int(u_breach),
+                    t_harm if t_breach else 0.0,
+                    u_harm if u_breach else 0.0,
                 )
 
-                def _total_harm(actions: list[ActiveAction]) -> tuple[int, float]:
-                    cfg_a = compose_active_config(base_config, actions)
-                    act_out = self.sim.execute(
-                        window, cfg_a, cloud_states, trusted=trusted_set, window_sec=window_sec
-                    )
-                    k = sum(
-                        1
-                        for ev, b, a in zip(window, base_out, act_out)
-                        if ev.request_id in t_ids and b.ok and not a.ok
-                    )
-                    return k, (k / n_T)
+            k_t, t_harm, k_u, u_harm, t_breach, u_breach = _total_bounds(surviving)
+            while (t_breach or u_breach) and surviving:
+                best_idx = len(surviving) - 1
+                best_state = (k_t, t_harm, k_u, u_harm, t_breach, u_breach)
+                best_sev = _severity(t_harm, u_harm, t_breach, u_breach)
+                for idx in range(len(surviving)):
+                    cand = surviving[:idx] + surviving[idx + 1 :]
+                    st_c = _total_bounds(cand)
+                    sev_c = _severity(st_c[1], st_c[3], st_c[4], st_c[5])
+                    if sev_c < best_sev or (sev_c == best_sev and idx > best_idx):
+                        best_idx, best_state, best_sev = idx, st_c, sev_c
 
-                k_total, total_harm = _total_harm(surviving)
-                while total_harm > self.cfg.delta_T and surviving:
-                    # Pick the action whose removal lowers total combined trusted harm the most
-                    # (tie-break: most recently promoted action).
-                    best_idx = len(surviving) - 1
-                    best_k, best_harm = k_total, total_harm
-                    for idx in range(len(surviving)):
-                        cand = surviving[:idx] + surviving[idx + 1 :]
-                        k_c, harm_c = _total_harm(cand)
-                        if harm_c < best_harm or (harm_c == best_harm and idx > best_idx):
-                            best_idx, best_k, best_harm = idx, k_c, harm_c
-
-                    dropped = surviving.pop(best_idx)
-                    events_log.append(
-                        {
-                            "action": dropped.intent.action,
-                            "params": dict(dropped.intent.params),
-                            "stage": "reverted",
-                            "outcome": (
-                                f"trusted_total_bound_breached:{total_harm:.4f}"
-                                f"(k_T={k_total}/{n_T})>delta_T={self.cfg.delta_T:.4f}"
-                            ),
-                            "intent": dropped.intent,
-                        }
+                dropped = surviving.pop(best_idx)
+                reasons: list[str] = []
+                if t_breach:
+                    reasons.append(
+                        f"trusted_total_bound_breached:{t_harm:.4f}(k_T={k_t}/{n_T})>delta_T={self.cfg.delta_T:.4f}"
                     )
-                    k_total, total_harm = best_k, best_harm
+                if u_breach:
+                    reasons.append(
+                        f"untrusted_total_bound_breached:{u_harm:.4f}"
+                        f"(min(m_bar={m_bar:.1f},k_U={k_u})/(n_T+m_bar))>delta_U={delta_U:.4f}"
+                    )
+                events_log.append(
+                    {
+                        "action": dropped.intent.action,
+                        "params": dict(dropped.intent.params),
+                        "stage": "reverted",
+                        "outcome": "; ".join(reasons),
+                        "intent": dropped.intent,
+                    }
+                )
+                k_t, t_harm, k_u, u_harm, t_breach, u_breach = best_state
 
         effective_cfg = compose_active_config(base_config, surviving)
         return surviving, effective_cfg, events_log

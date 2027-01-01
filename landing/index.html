@@ -444,7 +444,7 @@
           <thead>
             <tr>
               <th>Research Question</th>
-              <th>Baseline / Legacy Gate</th>
+              <th>plain_autoscaler / Other Gates</th>
               <th>PARR (Provenance-Anchored)</th>
               <th>Key Finding</th>
             </tr>
@@ -457,22 +457,22 @@
               <td>Eliminates stealth veto poisoning via T/U split</td>
             </tr>
             <tr class="is-best">
-              <td><strong>2×4 · Gate Effect</strong> (<code>recheck=0</code>, A2–A6)</td>
-              <td>81.32% trusted · 39.91% newcomer</td>
-              <td><strong>93.32% trusted · 79.89% newcomer</strong></td>
-              <td>+12.0 pp trusted / +40.0 pp newcomer without post-promotion re-check</td>
+              <td><strong>2×4 · A2 / A3 / A6</strong> (<code>recheck=1</code>)</td>
+              <td>plain: $0.00166–$0.00515 · gates: $0.00022–$0.00350</td>
+              <td><strong>$0.00016–$0.00032</strong> (99.3% T / 99.7% N)</td>
+              <td>Lowest attack cost on A2/A3/A6 with ≥99.3% availability; CCV differs in 31/34 cells</td>
             </tr>
             <tr>
-              <td><strong>2×4 · With Re-check</strong> (<code>recheck=1</code>, A2/A6)</td>
-              <td>99.57% trusted · $0.00071–$0.00124 att</td>
-              <td><strong>99.35% trusted · $0.00032–$0.00049 att</strong></td>
-              <td>Re-check closes the availability gap (+0.0 pp ≥24h); PARR keeps lower A2/A6 cost, ties A3–A5</td>
+              <td><strong>RQ3 · Benign Flash</strong> (<code>recheck=1</code>)</td>
+              <td>plain: <strong>99.54% N</strong> · ccv: 86.58% N</td>
+              <td>77.90% N · 96.39% T · 99.51% ≥24h</td>
+              <td>Loses −21.65 pp newcomer vs plain due to quarantine-pool 429 shedding</td>
             </tr>
             <tr>
               <td><strong>RQ3 · Flash + Stealth</strong> (<code>recheck=1</code>)</td>
-              <td>94.44% all · 99.55% ≥24h · 61.55% newcomer</td>
-              <td>91.35% all · <strong>99.55% ≥24h</strong> · 60.90% newcomer</td>
-              <td>All gates protect ≥24h equally with re-check; PARR trails −3.09 pp on &lt;24h accounts</td>
+              <td>plain: 99.52% N ($0.00162) · ccv: 85.89% N ($0.00104)</td>
+              <td>60.59% N · 90.27% T · <strong>99.55% ≥24h</strong> ($0.00018)</td>
+              <td>Protects ≥24h equally; trails plain/ccv on &lt;24h &amp; newcomer availability</td>
             </tr>
           </tbody>
         </table>

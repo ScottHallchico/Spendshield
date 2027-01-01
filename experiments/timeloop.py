@@ -375,6 +375,15 @@ def run_episode(
                     trusted_success_canary=obs_can.trusted_success_canary,
                 )
 
+            # Update CCV-style split-conformal residuals from label-free replay-vs-canary delta
+            if (
+                replay_gate is not None
+                and hasattr(replay_gate, "update_residual")
+                and pending_replay_res is not None
+            ):
+                obs_delta = obs_can.canary_metrics.legit_success_rate - obs_can.control_metrics.legit_success_rate
+                replay_gate.update_residual(pending_replay_res.legit_success_delta, obs_delta)
+
             if pending_gate_res is not None:
                 decision_log.append(
                     intent=commit_ctrl.pending_intent or pending_intent_ref,  # type: ignore[name-defined]

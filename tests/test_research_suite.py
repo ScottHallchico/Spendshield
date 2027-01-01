@@ -66,7 +66,7 @@ def test_stats_bootstrap_wilcoxon_and_holm():
 
 def test_ccv_style_gate_applies_conformal_margin():
     sim = ReplaySimulator()
-    gate = CCVStyleGate(sim, alpha=0.10)
+    gate = CCVStyleGate(sim, alpha=0.10, residuals=[0.008, 0.010, 0.012, 0.014, 0.016])
     assert gate.q_hat > 0.0
     wl = generate_scenario("normal_load", seed=42, scale=60)
     obs = to_observable(wl.events)
