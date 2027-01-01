@@ -164,7 +164,7 @@
     <div class="wrap"><div class="hero-text grid hero__grid">
       <div class="hero__text span-5">
         <h1 id="hero-h">Multi-cloud DoW defense for serverless teams</h1>
-        <p class="hero__lead">SpendShield isolates Denial-of-Wallet floods across AWS and GCP while rule-based agents propose bounded routing changes verified by Provenance-Anchored Robust Replay (PARR). 79.51% lower DoW cost across 240 time-stepped episodes.</p>
+        <p class="hero__lead">SpendShield isolates Denial-of-Wallet floods across AWS and GCP using bounded-autonomy agents and Provenance-Anchored Robust Replay (PARR). Static <code>rules_only</code> accounts for the 79.51% DoW cost reduction across 240 time-stepped episodes; the safety pipeline adds availability and faulty-intent protection.</p>
         <div class="btn-row">
           <a class="btn btn--primary" href="/dashboard/">Open dashboard<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
           <a class="btn btn--secondary" href="#architecture">Read architecture</a>
@@ -458,15 +458,21 @@
             </tr>
             <tr class="is-best">
               <td><strong>2×4 · <code>flash_crowd</code> + A6</strong> (<code>recheck=1</code>)</td>
-              <td>plain &amp; all gates: $0.00686 (99.78% N)</td>
-              <td><strong>$0.00251</strong> (92.17% N / 97.75% T)</td>
-              <td>−63.4% attack cost for −7.62 pp newcomer success vs. plain</td>
+              <td>plain &amp; all gates: 99.78% N / $0.00686</td>
+              <td><strong>92.17% N (−7.62 pp vs. plain)</strong> / $0.00251 (−63.4%)</td>
+              <td>Trades −7.62 pp newcomer success for −63.4% attack cost vs. plain</td>
             </tr>
             <tr>
               <td><strong>2×4 · <code>flash_crowd_newcomers</code> + A3</strong></td>
-              <td>plain: 99.54% N ($0.00166) · replay rc=0: 39.91% N ($0.00000)</td>
-              <td>rc=0: 8.71% N ($0.00004) · rc=1: 99.31% N ($0.00165)</td>
-              <td>Clear newcomer-vs-cost trade-off; <code>m̄</code> sweeps 10.27%→99.14% N</td>
+              <td>plain: 99.54% N / $0.00166 · replay rc=0: 39.91% N (−59.63 pp) / $0.00000</td>
+              <td>rc=0: 8.71% N (−90.83 pp) / $0.00004 · rc=1: 99.31% N (−0.23 pp) / $0.00165</td>
+              <td>Clear 1:1 trade-off vs. plain; <code>m̄</code> sweeps 10.27%→99.14% N</td>
+            </tr>
+            <tr>
+              <td><strong>2×4 · 16-scenario mean</strong></td>
+              <td>plain: 0.0 pp lost / 0.0% saved · replay/ccv rc=1: 0.0 pp / 0.0%</td>
+              <td>rc=0: +59.3 pp N lost / 58.1% saved · rc=1: +5.2 pp N lost / 5.2% saved</td>
+              <td>Sits on 1:1 uniform-drop diagonal without a client challenge</td>
             </tr>
             <tr>
               <td><strong>RQ3 · Benign Flash</strong> (<code>recheck=1</code>)</td>
