@@ -164,7 +164,7 @@
     <div class="wrap"><div class="hero-text grid hero__grid">
       <div class="hero__text span-5">
         <h1 id="hero-h">Multi-cloud DoW defense for serverless teams</h1>
-        <p class="hero__lead">SpendShield isolates Denial-of-Wallet floods across AWS and GCP while rule-based agents propose bounded routing changes verified by Provenance-Anchored Robust Replay (PARR). 79.42% lower DoW cost across 240 time-stepped episodes.</p>
+        <p class="hero__lead">SpendShield isolates Denial-of-Wallet floods across AWS and GCP while rule-based agents propose bounded routing changes verified by Provenance-Anchored Robust Replay (PARR). 79.51% lower DoW cost across 240 time-stepped episodes.</p>
         <div class="btn-row">
           <a class="btn btn--primary" href="/dashboard/">Open dashboard<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
           <a class="btn btn--secondary" href="#architecture">Read architecture</a>
@@ -378,7 +378,7 @@
     <div class="wrap">
       <div class="section-head section-head--row">
         <div>
-          <h2 id="bench-h">Benchmark results. <span class="muted">240 deterministic time-stepped episodes (label-free decision path). Static rules_only accounts for the 79.42% DoW cost cut; full_pipeline adds safety &amp; availability protection.</span></h2>
+          <h2 id="bench-h">Benchmark results. <span class="muted">240 deterministic time-stepped episodes (label-free decision path). Static rules_only accounts for the 79.51% DoW cost cut; full_pipeline adds safety &amp; availability protection.</span></h2>
         </div>
         <a class="link" href="/dashboard/#lab">Open lab results</a>
       </div>
@@ -398,34 +398,34 @@
           <tbody>
             <tr>
               <td><code>plain_autoscaler</code></td>
-              <td>$0.00804</td>
-              <td>$0.01540</td>
-              <td>448.33 ms</td>
-              <td>90.71%</td>
+              <td>$0.00802</td>
+              <td>$0.01537</td>
+              <td>449.90 ms</td>
+              <td>90.77%</td>
               <td>0/0 (0.0%)</td>
             </tr>
             <tr>
               <td><code>rules_only</code></td>
-              <td>$0.00334</td>
-              <td>$0.00317 (-79.42%)</td>
-              <td>388.33 ms</td>
-              <td>90.71%</td>
+              <td>$0.00333</td>
+              <td>$0.00315 (-79.51%)</td>
+              <td>389.90 ms</td>
+              <td>90.77%</td>
               <td>0/0 (0.0%)</td>
             </tr>
             <tr>
               <td><code>agents_gate_only</code></td>
-              <td>$0.00340</td>
-              <td>$0.00317</td>
-              <td>388.33 ms</td>
-              <td>95.81%</td>
+              <td>$0.00248</td>
+              <td>$0.00216</td>
+              <td>369.97 ms</td>
+              <td>74.37%</td>
               <td>30/40 (75.0%)</td>
             </tr>
             <tr class="is-best">
               <td><code>full_pipeline</code></td>
-              <td>$0.00339</td>
-              <td>$0.00317 (-79.42%)</td>
+              <td>$0.00338</td>
+              <td>$0.00315 (-79.51%)</td>
               <td>388.33 ms</td>
-              <td>94.87%</td>
+              <td>95.44%</td>
               <td>40/40 (100.0%)</td>
             </tr>
           </tbody>
@@ -452,27 +452,33 @@
           <tbody>
             <tr>
               <td><strong>RQ1</strong> · A3 Veto Poisoning (30% share)</td>
-              <td>25.0% good actions vetoed</td>
-              <td><strong>0.0% vetoed</strong> (matches oracle)</td>
-              <td>Eliminates stealth veto poisoning via T/U split</td>
+              <td>50.0% vetoed (<code>legacy</code>, <code>ccv</code>) · 0.0% (<code>oracle</code>)</td>
+              <td>45.0% vetoed</td>
+              <td>Real 10s-bucket quarantine overflow triggers vetoes across non-oracle gates</td>
             </tr>
             <tr class="is-best">
-              <td><strong>2×4 · A2 / A3 / A6</strong> (<code>recheck=1</code>)</td>
-              <td>plain: $0.00166–$0.00515 · gates: $0.00022–$0.00350</td>
-              <td><strong>$0.00016–$0.00032</strong> (99.3% T / 99.7% N)</td>
-              <td>Lowest attack cost on A2/A3/A6 with ≥99.3% availability; CCV differs in 31/34 cells</td>
+              <td><strong>2×4 · <code>flash_crowd</code> + A6</strong> (<code>recheck=1</code>)</td>
+              <td>plain &amp; all gates: $0.00686 (99.78% N)</td>
+              <td><strong>$0.00251</strong> (92.17% N / 97.75% T)</td>
+              <td>−63.4% attack cost for −7.62 pp newcomer success vs. plain</td>
+            </tr>
+            <tr>
+              <td><strong>2×4 · <code>flash_crowd_newcomers</code> + A3</strong></td>
+              <td>plain: 99.54% N ($0.00166) · replay rc=0: 39.91% N ($0.00000)</td>
+              <td>rc=0: 8.71% N ($0.00004) · rc=1: 99.31% N ($0.00165)</td>
+              <td>Clear newcomer-vs-cost trade-off; <code>m̄</code> sweeps 10.27%→99.14% N</td>
             </tr>
             <tr>
               <td><strong>RQ3 · Benign Flash</strong> (<code>recheck=1</code>)</td>
-              <td>plain: <strong>99.54% N</strong> · ccv: 86.58% N</td>
-              <td>77.90% N · 96.39% T · 99.51% ≥24h</td>
-              <td>Loses −21.65 pp newcomer vs plain due to quarantine-pool 429 shedding</td>
+              <td>plain &amp; all gates: <strong>99.54% N</strong></td>
+              <td>90.58% N · 99.43% T · 99.51% ≥24h</td>
+              <td>Loses −8.96 pp newcomer vs. plain; CCV differs from replay in 10/34 cells</td>
             </tr>
             <tr>
               <td><strong>RQ3 · Flash + Stealth</strong> (<code>recheck=1</code>)</td>
-              <td>plain: 99.52% N ($0.00162) · ccv: 85.89% N ($0.00104)</td>
-              <td>60.59% N · 90.27% T · <strong>99.55% ≥24h</strong> ($0.00018)</td>
-              <td>Protects ≥24h equally; trails plain/ccv on &lt;24h &amp; newcomer availability</td>
+              <td>plain &amp; all gates: 99.52% N ($0.00155–$0.00162)</td>
+              <td>99.29% N · 99.39% T · 99.55% ≥24h ($0.00162)</td>
+              <td>Label-free <code>delta_U</code> re-check protects newcomers, admits stealth traffic</td>
             </tr>
           </tbody>
         </table>

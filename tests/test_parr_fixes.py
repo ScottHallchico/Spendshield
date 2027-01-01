@@ -209,7 +209,8 @@ def test_ablation_downgrade_has_effect():
     u_events = [
         RequestFeature(
             request_id=f"dg-u-{j}",
-            ts=BASE_EPOCH,
+            # Spread across the 60s window so untrusted quarantine rate matches window_sec=60.0
+            ts=BASE_EPOCH + timedelta(seconds=j % 60),
             tenant="tenant-public",
             endpoint="/api/compute",
             token_age_sec=86400.0 * 3,

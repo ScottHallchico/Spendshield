@@ -46,7 +46,7 @@ from decision_log import DecisionLog
 from invariant_gate import InvariantGate
 from legitimacy_scorer import LegitimacyScorer
 from provenance_ledger import ProvenanceLedger, resolve_identity_hash
-from replay_simulator import ReplaySimulator
+from replay_simulator import ReplaySimulator, compute_quarantine_load, quarantine_bucket_id
 from replay_simulator.calibration import OnlineRiskCalibrator
 from replay_simulator.canary import CanaryEnvironment, split_canary_slice
 from replay_simulator.robust import ActiveAction, ParrConfig, RobustReplayGate
@@ -286,7 +286,7 @@ class ControlPlaneEngine:
 
         if forced_quarantine or score < cfg.quarantine_threshold:
             q_seen += 1
-            q_load = min(1.5, (q_seen / max(1, q_total)) * 12.0 / max(1, cfg.quarantine_max_concurrency))
+            q_load = compute_quarantine_load(q_seen, cfg.quarantine_max_concurrency)
             if q_load > 1.0:
                 latency_ms = 8.0
                 status_code = 429
@@ -374,15 +374,21 @@ class ControlPlaneEngine:
         if batch.source in ("router", "edge-gateway"):
             scored_events = [ev.model_copy(update={"score": r.score}) for ev, r in zip(clean_events, results)]
         else:
-            cfg = self.router_config
-            q_total = sum(
-                1 for r in results if cfg.hard_block_threshold <= r.score < cfg.quarantine_threshold
+            bucket_q_counts: dict[int, int] = {}
+            routed_by_idx: list[RequestFeature | None] = [None] * len(clean_events)
+            order = sorted(
+                range(len(clean_events)),
+                key=lambda i: (clean_events[i].ts, clean_events[i].request_id),
             )
-            q_seen = 0
-            scored_events = []
-            for ev, r in zip(clean_events, results):
-                routed, q_seen = self._route_scored_event(ev, r.score, q_seen, q_total, trusted_ids=trusted_ids)
-                scored_events.append(routed)
+            for idx in order:
+                ev = clean_events[idx]
+                r = results[idx]
+                bid = quarantine_bucket_id(ev.ts)
+                prev_q = bucket_q_counts.get(bid, 0)
+                routed, new_q = self._route_scored_event(ev, r.score, prev_q, 0, trusted_ids=trusted_ids)
+                bucket_q_counts[bid] = new_q
+                routed_by_idx[idx] = routed
+            scored_events = [ev for ev in routed_by_idx if ev is not None]
 
         # Observe in server-side provenance ledger (ALWAYS overwrites first_seen_age_sec)
         scored_events = self.ledger.observe(scored_events, now=now)

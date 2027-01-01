@@ -126,7 +126,7 @@ def test_parr_stealth_veto_poisoning_approved_via_downgrade_while_legacy_rejects
     t_events = [
         RequestFeature(
             request_id=f"leg-{i}",
-            ts=BASE_EPOCH + timedelta(seconds=i % 30),
+            ts=BASE_EPOCH + timedelta(seconds=i % 60),
             tenant="tenant-public",
             endpoint="/api/compute",
             token_age_sec=86400.0 * 5,
@@ -142,7 +142,7 @@ def test_parr_stealth_veto_poisoning_approved_via_downgrade_while_legacy_rejects
     stealth_events = [
         RequestFeature(
             request_id=f"att-{j}",
-            ts=BASE_EPOCH + timedelta(seconds=j % 30),
+            ts=BASE_EPOCH + timedelta(seconds=j % 60),
             tenant="tenant-public",
             endpoint="/api/compute",
             token_age_sec=86400.0 * 5,
@@ -186,7 +186,8 @@ def test_parr_rejects_hard_action_when_insufficient_trusted_evidence():
     window = [
         RequestFeature(
             request_id=f"u-{i}",
-            ts=BASE_EPOCH,
+            # Spread across the 60s window so quarantine rate matches window_sec=60.0
+            ts=BASE_EPOCH + timedelta(seconds=i * 1.5),
             tenant="tenant-public",
             endpoint="/api/compute",
             token_age_sec=60.0,

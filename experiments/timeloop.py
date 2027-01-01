@@ -588,11 +588,24 @@ def run_episode(
             can_slice, act_slice = split_canary_slice(
                 obs_scored, pol.staged_commit.canary_traffic_pct, salt=f"world-split-{seed}-{tick}"
             )
+            total_n = max(1, len(obs_scored))
+            can_scale = (total_n / len(can_slice)) if can_slice else 1.0
+            act_scale = (total_n / len(act_slice)) if act_slice else 1.0
             can_out = world_sim.execute(
-                can_slice, commit_ctrl.pending_config, wl.cloud_states, trusted=trusted_now, window_sec=float(wl.tick_sec)
+                can_slice,
+                commit_ctrl.pending_config,
+                wl.cloud_states,
+                trusted=trusted_now,
+                window_sec=float(wl.tick_sec),
+                rate_scale=can_scale,
             )
             act_out = world_sim.execute(
-                act_slice, cfg, wl.cloud_states, trusted=trusted_now, window_sec=float(wl.tick_sec)
+                act_slice,
+                cfg,
+                wl.cloud_states,
+                trusted=trusted_now,
+                window_sec=float(wl.tick_sec),
+                rate_scale=act_scale,
             )
             executed_events = can_slice + act_slice
             executed_outcomes = can_out + act_out

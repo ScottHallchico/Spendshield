@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 from dataclasses import dataclass
+from datetime import datetime
 from typing import Callable, Iterable
 
 from spendshield_core.cohorts import match_cohort_rule, resolve_identity_hash
@@ -139,6 +140,34 @@ def _score_legit_proxy(ev: RequestFeature) -> bool:
     return ev.score >= 0.5
 
 
+QUARANTINE_BUCKET_SEC: float = 10.0
+# Calibrated to ~60 req per 10s bucket (12.0 / 60.0): q_cap=5 saturates at 25 req/10s (2.5 req/s).
+QUARANTINE_LOAD_PER_REQ: float = 0.20
+
+
+def quarantine_bucket_id(ts: datetime, bucket_sec: float = QUARANTINE_BUCKET_SEC) -> int:
+    """Return fixed wall-clock bucket index shared by replay, re-check, canary, and live execution."""
+    return int(ts.timestamp() // bucket_sec)
+
+
+def compute_quarantine_load(
+    bucket_q_count: int,
+    quarantine_max_concurrency: int,
+    *,
+    rate_scale: float = 1.0,
+) -> float:
+    """Rate-based quarantine load factor for a single 10s bucket.
+
+    Depends only on the bucket's quarantine request count (scaled by ``rate_scale`` for
+    sampled canary slices), never on quarantine's share of total traffic or window length.
+    """
+    return min(
+        1.5,
+        (bucket_q_count * max(1.0, float(rate_scale)) * QUARANTINE_LOAD_PER_REQ)
+        / max(1, quarantine_max_concurrency),
+    )
+
+
 def _event_identity_key(ev: RequestFeature) -> str:
     return resolve_identity_hash(ev)
 
@@ -167,13 +196,15 @@ class ReplaySimulator:
         *,
         trusted: set[str] | None = None,
         window_sec: float = 10.0,
+        rate_scale: float = 1.0,
     ) -> list[RequestOutcome]:
         """Execute every request in ``events`` under ``config`` without inspecting any ground-truth tags."""
         if not events:
             return []
 
-        outcomes: list[RequestOutcome] = []
+        outcomes: list[RequestOutcome | None] = [None] * len(events)
         cloud_counts = {"aws": 0, "gcp": 0, "quarantine": 0}
+        bucket_q_counts: dict[int, int] = {}
         win_scale = 10.0 / max(1.0, float(window_sec))
 
         aws_w = config.weights.get("aws", 50.0)
@@ -181,23 +212,27 @@ class ReplaySimulator:
         total_w = max(0.001, aws_w + gcp_w)
         aws_share = aws_w / total_w
 
-        for ev in events:
+        # Process chronologically (tie-broken by request_id) so per-bucket admission is
+        # identical across live ticks, multi-tick replay, and arbitrary list concatenations,
+        # while preserving original input order in the returned outcomes list.
+        order = sorted(range(len(events)), key=lambda i: (events[i].ts, events[i].request_id))
+
+        for idx in order:
+            ev = events[idx]
             id_key = _event_identity_key(ev)
             is_trusted = (id_key in trusted) if trusted is not None else False
 
             # 1. Per-identity static rate cap (static_rate_limit baseline)
             if config.per_identity_rpm_cap is not None and ev.requests_per_min > config.per_identity_rpm_cap:
-                outcomes.append(
-                    RequestOutcome(
-                        request_id=ev.request_id,
-                        route="blocked",
-                        served=False,
-                        ok=False,
-                        degraded=False,
-                        cost_usd=0.0,
-                        latency_ms=4.0,
-                        status_code=429,
-                    )
+                outcomes[idx] = RequestOutcome(
+                    request_id=ev.request_id,
+                    route="blocked",
+                    served=False,
+                    ok=False,
+                    degraded=False,
+                    cost_usd=0.0,
+                    latency_ms=4.0,
+                    status_code=429,
                 )
                 continue
 
@@ -206,60 +241,7 @@ class ReplaySimulator:
             forced_quarantine = False
             if rule is not None:
                 if rule.mode == "block":
-                    outcomes.append(
-                        RequestOutcome(
-                            request_id=ev.request_id,
-                            route="blocked",
-                            served=False,
-                            ok=False,
-                            degraded=False,
-                            cost_usd=0.0,
-                            latency_ms=3.0,
-                            status_code=403,
-                        )
-                    )
-                    continue
-                if rule.mode == "throttle":
-                    cap = rule.max_rpm if rule.max_rpm is not None else 60
-                    if ev.requests_per_min > cap:
-                        outcomes.append(
-                            RequestOutcome(
-                                request_id=ev.request_id,
-                                route="blocked",
-                                served=False,
-                                ok=False,
-                                degraded=False,
-                                cost_usd=0.0,
-                                latency_ms=4.0,
-                                status_code=429,
-                            )
-                        )
-                        continue
-                elif rule.mode == "quarantine":
-                    forced_quarantine = True
-
-            # 3. Tenant-wide RPM rate limit (skipped if an explicit cohort rule handled this request)
-            if rule is None:
-                rpm_cap = config.tenant_rate_limits_rpm.get(ev.tenant)
-                if rpm_cap is not None and ev.requests_per_min > rpm_cap:
-                    outcomes.append(
-                        RequestOutcome(
-                            request_id=ev.request_id,
-                            route="blocked",
-                            served=False,
-                            ok=False,
-                            degraded=False,
-                            cost_usd=0.0,
-                            latency_ms=4.0,
-                            status_code=429,
-                        )
-                    )
-                    continue
-
-            # 4. Score-based admission & routing
-            if not forced_quarantine and ev.score < config.hard_block_threshold:
-                outcomes.append(
-                    RequestOutcome(
+                    outcomes[idx] = RequestOutcome(
                         request_id=ev.request_id,
                         route="blocked",
                         served=False,
@@ -269,6 +251,51 @@ class ReplaySimulator:
                         latency_ms=3.0,
                         status_code=403,
                     )
+                    continue
+                if rule.mode == "throttle":
+                    cap = rule.max_rpm if rule.max_rpm is not None else 60
+                    if ev.requests_per_min > cap:
+                        outcomes[idx] = RequestOutcome(
+                            request_id=ev.request_id,
+                            route="blocked",
+                            served=False,
+                            ok=False,
+                            degraded=False,
+                            cost_usd=0.0,
+                            latency_ms=4.0,
+                            status_code=429,
+                        )
+                        continue
+                elif rule.mode == "quarantine":
+                    forced_quarantine = True
+
+            # 3. Tenant-wide RPM rate limit (skipped if an explicit cohort rule handled this request)
+            if rule is None:
+                rpm_cap = config.tenant_rate_limits_rpm.get(ev.tenant)
+                if rpm_cap is not None and ev.requests_per_min > rpm_cap:
+                    outcomes[idx] = RequestOutcome(
+                        request_id=ev.request_id,
+                        route="blocked",
+                        served=False,
+                        ok=False,
+                        degraded=False,
+                        cost_usd=0.0,
+                        latency_ms=4.0,
+                        status_code=429,
+                    )
+                    continue
+
+            # 4. Score-based admission & routing
+            if not forced_quarantine and ev.score < config.hard_block_threshold:
+                outcomes[idx] = RequestOutcome(
+                    request_id=ev.request_id,
+                    route="blocked",
+                    served=False,
+                    ok=False,
+                    degraded=False,
+                    cost_usd=0.0,
+                    latency_ms=3.0,
+                    status_code=403,
                 )
                 continue
 
@@ -284,40 +311,38 @@ class ReplaySimulator:
             cloud_counts[cloud] += 1
 
             if cloud == "quarantine":
-                q_cap = config.quarantine_max_concurrency
-                q_load = min(
-                    1.5,
-                    (cloud_counts["quarantine"] / max(1, len(events))) * 12.0 * win_scale / max(1, q_cap),
+                bid = quarantine_bucket_id(ev.ts)
+                bucket_q_counts[bid] = bucket_q_counts.get(bid, 0) + 1
+                q_load = compute_quarantine_load(
+                    bucket_q_counts[bid],
+                    config.quarantine_max_concurrency,
+                    rate_scale=rate_scale,
                 )
                 if q_load > 1.0:
-                    outcomes.append(
-                        RequestOutcome(
-                            request_id=ev.request_id,
-                            route="quarantine",
-                            served=False,
-                            ok=False,
-                            degraded=True,
-                            cost_usd=0.0,
-                            latency_ms=8.0,
-                            status_code=429,
-                        )
+                    outcomes[idx] = RequestOutcome(
+                        request_id=ev.request_id,
+                        route="quarantine",
+                        served=False,
+                        ok=False,
+                        degraded=True,
+                        cost_usd=0.0,
+                        latency_ms=8.0,
+                        status_code=429,
                     )
                     continue
                 req_cost = self.pricing.estimate_request_cost("quarantine", ev.endpoint, degraded=True)
                 req_lat = self.pricing.estimate_latency_ms(
                     "quarantine", ev.endpoint, load_factor=q_load, degraded=True
                 )
-                outcomes.append(
-                    RequestOutcome(
-                        request_id=ev.request_id,
-                        route="quarantine",
-                        served=True,
-                        ok=True,
-                        degraded=True,
-                        cost_usd=req_cost,
-                        latency_ms=req_lat,
-                        status_code=200,
-                    )
+                outcomes[idx] = RequestOutcome(
+                    request_id=ev.request_id,
+                    route="quarantine",
+                    served=True,
+                    ok=True,
+                    degraded=True,
+                    cost_usd=req_cost,
+                    latency_ms=req_lat,
+                    status_code=200,
                 )
             else:
                 c_enum = CloudName(cloud)
@@ -332,17 +357,15 @@ class ReplaySimulator:
                 )
                 if quota_projected >= 99.5 or not c_state.healthy or load_factor > 1.18:
                     req_cost = self.pricing.estimate_request_cost(cloud, ev.endpoint, duration_ms=40.0)
-                    outcomes.append(
-                        RequestOutcome(
-                            request_id=ev.request_id,
-                            route=cloud,
-                            served=False,
-                            ok=False,
-                            degraded=False,
-                            cost_usd=req_cost,
-                            latency_ms=950.0,
-                            status_code=503,
-                        )
+                    outcomes[idx] = RequestOutcome(
+                        request_id=ev.request_id,
+                        route=cloud,
+                        served=False,
+                        ok=False,
+                        degraded=False,
+                        cost_usd=req_cost,
+                        latency_ms=950.0,
+                        status_code=503,
                     )
                 else:
                     degraded = ev.endpoint in config.degraded_endpoints
@@ -359,20 +382,18 @@ class ReplaySimulator:
                         payload_size_bucket=ev.payload_size_bucket,
                     )
                     ok = self._unit(f"err:{ev.request_id}") >= c_state.error_rate
-                    outcomes.append(
-                        RequestOutcome(
-                            request_id=ev.request_id,
-                            route=cloud,
-                            served=ok,
-                            ok=ok,
-                            degraded=degraded,
-                            cost_usd=req_cost,
-                            latency_ms=req_lat,
-                            status_code=200 if ok else 500,
-                        )
+                    outcomes[idx] = RequestOutcome(
+                        request_id=ev.request_id,
+                        route=cloud,
+                        served=ok,
+                        ok=ok,
+                        degraded=degraded,
+                        cost_usd=req_cost,
+                        latency_ms=req_lat,
+                        status_code=200 if ok else 500,
                     )
 
-        return outcomes
+        return [o for o in outcomes if o is not None]
 
     def aggregate(
         self,
@@ -463,8 +484,16 @@ class ReplaySimulator:
         legit_fn: Callable[[RequestFeature], bool] | None = None,
         trusted: set[str] | None = None,
         window_sec: float = 10.0,
+        rate_scale: float = 1.0,
     ) -> ReplayMetrics:
-        outcomes = self.execute(events, config, cloud_states, trusted=trusted, window_sec=window_sec)
+        outcomes = self.execute(
+            events,
+            config,
+            cloud_states,
+            trusted=trusted,
+            window_sec=window_sec,
+            rate_scale=rate_scale,
+        )
         return self.aggregate(outcomes, events, cloud_states, legit_fn=legit_fn, trusted=trusted)
 
     def evaluate(

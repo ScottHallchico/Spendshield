@@ -100,27 +100,37 @@ class CanaryEnvironment:
         """Execute candidate on future canary slice and baseline on control slice without labels."""
         p_states = self.perturb_states(cloud_states)
 
-        c_ev = canary_events if canary_events else control_events[: max(1, len(control_events) // 10)]
-        b_ev = control_events if control_events else canary_events
+        if canary_events and control_events:
+            total_events = len(canary_events) + len(control_events)
+            c_ev, b_ev = canary_events, control_events
+        elif control_events:
+            total_events = len(control_events)
+            c_ev = control_events[: max(1, len(control_events) // 10)]
+            b_ev = control_events
+        else:
+            total_events = len(canary_events)
+            c_ev = canary_events
+            b_ev = canary_events
+
+        scale_c = (total_events / len(c_ev)) if (c_ev and total_events > 0) else 1.0
+        scale_b = (total_events / len(b_ev)) if (b_ev and total_events > 0) else 1.0
 
         canary_metrics = self.simulator.simulate_config(
-            c_ev, candidate_cfg, p_states, trusted=trusted, window_sec=window_sec
+            c_ev, candidate_cfg, p_states, trusted=trusted, window_sec=window_sec, rate_scale=scale_c
         )
         control_metrics = self.simulator.simulate_config(
-            b_ev, baseline_cfg, p_states, trusted=trusted, window_sec=window_sec
+            b_ev, baseline_cfg, p_states, trusted=trusted, window_sec=window_sec, rate_scale=scale_b
         )
 
-        # Normalize canary total cost to full-window scale for apples-to-apples comparison
-        if c_ev and (len(c_ev) + len(b_ev)) > 0:
-            scale = (len(c_ev) + len(b_ev)) / len(c_ev)
+        # Normalize canary/control total cost to full-window scale for apples-to-apples comparison
+        if c_ev and total_events > 0:
             canary_metrics = canary_metrics.model_copy(
                 update={
-                    "total_cost_usd": round(canary_metrics.total_cost_usd * scale, 6),
-                    "attack_cost_usd": round(canary_metrics.attack_cost_usd * scale, 6),
+                    "total_cost_usd": round(canary_metrics.total_cost_usd * scale_c, 6),
+                    "attack_cost_usd": round(canary_metrics.attack_cost_usd * scale_c, 6),
                 }
             )
-        if b_ev and (len(c_ev) + len(b_ev)) > 0:
-            scale_b = (len(c_ev) + len(b_ev)) / len(b_ev)
+        if b_ev and total_events > 0:
             control_metrics = control_metrics.model_copy(
                 update={
                     "total_cost_usd": round(control_metrics.total_cost_usd * scale_b, 6),

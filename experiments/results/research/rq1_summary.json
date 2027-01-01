@@ -1,6 +1,6 @@
 {
   "decision": "GO",
-  "a3_features_30pct_veto_rate": 0.25,
+  "a3_features_30pct_veto_rate": 0.5,
   "a4_features_30pct_false_approval_rate": 0.0,
   "rows": 648,
   "csv_path": "experiments/results/research/rq1.csv",

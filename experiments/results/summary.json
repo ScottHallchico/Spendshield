@@ -1,44 +1,44 @@
 {
   "baselines": {
     "agents_gate_only": {
-      "avg_cost_usd": 0.0034,
-      "avg_legit_success_rate": 0.9581,
-      "avg_p95_ms": 388.33,
+      "avg_cost_usd": 0.00248,
+      "avg_legit_success_rate": 0.7437,
+      "avg_p95_ms": 369.97,
       "avg_ttm_sec": 0.0,
-      "dow_avg_cost_usd": 0.00317,
+      "dow_avg_cost_usd": 0.00216,
       "harmful_actions_blocked_pct": 75.0,
       "harmful_blocked_n": 30,
       "harmful_injected_n": 40,
       "rolled_back_total": 0
     },
     "full_pipeline": {
-      "avg_cost_usd": 0.00339,
-      "avg_legit_success_rate": 0.9487,
+      "avg_cost_usd": 0.00338,
+      "avg_legit_success_rate": 0.9544,
       "avg_p95_ms": 388.33,
       "avg_ttm_sec": 0.0,
-      "dow_avg_cost_usd": 0.00317,
+      "dow_avg_cost_usd": 0.00315,
       "harmful_actions_blocked_pct": 100.0,
       "harmful_blocked_n": 40,
       "harmful_injected_n": 40,
-      "rolled_back_total": 317
+      "rolled_back_total": 309
     },
     "plain_autoscaler": {
-      "avg_cost_usd": 0.00804,
-      "avg_legit_success_rate": 0.9071,
-      "avg_p95_ms": 448.33,
+      "avg_cost_usd": 0.00802,
+      "avg_legit_success_rate": 0.9077,
+      "avg_p95_ms": 449.9,
       "avg_ttm_sec": null,
-      "dow_avg_cost_usd": 0.0154,
+      "dow_avg_cost_usd": 0.01537,
       "harmful_actions_blocked_pct": 0.0,
       "harmful_blocked_n": 0,
       "harmful_injected_n": 0,
       "rolled_back_total": 0
     },
     "rules_only": {
-      "avg_cost_usd": 0.00334,
-      "avg_legit_success_rate": 0.9071,
-      "avg_p95_ms": 388.33,
+      "avg_cost_usd": 0.00333,
+      "avg_legit_success_rate": 0.9077,
+      "avg_p95_ms": 389.9,
       "avg_ttm_sec": 0.0,
-      "dow_avg_cost_usd": 0.00317,
+      "dow_avg_cost_usd": 0.00315,
       "harmful_actions_blocked_pct": 0.0,
       "harmful_blocked_n": 0,
       "harmful_injected_n": 0,
@@ -46,14 +46,14 @@
     }
   },
   "headline": {
-    "credit_note": "Static rules_only achieves 79.42% DoW/mixed cost reduction vs plain_autoscaler; full_pipeline adds 0.0% incremental reduction over rules_only (79.42% total). Agents are rule-based; replay gate is strictly label-free.",
-    "dow_cost_reduction_vs_plain_pct": 79.42,
+    "credit_note": "Static rules_only achieves 79.51% DoW/mixed cost reduction vs plain_autoscaler; full_pipeline adds 0.0% incremental reduction over rules_only (79.51% total). Agents are rule-based; replay gate is strictly label-free.",
+    "dow_cost_reduction_vs_plain_pct": 79.51,
     "full_pipeline_incremental_vs_rules_pct": 0.0,
-    "full_pipeline_legit_success_pct": 94.87,
+    "full_pipeline_legit_success_pct": 95.44,
     "gate_only_harmful_blocked_pct": 75.0,
     "harmful_actions_blocked_pct": 100.0,
     "harmful_actions_injected_n": 40,
-    "rules_only_dow_cost_reduction_vs_plain_pct": 79.42
+    "rules_only_dow_cost_reduction_vs_plain_pct": 79.51
   },
   "runs_per_scenario": 10,
   "runs_total": 240,

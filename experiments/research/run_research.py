@@ -656,11 +656,10 @@ def _write_markdown_report(summary: dict[str, Any], out_path: Path) -> None:
         lines.append("")
         lines.append(
             "m̄ is estimated strictly from earlier attack-free windows (never tuned on evaluation seeds). "
-            "**Why m̄ barely matters here:** when `quarantine_cohort(untrusted)` is available and dominates, "
-            "quarantined requests serve degraded `200 OK` responses (`ok=True`, so `k_U ≈ 0`), making "
-            "`min(m̄, k_U) / (n_T + m̄)` negligible regardless of m̄. m̄ matters only for hard actions "
-            "(like `throttle_tenant` without `cohort_split`), where `k_U > 0` and the cliff is "
-            "`m̄* = (delta_U / (1 - delta_U)) * n_T`."
+            "Whenever actions shed untrusted traffic (`k_U > 0`, either via hard `throttle_tenant` or via "
+            "quarantine-pool `429` overflow under fixed 10s-bucket rate limits), `m̄` directly controls the "
+            "newcomer-success vs. attack-cost trade-off around `m̄* = (delta_U / (1 - delta_U)) * n_T`. "
+            "When `quarantine_cohort(untrusted)` stays below pool capacity (`k_U ≈ 0`), `m̄` has little effect."
         )
         lines.append("")
         lines.append("| m̄ Multiplier | Trusted Legit Success | Newcomer Legit Success | Attack Cost (USD) | Downgrade Rate | Reverted |")
