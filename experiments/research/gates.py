@@ -163,6 +163,10 @@ class ParrGate:
             m_bar_override=m_bar_override,
         )
 
+    @property
+    def stats(self) -> Any:
+        return self.inner.stats
+
     def evaluate(
         self,
         intent: Intent,

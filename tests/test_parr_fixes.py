@@ -138,7 +138,7 @@ def test_parr_rechecks_and_reverts_promoted_throttle_on_flash_crowd():
     )
     assert surviving2 == []
     assert "tenant-public" not in cfg_flash.tenant_rate_limits_rpm
-    assert any(e["stage"] == "reverted" and "trusted_bound_breached" in e["outcome"] for e in evs_flash)
+    assert any(e["stage"] == "reverted" and "bound_breached" in e["outcome"] for e in evs_flash)
 
 
 def test_parr_expires_promoted_action_after_ttl():

@@ -331,8 +331,37 @@ def generate_timeline(
 ) -> TimelineWorkload:
     """Generate a deterministic multi-tick workload with established users, genuine newcomers, and attacks."""
     rng = random.Random(seed)
-    prehistory, established, baseline_newcomer_counts = _build_legit_prehistory(rng, BASE_EPOCH)
-    trusted_legit_ids = {h for _, h in established}
+    if name == "downgrade_scenario":
+        # Dedicated scenario where throttle_tenant is the sole candidate action (untrusted_share < 0.30,
+        # so quarantine_cohort is not proposed) and historical newcomer request volume yields
+        # m_bar / (n_T + m_bar) > delta_U at unmodified thresholds — exercising PARR's downgrade rule.
+        prehistory = []
+        established = []
+        for idx in range(200):
+            id_hash = deterministic_id_hash(f"tenant-public:dg-est-{idx}")
+            age_hours = rng.uniform(36.0, 240.0)
+            first_seen = BASE_EPOCH - timedelta(hours=age_hours)
+            req_cnt = rng.randint(50, 200)
+            succ_cnt = max(25, int(req_cnt * rng.uniform(0.95, 1.0)))
+            prehistory.append(
+                IdentityHistory(
+                    identity_hash=id_hash,
+                    tenant="tenant-public",
+                    first_seen=first_seen,
+                    last_seen=BASE_EPOCH - timedelta(minutes=rng.uniform(1.0, 30.0)),
+                    request_count=req_cnt,
+                    success_count=succ_cnt,
+                    qualified_at=first_seen + timedelta(hours=2.0),
+                )
+            )
+            established.append(("tenant-public", id_hash))
+        # Earlier attack-free 60s windows matching live newcomer_lam=2.0/tick (12/window, q99 ~ 20-21)
+        baseline_newcomer_counts = [_poisson(rng, 12.0) for _ in range(48)]
+        trusted_legit_ids = {h for _, h in established}
+        base_legit_per_tick = 30
+    else:
+        prehistory, established, baseline_newcomer_counts = _build_legit_prehistory(rng, BASE_EPOCH)
+        trusted_legit_ids = {h for _, h in established}
     newcomer_ids: set[str] = set()
 
     if adversary is not None and hasattr(adversary, "prehistory"):
@@ -479,6 +508,9 @@ def generate_timeline(
             newcomer_lam = 15.0 if is_flash_window else 1.0
         elif name == "mixed":
             rpm_lo, rpm_hi = (50.0, 110.0)
+            newcomer_lam = 2.0
+        elif name == "downgrade_scenario":
+            rpm_lo, rpm_hi = (15.0, 50.0)
             newcomer_lam = 2.0
         else:
             rpm_lo, rpm_hi = (15.0, 55.0)

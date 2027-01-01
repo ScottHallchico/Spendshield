@@ -73,13 +73,15 @@ Summary from `experiments/results/REPORT.md` across **240 deterministic time-ste
 | `agents_gate_only` | $0.00340 | $0.00317 | 388.33 ms | 95.81% | 30/40 (75.0%) | 0 |
 | `full_pipeline` | $0.00339 | $0.00317 | 388.33 ms | 94.87% | 40/40 (100.0%) | 317 |
 
-### Limitations
+### Limitations & Fair-Comparison Findings
 
-- **Credit attribution:** On loud DoW floods, static `rules_only` accounts for the 79.42% cost reduction vs. `plain_autoscaler`; the control-plane safety pipeline adds availability protection, faulty-intent blocking, and resilience against replay-window poisoning (PARR).
+- **Credit attribution (loud DoW):** On loud DoW floods, static `rules_only` accounts for the 79.42% cost reduction vs. `plain_autoscaler`; the safety pipeline adds availability protection, faulty-intent blocking, and replay-poisoning resilience.
+- **Fair shared-ledger comparison (PARR vs. other gates):** When `replay_gate`, `ccv_conformal`, and `oracle_label_gate` are given the exact same `ProvenanceLedger` and candidate actions, they **match or beat PARR on attack cost** in several regimes (e.g., `$0.00000` vs. PARR `$0.00012` on `flash_crowd_newcomers + A3`, and `$0.00006` vs. `$0.00015–$0.00017` on `flash_crowd + A2/A3/A6`). PARR's defensible benefit is **preserving availability during attack + newcomer flash crowds**: on `flash_crowd_newcomers + A3`, the other gates collapse to `81.32%` trusted (`79.56%` `>=24h`) and `39.91%` newcomer success, whereas PARR maintains `99.35%` trusted and `99.66%` newcomer success.
+- **PARR bound & `m̄` behavior:** Across 3,769 RQ2 evaluations, `delta_T` rejected 858 actions, `delta_U` rejected 742, `n_T < min_trusted` rejected 330, and 31 actions were downgraded (`p95`/`cost`/`quota`: 0). Once `quarantine_cohort(untrusted)` is available and dominates, `m̄` barely matters (degraded `200 OK` gives `k_U ≈ 0`); `m̄` and downgrade matter when a hard `throttle_tenant` action is the sole option (`downgrade_scenario`: 18 downgrades, TTM `87.3s` vs. `120.0s` without downgrade).
+- **Threat gaps:** On A4 (approval poisoning) and aged A5 sleepers (`>=1.1d`), PARR matches `plain_autoscaler` (`p_holm = 1.0000`). On `flash_plus_stealth`, PARR maintains `99.55%` on `>=24h` ledger-trusted identities (`91.35%` when including `<24h` accounts routed into the capped `quarantine-pool` where overflow causes `429` shedding).
 - **Rule-based agents:** Control-plane agents are deterministic heuristics with constant predicted-impact parameters, not learned or LLM policies.
-- **PARR assumptions:** PARR's trusted-cohort bound holds when `T` is uncompromised and genuine newcomer volume remains at or below `m_bar`. Real flash crowds can exceed `m_bar`, and sleepers (A5) can pay to age identities in advance (quantified in RQ4).
 - **Online calibration:** `OnlineRiskCalibrator` reports empirical risk under drift and attack; no formal coverage guarantee is claimed under adaptive adversaries.
-- **Calibration:** Synthetic noise-based error numbers have been removed; real-cloud validation against live AWS Lambda / Cloud Run endpoints is provided via `experiments/research/cloud_validation.py` (dry-run by default).
+- **Calibration & traces:** Synthetic noise-based error numbers have been removed; current research benchmarks use `synthetic_diurnal_fallback` arrivals until real Azure/Huawei traces are supplied, and live AWS Lambda / Cloud Run k6 validation (`experiments/research/cloud_validation.py`) has not yet been executed.
 
 ---
 

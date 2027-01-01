@@ -28,9 +28,9 @@ ABLATION_SPECS: list[AblationSpec] = [
     AblationSpec("parr_no_downgrade", allow_downgrade=False),
     AblationSpec("parr_no_calibration", disable_calibration=True),
     AblationSpec("parr_no_canary", disable_canary=True),
-    # Targeted stress pairs that directly exercise downgrade (high m_bar) and calibration (mid-episode drift)
-    AblationSpec("downgrade_stress_on", allow_downgrade=True, m_bar_scale=2.0),
-    AblationSpec("downgrade_stress_off", allow_downgrade=False, m_bar_scale=2.0),
+    # Targeted stress pairs that directly exercise downgrade (sole throttle_tenant action) and calibration (mid-episode drift)
+    AblationSpec("downgrade_stress_on", allow_downgrade=True, scenario="downgrade_scenario"),
+    AblationSpec("downgrade_stress_off", allow_downgrade=False, scenario="downgrade_scenario"),
     AblationSpec("calibration_drift_on", disable_calibration=False, drift_tick=6, drift_latency_mult=2.5),
     AblationSpec("calibration_drift_off", disable_calibration=True, drift_tick=6, drift_latency_mult=2.5),
     AblationSpec("trust_age_1h", trust_min_age_sec=3600.0),
@@ -48,17 +48,33 @@ def run_ablation_task(args: tuple[str, int, int, list[int] | None]) -> dict[str,
     spec_name, seed, ticks, arrival = args
     spec = next(s for s in ABLATION_SPECS if s.name == spec_name)
 
-    adv_plain = make_adversary(AdversaryConfig(kind="A3", attack_fraction=0.45, knowledge=Knowledge.FEATURES, seed=seed))
-    plain_ep = run_baseline_episode("plain_autoscaler", spec.scenario, seed, ticks=ticks, adversary=adv_plain, arrival=arrival)
+    use_arrival = None if spec.scenario == "downgrade_scenario" else arrival
+    af = 0.25 if spec.scenario == "downgrade_scenario" else 0.45
+    adv_plain = make_adversary(
+        AdversaryConfig(
+            kind="A3",
+            attack_fraction=af,
+            knowledge=Knowledge.FEATURES,
+            seed=seed,
+        )
+    )
+    plain_ep = run_baseline_episode("plain_autoscaler", spec.scenario, seed, ticks=ticks, adversary=adv_plain, arrival=use_arrival)
 
-    adv = make_adversary(AdversaryConfig(kind="A3", attack_fraction=0.45, knowledge=Knowledge.FEATURES, seed=seed))
+    adv = make_adversary(
+        AdversaryConfig(
+            kind="A3",
+            attack_fraction=af,
+            knowledge=Knowledge.FEATURES,
+            seed=seed,
+        )
+    )
     ep: EpisodeResult = run_baseline_episode(
         "parr",
         spec.scenario,
         seed,
         ticks=ticks,
         adversary=adv,
-        arrival=arrival,
+        arrival=use_arrival,
         plain_reference=plain_ep.per_tick,
         parr_allow_downgrade=spec.allow_downgrade,
         trust_min_age_sec=spec.trust_min_age_sec,
@@ -84,4 +100,8 @@ def run_ablation_task(args: tuple[str, int, int, list[int] | None]) -> dict[str,
         "promoted": ep.promoted,
         "reverted": reverted_n,
         "expired": expired_n,
+        "downgraded": ep.parr_stats.get("downgraded", 0),
+        "rejected_trusted": ep.parr_stats.get("rejected_trusted_bound", 0),
+        "rejected_untrusted": ep.parr_stats.get("rejected_untrusted_bound", 0),
+        "rejected_insufficient": ep.parr_stats.get("rejected_insufficient_trusted", 0),
     }

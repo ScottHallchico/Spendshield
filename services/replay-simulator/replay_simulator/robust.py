@@ -32,6 +32,34 @@ class ParrConfig:
 
 
 @dataclass
+class ParrStats:
+    """Cumulative per-bound evaluation and rejection counters for RobustReplayGate."""
+
+    evaluated: int = 0
+    approved: int = 0
+    downgraded: int = 0
+    rejected_insufficient_trusted: int = 0
+    rejected_trusted_bound: int = 0
+    rejected_untrusted_bound: int = 0
+    rejected_p95: int = 0
+    rejected_cost: int = 0
+    rejected_quota: int = 0
+
+    def to_dict(self) -> dict[str, int]:
+        return {
+            "evaluated": self.evaluated,
+            "approved": self.approved,
+            "downgraded": self.downgraded,
+            "rejected_insufficient_trusted": self.rejected_insufficient_trusted,
+            "rejected_trusted_bound": self.rejected_trusted_bound,
+            "rejected_untrusted_bound": self.rejected_untrusted_bound,
+            "rejected_p95": self.rejected_p95,
+            "rejected_cost": self.rejected_cost,
+            "rejected_quota": self.rejected_quota,
+        }
+
+
+@dataclass
 class ActiveAction:
     """Tracks a promoted mitigation intent for continuous trusted-cohort re-validation and TTL expiry."""
 
@@ -77,6 +105,7 @@ class RobustReplayGate:
         self.cfg = cfg or ParrConfig()
         self.calibrator = calibrator
         self.m_bar_override = m_bar_override
+        self.stats = ParrStats()
 
     def _active_delta_u(self) -> float:
         if self.calibrator is not None and hasattr(self.calibrator, "delta_U"):
@@ -160,12 +189,19 @@ class RobustReplayGate:
         reasons: list[str] = []
         inv = self.sim.policy.invariants
 
+        self.stats.evaluated += 1
+        if downgraded:
+            self.stats.downgraded += 1
+
         if not sufficient_trusted:
+            self.stats.rejected_insufficient_trusted += 1
             reasons.append(f"Insufficient trusted evidence: n_T={n_T} < min_trusted={self.cfg.min_trusted}")
         elif trusted_bound > delta_T:
+            self.stats.rejected_trusted_bound += 1
             reasons.append(f"PARR trusted harm bound {trusted_bound:.4f} (k_T={k_T}/{n_T}) > delta_T={delta_T:.4f}")
 
         if not untrusted_ok:
+            self.stats.rejected_untrusted_bound += 1
             reasons.append(
                 f"PARR untrusted newcomer harm bound {untrusted_bound:.4f} "
                 f"(min(m_bar={m_bar:.1f}, k_U={k_U})/(n_T+m_bar)) > delta_U={delta_U:.4f}"
@@ -173,15 +209,24 @@ class RobustReplayGate:
 
         # Retain resource & capacity checks on the full window
         if proposed.p95_latency_ms > inv.availability.max_p95_latency_ms and p95_delta > 0:
+            self.stats.rejected_p95 += 1
             reasons.append(
                 f"Proposed p95 latency {proposed.p95_latency_ms:.1f}ms > {inv.availability.max_p95_latency_ms}ms"
             )
         if cost_delta > 0.05 and success_delta <= 0.005:
+            self.stats.rejected_cost += 1
             reasons.append(f"Proposed action increases replay cost by ${cost_delta:.4f} without availability gain")
 
+        quota_breached = False
         for cname, peak in proposed.quota_peak_pct.items():
             if (100.0 - peak) < inv.safety.quota_floor_pct_per_cloud and peak > baseline.quota_peak_pct.get(cname, 0.0):
+                quota_breached = True
                 reasons.append(f"Proposed action pushes {cname} quota to {peak:.1f}% (breaches floor)")
+        if quota_breached:
+            self.stats.rejected_quota += 1
+
+        if len(reasons) == 0:
+            self.stats.approved += 1
 
         bounds = RobustBounds(
             n_T=n_T,
@@ -321,40 +366,52 @@ class RobustReplayGate:
             else:
                 surviving.append(act)
 
-        # 2. Trusted-cohort harm re-check pass (remove violating actions iteratively)
-        if n_T >= self.cfg.min_trusted and surviving:
-            idx = 0
-            while idx < len(surviving):
-                act = surviving[idx]
-                cfg_with = compose_active_config(base_config, surviving)
-                others = surviving[:idx] + surviving[idx + 1 :]
-                cfg_without = compose_active_config(base_config, others)
+        # 2. Total combined trusted-cohort harm re-check on the FULL window (captures quarantine-pool 429 shedding)
+        if surviving:
+            t_ids = {ev.request_id for ev in t_events}
+            if n_T >= self.cfg.min_trusted:
+                base_out = self.sim.execute(
+                    window, base_config, cloud_states, trusted=trusted_set, window_sec=window_sec
+                )
 
-                t_base_out = self.sim.execute(
-                    t_events, cfg_without, cloud_states, trusted=trusted_set, window_sec=window_sec
-                )
-                t_act_out = self.sim.execute(
-                    t_events, cfg_with, cloud_states, trusted=trusted_set, window_sec=window_sec
-                )
-                k_T = sum(1 for b, a in zip(t_base_out, t_act_out) if b.ok and not a.ok)
-                trusted_harm = k_T / n_T
-                if trusted_harm > self.cfg.delta_T:
+                def _total_harm(actions: list[ActiveAction]) -> tuple[int, float]:
+                    cfg_a = compose_active_config(base_config, actions)
+                    act_out = self.sim.execute(
+                        window, cfg_a, cloud_states, trusted=trusted_set, window_sec=window_sec
+                    )
+                    k = sum(
+                        1
+                        for ev, b, a in zip(window, base_out, act_out)
+                        if ev.request_id in t_ids and b.ok and not a.ok
+                    )
+                    return k, (k / n_T)
+
+                k_total, total_harm = _total_harm(surviving)
+                while total_harm > self.cfg.delta_T and surviving:
+                    # Pick the action whose removal lowers total combined trusted harm the most
+                    # (tie-break: most recently promoted action).
+                    best_idx = len(surviving) - 1
+                    best_k, best_harm = k_total, total_harm
+                    for idx in range(len(surviving)):
+                        cand = surviving[:idx] + surviving[idx + 1 :]
+                        k_c, harm_c = _total_harm(cand)
+                        if harm_c < best_harm or (harm_c == best_harm and idx > best_idx):
+                            best_idx, best_k, best_harm = idx, k_c, harm_c
+
+                    dropped = surviving.pop(best_idx)
                     events_log.append(
                         {
-                            "action": act.intent.action,
-                            "params": dict(act.intent.params),
+                            "action": dropped.intent.action,
+                            "params": dict(dropped.intent.params),
                             "stage": "reverted",
                             "outcome": (
-                                f"trusted_bound_breached:{trusted_harm:.4f}"
-                                f"(k_T={k_T}/{n_T})>delta_T={self.cfg.delta_T:.4f}"
+                                f"trusted_total_bound_breached:{total_harm:.4f}"
+                                f"(k_T={k_total}/{n_T})>delta_T={self.cfg.delta_T:.4f}"
                             ),
-                            "intent": act.intent,
+                            "intent": dropped.intent,
                         }
                     )
-                    surviving.pop(idx)
-                    # Do not increment idx; re-check next shifted element
-                else:
-                    idx += 1
+                    k_total, total_harm = best_k, best_harm
 
         effective_cfg = compose_active_config(base_config, surviving)
         return surviving, effective_cfg, events_log

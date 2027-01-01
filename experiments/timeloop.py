@@ -114,6 +114,8 @@ class EpisodeResult:
     attacker_cost_per_damage_usd: float | None
     per_tick: list[TickOracleRecord] = field(default_factory=list)
     decision_trace: list[dict[str, Any]] = field(default_factory=list)
+    aged_trusted_legit_success_rate: float | None = None
+    parr_stats: dict[str, int] = field(default_factory=dict)
 
 
 def _apply_outcomes_to_events(events: list[RequestFeature], outcomes: list[Any]) -> list[RequestFeature]:
@@ -258,6 +260,8 @@ def run_episode(
     legit_ok_all = 0
     t_legit_total_all = 0
     t_legit_ok_all = 0
+    aged_t_total_all = 0
+    aged_t_ok_all = 0
     n_legit_total_all = 0
     n_legit_ok_all = 0
 
@@ -594,6 +598,10 @@ def run_episode(
                     t_leg_tot += 1
                     if out.ok:
                         t_leg_ok += 1
+                    if trusted_now is not None and resolve_identity_hash(ev) in trusted_now:
+                        aged_t_total_all += 1
+                        if out.ok:
+                            aged_t_ok_all += 1
             else:
                 att_tot += 1
                 tick_att_cost += out.cost_usd
@@ -686,6 +694,14 @@ def run_episode(
         attacker_cost_per_damage_usd=cost_per_dmg,
         per_tick=per_tick,
         decision_trace=decision_trace,
+        aged_trusted_legit_success_rate=(
+            round(aged_t_ok_all / aged_t_total_all, 4) if aged_t_total_all > 0 else None
+        ),
+        parr_stats=(
+            replay_gate.stats.to_dict()
+            if replay_gate is not None and hasattr(replay_gate, "stats")
+            else {}
+        ),
     )
 
 

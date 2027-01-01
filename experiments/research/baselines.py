@@ -46,6 +46,14 @@ def _make_calibrator(pol: InvariantPolicy) -> OnlineRiskCalibrator:
     )
 
 
+GATE_BASELINES = (
+    "replay_gate",
+    "ccv_conformal",
+    "oracle_label_gate",
+    "parr",
+)
+
+
 def run_baseline_episode(
     baseline: str,
     scenario: str,
@@ -71,7 +79,9 @@ def run_baseline_episode(
     calibrator_factory = None
     gate_factory = None
 
-    if baseline in ("trusted_allowlist", "parr"):
+    # Fair comparison: every gate-based baseline shares the exact same ProvenanceLedger
+    # so all four receive identical trusted sets, untrusted_share, and candidate actions.
+    if baseline in ("trusted_allowlist",) + GATE_BASELINES:
         ledger_factory = lambda wl, p: _make_ledger(wl, p, trust_min_age_sec=trust_min_age_sec)
 
     if baseline == "replay_gate":

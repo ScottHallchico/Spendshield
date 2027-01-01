@@ -96,6 +96,10 @@ def _rq2_worker(args: tuple[str, str, str, int, int, list[int] | None]) -> dict[
         "attacker_cost_per_damage_usd": ep.attacker_cost_per_damage_usd if ep.attacker_cost_per_damage_usd is not None else "",
         "reverted": sum(1 for d in ep.decision_trace if d.get("stage") == "reverted"),
         "expired": sum(1 for d in ep.decision_trace if d.get("stage") == "expired"),
+        "aged_trusted_legit_success": (
+            ep.aged_trusted_legit_success_rate if ep.aged_trusted_legit_success_rate is not None else ep.trusted_legit_success_rate
+        ),
+        **{f"parr_{k}": v for k, v in ep.parr_stats.items()},
     }
 
 
@@ -127,6 +131,7 @@ def _mbar_worker(args: tuple[float, int, int, list[int] | None]) -> dict[str, An
         "ttm_sec": ep.ttm_sec,
         "downgraded": int(downgraded),
         "reverted": sum(1 for d in ep.decision_trace if d.get("stage") == "reverted"),
+        **{f"parr_{k}": v for k, v in ep.parr_stats.items()},
     }
 
 
@@ -151,6 +156,11 @@ def _rq3_worker(args: tuple[str, str, int, int, list[int] | None]) -> dict[str, 
         "ttm_sec": ep.ttm_sec,
         "ttm_censored": ep.ttm_censored,
         "decision_latency_p95_ms": ep.decision_latency_p95_ms,
+        "aged_trusted_legit_success": (
+            ep.aged_trusted_legit_success_rate if ep.aged_trusted_legit_success_rate is not None else ep.trusted_legit_success_rate
+        ),
+        "reverted": sum(1 for d in ep.decision_trace if d.get("stage") == "reverted"),
+        **{f"parr_{k}": v for k, v in ep.parr_stats.items()},
     }
 
 
@@ -202,8 +212,15 @@ def _rq4_worker(args: tuple[str, float, int, int, int, list[int] | None]) -> dic
 def _write_csv(path: Path, rows: list[dict[str, Any]]) -> None:
     if not rows:
         return
+    fieldnames: list[str] = []
+    seen: set[str] = set()
+    for r in rows:
+        for k in r.keys():
+            if k not in seen:
+                seen.add(k)
+                fieldnames.append(k)
     with path.open("w", newline="", encoding="utf-8") as f:
-        writer = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
+        writer = csv.DictWriter(f, fieldnames=fieldnames, restval="")
         writer.writeheader()
         writer.writerows(rows)
 
@@ -332,6 +349,24 @@ def run_suite(
         summary["rq2_by_scenario"] = rq2_by_scenario
         # Keep top-level rq2 pointing to primary attack+flash-crowd scenario for dashboard compatibility
         summary["rq2"] = rq2_by_scenario.get("flash_crowd_newcomers", next(iter(rq2_by_scenario.values())))
+        # Aggregate PARR bound rejection counters across RQ2 PARR episodes
+        parr_rq2_rows = [r for r in rq2_rows if r["baseline"] == "parr"]
+        parr_bound_keys = [
+            "evaluated", "approved", "downgraded",
+            "rejected_insufficient_trusted", "rejected_trusted_bound",
+            "rejected_untrusted_bound", "rejected_p95",
+            "rejected_cost", "rejected_quota",
+        ]
+        summary["parr_bound_stats_rq2"] = {
+            k: sum(int(r.get(f"parr_{k}", 0) or 0) for r in parr_rq2_rows) for k in parr_bound_keys
+        }
+        summary["parr_bound_stats_rq2_by_scenario"] = {
+            sc: {
+                k: sum(int(r.get(f"parr_{k}", 0) or 0) for r in parr_rq2_rows if r["scenario"] == sc)
+                for k in parr_bound_keys
+            }
+            for sc in sc_rq2
+        }
 
     # --- RQ3: Robustness cost under flash_crowd_newcomers and flash_plus_stealth ---
     if suite in ("rq3", "all"):
@@ -402,6 +437,10 @@ def run_suite(
                 "ttm_sec": bootstrap_ci([float(r["ttm_sec"]) for r in sub]),
                 "reverted_total": sum(int(r.get("reverted", 0)) for r in sub),
                 "expired_total": sum(int(r.get("expired", 0)) for r in sub),
+                "downgraded_total": sum(int(r.get("downgraded", 0)) for r in sub),
+                "rejected_trusted_total": sum(int(r.get("rejected_trusted", 0)) for r in sub),
+                "rejected_untrusted_total": sum(int(r.get("rejected_untrusted", 0)) for r in sub),
+                "rejected_insufficient_total": sum(int(r.get("rejected_insufficient", 0)) for r in sub),
             }
         summary["ablations"] = abl_summary
 
@@ -576,24 +615,53 @@ def _write_markdown_report(summary: dict[str, Any], out_path: Path) -> None:
             )
         lines.append("")
 
+    if "parr_bound_stats_rq2" in summary:
+        lines.append("## PARR Bound Rejection Breakdown (RQ2, Fair Shared-Ledger Run)")
+        lines.append("")
+        lines.append("| Scope | Evaluated | Approved | Downgraded | Rej: n_T < min | Rej: delta_T | Rej: delta_U | Rej: p95 | Rej: Cost | Rej: Quota |")
+        lines.append("|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|")
+        for sc, st in summary.get("parr_bound_stats_rq2_by_scenario", {}).items():
+            lines.append(
+                f"| `{sc}` | {st['evaluated']} | {st['approved']} | {st['downgraded']} | "
+                f"{st['rejected_insufficient_trusted']} | {st['rejected_trusted_bound']} | "
+                f"{st['rejected_untrusted_bound']} | {st['rejected_p95']} | "
+                f"{st['rejected_cost']} | {st['rejected_quota']} |"
+            )
+        st_all = summary["parr_bound_stats_rq2"]
+        lines.append(
+            f"| **Total** | **{st_all['evaluated']}** | **{st_all['approved']}** | **{st_all['downgraded']}** | "
+            f"**{st_all['rejected_insufficient_trusted']}** | **{st_all['rejected_trusted_bound']}** | "
+            f"**{st_all['rejected_untrusted_bound']}** | **{st_all['rejected_p95']}** | "
+            f"**{st_all['rejected_cost']}** | **{st_all['rejected_quota']}** |"
+        )
+        lines.append("")
+
     if "ablations" in summary:
         lines.append("## PARR Ablations")
         lines.append("")
-        lines.append("| Variant | Trusted Legit Success | Newcomer Legit Success | Attack Cost (USD) | TTM (s) | Reverted | Expired |")
-        lines.append("|---|---:|---:|---:|---:|---:|---:|")
+        lines.append("| Variant | Trusted Legit Success | Newcomer Legit Success | Attack Cost (USD) | TTM (s) | Downgraded | Rej T | Rej U | Reverted | Expired |")
+        lines.append("|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|")
         for name, m in summary["ablations"].items():
             lines.append(
                 f"| `{name}` | {_fmt_ci(m['trusted_legit_success'], pct=True)} | "
                 f"{_fmt_ci(m['newcomer_legit_success'], pct=True)} | "
                 f"{_fmt_ci(m['attack_cost_usd'], usd=True)} | {_fmt_ci(m['ttm_sec'])} | "
-                f"{m.get('reverted_total', 0)} | {m.get('expired_total', 0)} |"
+                f"{m.get('downgraded_total', 0)} | {m.get('rejected_trusted_total', 0)} | "
+                f"{m.get('rejected_untrusted_total', 0)} | {m.get('reverted_total', 0)} | {m.get('expired_total', 0)} |"
             )
         lines.append("")
 
     if "mbar_sensitivity" in summary:
         lines.append("## m̄ Sensitivity Curve (`flash_crowd_newcomers` + A3)")
         lines.append("")
-        lines.append("m̄ is estimated strictly from earlier attack-free windows (never tuned on evaluation seeds). Theoretical downgrade cliff: `m̄* = (delta_U / (1 - delta_U)) * n_T`.")
+        lines.append(
+            "m̄ is estimated strictly from earlier attack-free windows (never tuned on evaluation seeds). "
+            "**Why m̄ barely matters here:** when `quarantine_cohort(untrusted)` is available and dominates, "
+            "quarantined requests serve degraded `200 OK` responses (`ok=True`, so `k_U ≈ 0`), making "
+            "`min(m̄, k_U) / (n_T + m̄)` negligible regardless of m̄. m̄ matters only for hard actions "
+            "(like `throttle_tenant` without `cohort_split`), where `k_U > 0` and the cliff is "
+            "`m̄* = (delta_U / (1 - delta_U)) * n_T`."
+        )
         lines.append("")
         lines.append("| m̄ Multiplier | Trusted Legit Success | Newcomer Legit Success | Attack Cost (USD) | Downgrade Rate | Reverted |")
         lines.append("|---:|---:|---:|---:|---:|---:|")
@@ -615,6 +683,8 @@ def _write_markdown_report(summary: dict[str, Any], out_path: Path) -> None:
             "4. **Online calibration (Phase 4):** `OnlineRiskCalibrator` reports empirical risk under drift and attack; no formal coverage guarantee is claimed under adaptive adversaries.",
             "5. **Rule-based agents:** All control-plane agents (`TrafficAnalystAgent`, `FinOpsAgent`, `PlacementAgent`) are deterministic rule-based proposers with constant predicted impact estimates; no LLM or RL policy runs in the control loop.",
             "6. **Real-cloud validation:** Synthetic noise-based calibration error figures have been removed; live cloud validation is provided separately via `experiments/research/cloud_validation.py`.",
+            "7. **Fair gate-baseline comparison:** All four gate-based baselines (`replay_gate`, `ccv_conformal`, `oracle_label_gate`, `parr`) receive the exact same `ProvenanceLedger` and identical candidate actions. Where attack costs match, credit belongs to the shared provenance ledger / cohort-quarantine action rather than the replay gate alone.",
+            "8. **Trusted vs. `<24h` prehistory cohort in `flash_plus_stealth`:** Stratified synthetic prehistory places ~50% of `wl.trusted_legit_identities` under the 24h trust bar; `quarantine_cohort(untrusted)` routes those `<24h` accounts into the capped `quarantine-pool` (`max_concurrency=5`), where overflow causes `429` shedding. `aged_trusted_legit_success` tracks the `>=24h` cohort separately in CSVs.",
             "",
         ]
     )
